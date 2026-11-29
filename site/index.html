@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Easy Record · יומן שכר</title>
-<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.44">
+<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Easy Record">
 <meta name="theme-color" content="#12302d">
 <script src="config.js" onerror="void 0"></script>
-<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.44">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.44">
+<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.45">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.45">
 <script>
 /*!
 
@@ -285,6 +285,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 <div class="banner" id="ckb" hidden role="button" tabindex="0" style="cursor:pointer;background:var(--okbg);color:var(--ok)" onclick="tab='clock';render()"></div>
 <div class="banner" id="rmb" hidden role="status"></div>
 <div class="banner" id="ddb" hidden role="status"></div>
+<div class="banner" id="arb" hidden role="button" tabindex="0" style="cursor:pointer"></div>
 <div class="banner" id="cfb" hidden role="button" tabindex="0" style="cursor:pointer" onclick="showConf()"></div>
 <section id="v-pay">
   <h1>שכר</h1>
@@ -516,7 +517,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
     <b>מה חשוב לנו</b>
     <ul><li>פשוט וברור, בלי מונחים של רואי חשבון.</li><li>הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.</li><li>עברית מלאה, מימין לשמאל, ומותאם לטלפון.</li><li>ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.</li></ul>
     <small class="m" style="display:block">חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.</small>
-    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.44</bdi></small></div>
+    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.45</bdi></small></div>
   <div class="card"><b>פרטיות ותנאים</b><small class="m" style="display:block;margin:4px 0 8px">טיוטות לבדיקה משפטית. הן עדיין לא נבדקו על ידי עורך דין.</small><div class="acts"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות (טיוטה)</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">תנאי שימוש (טיוטה)</a></div></div>
   <div class="card"><a class="btn ghost" id="payLnk2" href="https://app.sumit.co.il" target="_blank" rel="noopener">פתיחת סאמיט</a>
     <div class="acts"><button class="ghost" onclick="wipe()">מחיקת כל הנתונים</button></div></div>
@@ -538,7 +539,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 </nav>
 <script>
 /* ===== module: 00-core.js ===== */
-var APP_VER='5.0.0-beta.44',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
+var APP_VER='5.0.0-beta.45',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entries){try{S=JSON.parse(localStorage.getItem(LEGACY_KEY))}catch(e){S=null}}
 if(!S||!S.entries)S={rate:600,entries:[],clients:[]};
@@ -1251,7 +1252,7 @@ function doPayClient(cid){var a=r2($('pca').value),al=[],rem=a;if(!(a>0)){$('pce
   it.forEach(function(e){if(rem<=0.004)return;var t=Math.min(rem,e.bl);al.push({eid:e.id,amt:r2(t)});rem=r2(rem-t)});
   addPay(cid,al,$('pcd').value||today(),$('pcm').value,$('pcn').value.trim());closeS();save();render()}
 function payBlock(c){var l=S.pays.filter(function(p){return p.cid===c.id}).sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
-  return '<h2>תשלומים</h2><div class="card">'+(l.length?l.map(function(p){return '<div class="top" style="margin-bottom:6px"><small class="m">'+fmt(p.date)+' · <b>'+nis(p.amount)+'</b> · '+esc(p.method||'')+(p.note?' · '+esc(p.note):'')+' · '+p.alloc.length+' ימים</small><button class="ghost" style="padding:2px 10px;font-size:13px" aria-label="מחיקת תשלום" onclick="delPay('+p.id+')">✕</button></div>'}).join(''):'<span class="m">עדיין אין תשלומים רשומים.</span>')+'<div class="acts"><button onclick="payClient('+c.id+')">רישום תשלום</button></div></div>'}
+  return '<h2>תשלומים</h2><div class="card">'+(l.length?l.map(function(p){return '<div class="top" style="margin-bottom:6px"><small class="m">'+fmt(p.date)+' · <b>'+nis(p.amount)+'</b> · '+esc(p.method||'')+(p.note?' · '+esc(p.note):'')+' · '+p.alloc.length+' ימים</small><span style="display:flex;gap:6px;flex:none"><button class="ghost" style="padding:2px 10px;font-size:13px;width:auto" onclick="rcpSheet('+p.id+')">🧾 לקבלה</button><button class="ghost" style="padding:2px 10px;font-size:13px;width:auto" aria-label="מחיקת תשלום" onclick="delPay('+p.id+')">✕</button></span></div>'}).join(''):'<span class="m">עדיין אין תשלומים רשומים.</span>')+'<div class="acts"><button onclick="payClient('+c.id+')">רישום תשלום</button></div></div>'}
 
 /* ===== module: 52-debts.js ===== */
 /* "אני חייב": debts I owe to other people. One synced record per debt (type 'd'): {id,name,amount,date,due,note,pays:[{id,date,amt,note}]}. Money is summed in integer cents. */
@@ -2416,6 +2417,54 @@ function offStats(y){var c=offCount(y+'-');if(!c.res&&!c.sick&&!c.vac)return '';
 function offCopyTxt(y){var l=offDates(y+'-','res');return 'ימי מילואים '+y+' ('+l.length+'): '+l.map(function(d){return fmt(d)}).join(', ')}
 function offCopy(b,y){try{navigator.clipboard.writeText(offCopyTxt(y)).then(function(){b.textContent='הועתק'},function(){b.textContent='ההעתקה נכשלה'})}catch(e){b.textContent='ההעתקה נכשלה'}}
 
+/* ===== module: 67z-docs.js ===== */
+/* ---- beta.45: monthly statement for a client (WhatsApp / copy), receipt details to paste into the receipts app (Sumit),
+   and a spring reminder to send last year's file to the accountant. ---- */
+
+/* ---------- monthly statement ---------- */
+function stmtMonths(cid){var m={};S.entries.forEach(function(e){if(e.cid===cid&&e.date)m[e.date.slice(0,7)]=1});return Object.keys(m).sort().reverse()}
+function stmtText(c,ym){var es=S.entries.filter(function(e){return e.cid===c.id&&e.date.slice(0,7)===ym}).sort(function(a,b){return a.date.localeCompare(b.date)}),
+    tot=0,pd=0,dy=0,prev=0,mm=ym.slice(5,7)+'/'+ym.slice(0,4);
+  S.entries.forEach(function(e){if(e.cid===c.id&&e.date.slice(0,7)<ym)prev+=c100(e.bl)});
+  var lines=es.map(function(e){tot+=c100(e.amount);pd+=c100(Math.min(e.pa,e.amount));dy+=+e.days||0;
+    var w=e.t1&&e.t2?hf(eh(e))+' שעות':(e.days===1?'יום אחד':e.days+' ימים');
+    return '• '+fmt(e.date)+' · '+w+' · '+nis(e.amount)+(e.paid?' · שולם':e.pa>0?' · שולם '+nis(e.pa)+', נשאר '+nis(e.bl):'')});
+  var left=tot-pd;
+  return 'שלום '+c.name+',\nפירוט העבודה לחודש '+mm+':\n'+lines.join('\n')+'\n\nסה״כ לחודש: '+nis(tot/100)+(pd?'\nשולם: '+nis(pd/100):'')+'\nנשאר לתשלום לחודש הזה: '+nis(Math.max(left,0)/100)+
+    (prev>0.4?'\nיתרה פתוחה מחודשים קודמים: '+nis(prev/100)+'\nסה״כ פתוח: '+nis((Math.max(left,0)+prev)/100):'')+'\n\nתודה רבה!'}
+function stmtSheet(cid,ym){var c=cl(cid),ms=stmtMonths(cid);if(!ms.length)return info('אין ימי עבודה ללקוח הזה');if(ms.indexOf(ym)<0)ym=ms[0];
+  var t=stmtText(c,ym),w=waNum(c.phone);CV=t;
+  $('sheetBody').innerHTML='<b>פירוט חודשי ל'+esc(c.name)+'</b><label for="stM">חודש</label><select id="stM" style="width:100%" onchange="stmtSheet('+cid+',this.value)">'+
+    ms.map(function(m){return '<option value="'+m+'"'+(m===ym?' selected':'')+'>'+m.slice(5,7)+'/'+m.slice(0,4)+'</option>'}).join('')+'</select>'+
+    '<small class="m" id="stT" style="display:block;white-space:pre-wrap;line-height:1.5;margin:8px 0;max-height:40vh;overflow:auto">'+esc(t)+'</small>'+
+    (w?'<a class="btn" id="stWa" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent(t)+'">שליחה בוואטסאפ</a>':'<small class="owe">אין טלפון ללקוח. אפשר להעתיק את הפירוט.</small>')+
+    '<button class="ghost" onclick="cp(this)">העתקת הפירוט</button><button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
+
+/* ---------- receipt details for one payment (copy field by field into Sumit or another receipts app) ---------- */
+function rcpFields(p){var c=cl(p.cid),ds=(p.alloc||[]).map(function(a){return S.entries.find(function(e){return e.id===a.eid})}).filter(Boolean).sort(function(a,b){return a.date.localeCompare(b.date)});
+  var f=[['שם הלקוח',c.name||'']];if(c.phone)f.push(['טלפון',c.phone]);if(c.email)f.push(['אימייל',c.email]);
+  f.push(['סכום',String(Math.round(p.amount*100)/100)],['תאריך התשלום',fmt(p.date)],['אמצעי תשלום',p.method||'כללי'],
+    ['תיאור',ds.length?'עבודה '+(ds.length===1?'בתאריך ':'בתאריכים ')+ds.map(function(e){return fmt(e.date)}).join(', '):'תשלום עבור עבודה']);return {f:f,ds:ds}}
+var RCPF=[];
+function rcpSheet(pid){var p=S.pays.find(function(x){return x.id===pid});if(!p)return;var r=rcpFields(p),u=/^https:\/\/[^\s"'<>]+$/.test(S.payUrl||'')?S.payUrl:'https://app.sumit.co.il',n=(S.payName||'סאמיט').slice(0,30),
+    done=r.ds.length&&r.ds.every(function(e){return e.receipt});RCPF=r.f;CV=r.f.map(function(x){return x[0]+': '+x[1]}).join('\n');
+  $('sheetBody').innerHTML='<b>פרטים לקבלה</b><small class="m">העתק כל שדה והדבק ב'+esc(n)+'.</small>'+
+    r.f.map(function(x,i){return '<div class="top rcpF" style="margin:6px 0;gap:8px"><div style="min-width:0"><small class="m">'+esc(x[0])+'</small><br><b style="word-break:break-word">'+(x[0]==='טלפון'||x[0]==='אימייל'?'<bdi dir="ltr">'+esc(x[1])+'</bdi>':esc(x[0]==='סכום'?nis(+x[1]):x[1]))+'</b></div><button class="ghost" style="width:auto;flex:none;padding:4px 12px" onclick="rcpCp('+i+',this)">העתקה</button></div>'}).join('')+
+    '<button class="ghost" onclick="cp(this)">העתקת הכל</button><a class="btn" target="_blank" rel="noopener" href="'+qa(u)+'">פתיחת '+esc(n)+'</a>'+
+    (r.ds.length?'<button class="ghost" id="rcpDone" onclick="rcpDone('+pid+')">'+(done?'✓ סומן שהופקה קבלה':'סימון: הופקה קבלה')+'</button>':'')+
+    '<button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
+function rcpCp(i,b){var v=RCPF[i]&&RCPF[i][1];if(v==null)return;try{navigator.clipboard.writeText(String(v)).then(function(){b.textContent='הועתק'})}catch(e){b.textContent='ההעתקה נכשלה'}}
+function rcpDone(pid){var p=S.pays.find(function(x){return x.id===pid});if(!p)return;rcpFields(p).ds.forEach(function(e){e.receipt=true});save();render();rcpSheet(pid);okSave('סומן שהופקה קבלה')}
+
+/* ---------- spring reminder: last year's annual report (February to June, when last year has data) ---------- */
+function arYear(now){now=now||new Date();var m=now.getMonth();if(m<1||m>5)return 0;var y=now.getFullYear()-1,p=String(y);
+  var has=S.entries.some(function(e){return String(e.date).slice(0,4)===p})||(S.expenses||[]).some(function(x){return String(x.date).slice(0,4)===p})||S.pays.some(function(x){return String(x.date).slice(0,4)===p});return has?y:0}
+function arDoneKey(){try{return localStorage.getItem('er-ar-done')||''}catch(e){return ''}}
+function arCheck(){var b=$('arb');if(!b)return;var y=arYear();if(!y||arDoneKey()===String(y)){b.hidden=true;return}
+  b.hidden=false;b.innerHTML='🧾 הדוח השנתי לשנת '+y+': כדאי להעביר לרואה החשבון את הקובץ של '+y+' · <u onclick="event.stopPropagation();arGo()">הורדת הקובץ</u> · <u onclick="event.stopPropagation();arDone()">כבר טיפלתי</u>';b.onclick=function(){arGo()}}
+function arGo(){var y=arYear()||new Date().getFullYear()-1;tab='dash';render();try{accFill();var s=$('accY');if(s){if(![].some.call(s.options,function(o){return +o.value===y}))s.insertAdjacentHTML('afterbegin','<option value="'+y+'">'+y+'</option>');s.value=String(y)}var c=$('accCard');if(c)c.scrollIntoView({block:'center'})}catch(e){}}
+function arDone(){try{localStorage.setItem('er-ar-done',String(arYear()||new Date().getFullYear()-1))}catch(e){}var b=$('arb');if(b)b.hidden=true}
+
 /* ===== module: 68-i18n.js ===== */
 /* i18n: Hebrew is the source language. TX maps exact Hebrew UI text -> translations. Coverage is PARTIAL (navigation, titles and common buttons); untranslated text stays Hebrew. */
 var LANGS=[['he','עברית','rtl','he-IL','מלא'],['en','English','ltr','en-US','רחב'],['ar','العربية','rtl','ar','רחב'],['ru','Русский','ltr','ru-RU','רחב'],['fr','Français','ltr','fr-FR','רחב'],['es','Español','ltr','es-ES','רחב'],['de','Deutsch','ltr','de-DE','ניווט בלבד'],['it','Italiano','ltr','it-IT','ניווט בלבד'],['pt','Português','ltr','pt-BR','ניווט בלבד'],['am','አማርኛ','ltr','am-ET','ניווט בלבד'],['zh','中文','ltr','zh-CN','ניווט בלבד'],['ja','日本語','ltr','ja-JP','ניווט בלבד']];
@@ -2619,7 +2668,7 @@ function rDet(c){var es=S.entries.filter(function(e){return e.cid===c.id}).sort(
   '<div class="card" style="margin-top:10px"><h2 style="margin:0">'+esc(c.name)+'</h2><small class="m">'+dy+' ימים · חייב '+nis(ow)+' · שולם '+nis(pd)+(function(){var pr=cliProfit(c);return pr.exp?'<br>הכנסות '+nis(pr.inc)+' · הוצאות '+nis(pr.exp)+' · רווח '+nis(pr.profit):''})()+'</small>'+(lk?'<div class="acts">'+lk+'</div>':'')+
   '<label for="dk">סוג</label><select id="dk" style="width:100%"><option value="client"'+((c.kind||'client')==='client'?' selected':'')+'>לקוח</option><option value="pro"'+(c.kind==='pro'?' selected':'')+'>איש מקצוע</option></select><label for="drole">תחום (לאיש מקצוע)</label><input id="drole" value="'+qa(c.role||'')+'" placeholder="רואה חשבון, עורך דין..."><label for="dn">שם</label><input id="dn" value="'+qa(c.name)+'"><label for="dp">טלפון</label><input id="dp" type="tel" inputmode="tel" value="'+qa(c.phone)+'">'+
   '<label for="de">אימייל</label><input id="de" type="email" inputmode="email" dir="ltr" value="'+qa(c.email)+'"><label for="da">כתובת</label><input id="da" value="'+qa(c.address)+'"><label for="dnotes">הערות</label><textarea id="dnotes" rows="2">'+esc(c.notes||'')+'</textarea><label for="dr">שכר יומי ללקוח הזה (ריק = ברירת המחדל)</label><input id="dr" type="number" min="0" value="'+(c.rate||'')+'"><label for="dh">שכר שעתי ללקוח הזה (ריק = ברירת המחדל)</label><input id="dh" type="number" min="0" value="'+(c.hrate||'')+'">'+
-  '<button class="full" onclick="saveC()">שמירת פרטים</button><div class="acts">'+(ow?'<button onclick="payClient('+c.id+')">רישום תשלום</button><button class="ghost" onclick="remind('+c.id+')">תזכורת תשלום</button>':'')+'<button onclick="goAdd('+c.id+')">רישום יום</button><button class="ghost" onclick="arcC('+c.id+')">'+(c.arch?'שחזור מארכיון':'העברה לארכיון')+'</button><button class="ghost" onclick="delC('+c.id+')">מחיקת לקוח</button></div></div>'+
+  '<button class="full" onclick="saveC()">שמירת פרטים</button><div class="acts">'+(ow?'<button onclick="payClient('+c.id+')">רישום תשלום</button><button class="ghost" onclick="remind('+c.id+')">תזכורת תשלום</button>':'')+'<button onclick="goAdd('+c.id+')">רישום יום</button>'+(es.length?'<button class="ghost" onclick="stmtSheet('+c.id+')">פירוט חודשי</button>':'')+'<button class="ghost" onclick="arcC('+c.id+')">'+(c.arch?'שחזור מארכיון':'העברה לארכיון')+'</button><button class="ghost" onclick="delC('+c.id+')">מחיקת לקוח</button></div></div>'+
   projBlock(c)+rcBlock(c)+payBlock(c)+'<h2>היסטוריה</h2>'+(es.length?es.map(function(e){return row(e,'c')}).join(''):'<div class="empty">אין רישומים ללקוח הזה.</div>')}
 var CKIND='client';
 function rKind(){var k=$('ktabs');if(!k)return;k.hidden=!!CID;[].forEach.call(k.children,function(b){b.className=b.dataset.k===CKIND?'on':''});$('cnRoleW').hidden=CKIND!=='pro'}
@@ -2678,7 +2727,7 @@ function wipe(){cf('למחוק את כל הנתונים? נוצר גיבוי א�
 $('ktabs').onclick=function(e){var b=e.target.closest('button');if(b&&b.dataset.k){CKIND=b.dataset.k;render()}};
 $('nav').onclick=function(e){var b=e.target.closest('button');if(b&&b.id==='pwrB'){pwrToggle();return}if(b){tab=b.dataset.t;if(tab==='cli')CID=null;render();window.scrollTo(0,0)}};
 $('ftabs').onclick=function(e){if(e.target.dataset.f){filt=e.target.dataset.f;render()}};
-function render(){try{if(!NOSAVE&&expRecur())setTimeout(save,0)}catch(e){}try{derive()}catch(e){}try{if(tab==='cal')setTimeout(rDayView,0)}catch(e){}try{remCheck()}catch(e){}try{if(typeof ddCheck==='function')ddCheck()}catch(e){}try{rDebts()}catch(e){}$('roBan').hidden=!RO;renderCfb();renderStatus();['pay','dash','cal','clock','cli','set'].forEach(function(v){$('v-'+v).hidden=v!==tab});
+function render(){try{if(!NOSAVE&&expRecur())setTimeout(save,0)}catch(e){}try{derive()}catch(e){}try{if(tab==='cal')setTimeout(rDayView,0)}catch(e){}try{remCheck()}catch(e){}try{if(typeof ddCheck==='function')ddCheck()}catch(e){}try{if(typeof arCheck==='function')arCheck()}catch(e){}try{rDebts()}catch(e){}$('roBan').hidden=!RO;renderCfb();renderStatus();['pay','dash','cal','clock','cli','set'].forEach(function(v){$('v-'+v).hidden=v!==tab});
   [].forEach.call($('nav').children,function(b){if(b.id==='pwrB')return;b.className=b.dataset.t===tab?'on':''});try{pwrSync()}catch(e){}
   if(tab==='pay'){rPay();rMon();rOd();rCapB()}if(tab==='cal')rCal();if(tab==='cli')rCli();if(tab==='set')rSet();if(tab==='dash')rDash();if(tab==='clock')rClock();clkTick()}
 /* Keep what the user is typing. Background re-renders (cloud sync, polling, timers) rebuild screens from saved data; without this, a half-edited field
