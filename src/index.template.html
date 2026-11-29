@@ -149,7 +149,7 @@
   <div class="ckwrap"><svg viewBox="0 0 220 220" class="ckring" aria-hidden="true"><circle class="ckt" cx="110" cy="110" r="96"/><circle id="ckRingO" class="ckp ckp2" cx="110" cy="110" r="96"/><circle id="ckRingP" class="ckp" cx="110" cy="110" r="96"/></svg>
     <div class="ckin"><div id="ckSt" class="ckst off">לא פעיל</div><div id="ckBig" role="timer" aria-live="off">00:00:00</div><div id="ckCl"></div></div></div>
   <div class="ckstats"><div><small>זמן נטו</small><b id="ckNet">00:00:00</b></div><div><small>הפסקות</small><b id="ckBr">00:00:00</b></div><div><small>שכר מצטבר</small><b id="ckPay">0 ₪</b></div></div>
-  <div class="ckbtns"><button id="bStart" class="b-go" onclick="startWork()">▶ התחלת עבודה</button><button id="bBreak" class="b-warn" onclick="startBreak()">⏸ יציאה להפסקה</button><button id="bResume" class="b-go" onclick="endBreak()">↩ חזרה מהפסקה</button><button id="bStop" class="b-stop" onclick="finishWork()">⏹ סיום עבודה</button></div>
+  <div class="ckbtns"><button id="bStart" class="b-go" onclick="startAsk()">▶ התחלת עבודה</button><button id="bBreak" class="b-warn" onclick="startBreak()">⏸ יציאה להפסקה</button><button id="bResume" class="b-go" onclick="endBreak()">↩ חזרה מהפסקה</button><button id="bStop" class="b-stop" onclick="finishWork()">⏹ סיום עבודה</button></div>
   <div class="card" id="ckForm">
     <label for="ckClient">לקוח</label><input id="ckClient" list="clients" placeholder="שם הלקוח" autocomplete="off" oninput="ckPre()"><div class="acts" id="ckChips" style="margin:6px 0 0"></div>
     <div id="ckProjW" hidden><label for="ckProj">פרויקט</label><select id="ckProj" style="width:100%" onchange="ckProjPick()"></select></div>

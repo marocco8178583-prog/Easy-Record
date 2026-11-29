@@ -13,6 +13,9 @@ const {chromium}=require('playwright'),path=require('path'),URL='file://'+path.j
    ['עמלת פעולה','עמלות בנק'],['פזית כהן',''],['סופר-פארם',''],['WOLT','אוכל'],['מוסך הצפון','רכב ותחזוקה'],['',''],['טמבור','חומרים'],['ACE חולון','כלים וציוד']]
    .map(x=>[x[0],x[1],catGuess(x[0])]).filter(x=>x[1]!==x[2]));
  ok('זיהוי קטגוריה לפי שם העסק (18 דוגמאות, כולל "פזית" ו"סופר-פארם" שלא מזוהים)',!r.length,JSON.stringify(r));
+ r=await p.evaluate(()=>[['ביטוח לאומי',''],['המוסד לביטוח לאומי הוראת קבע',''],['מס הכנסה מקדמות',''],['מע"מ דיווח',''],['רשות המסים',''],['מגה ספורט רמת גן',''],['מגה בעיר','אוכל'],['הראל ביטוח','ביטוח']]
+   .map(x=>[x[0],x[1],catGuess(x[0])]).filter(x=>x[1]!==x[2]));
+ ok('ביטוח לאומי, מס הכנסה ומע״מ לא מקבלים קטגוריה אוטומטית (לא נספרים פעמיים בהערכת המס); "מגה ספורט" אינו "אוכל"',!r.length,JSON.stringify(r));
 
  // ===== 2. category buttons =====
  r=await p.evaluate(()=>({n:document.querySelectorAll('#xCK .xcChip').length,first:document.querySelector('#xCK .xcChip').dataset.c,last:[...document.querySelectorAll('#xCK .xcChip')].pop().dataset.c,icons:document.querySelectorAll('#xCK .xcChip .xcI svg').length}));

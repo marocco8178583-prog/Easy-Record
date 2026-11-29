@@ -1,0 +1,20 @@
+/* "Start work" asks who you work for and how much you charge, then starts the clock */
+const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+path.join(__dirname,'..','dist','index.html'));await p.waitForTimeout(800);await p.evaluate(()=>{gLocal()});
+const R=[];const ok=(n,c,d)=>R.push([n,!!c,d]);const E=f=>p.evaluate(f);
+await p.click('#pwrB');await p.waitForTimeout(200);ok('כפתור ההפעלה פותח שאלה: מול מי ובכמה, ולא מתחיל מיד',await E(()=>!document.getElementById('sheet').hidden&&!!$('saC')&&!!$('saR')&&!activeSes()));
+await p.click('#saGo');ok('בלי לקוח: הודעה ברורה, השעון לא מתחיל',await E(()=>/מול מי/.test($('saE').textContent)&&!activeSes()));
+await p.fill('#saC','נוח');await p.dispatchEvent('#saC','input');await p.fill('#saR','');await p.click('#saGo');ok('בלי סכום: הודעה ברורה',await E(()=>/כמה/.test($('saE').textContent)&&!activeSes()));
+await p.fill('#saR','-5');await p.click('#saGo');ok('סכום שלילי נדחה',await E(()=>!activeSes()));
+await p.fill('#saR','450');await p.click('#saGo');await p.waitForTimeout(200);
+ok('השעון מתחיל אצל הלקוח בתעריף שנכתב (450 ליום), והלקוח החדש נשמר עם התעריף',await E(()=>{const s=activeSes();const c=S.clients.find(x=>x.name==='נוח');return s&&s.cid===c.id&&s.basis==='day'&&s.rate===450&&c.rate===450&&document.getElementById('sheet').hidden}));
+await p.waitForTimeout(1600);await p.click('#pwrB');await p.waitForTimeout(200);ok('לחיצה נוספת מסיימת ונרשם יום עבודה של 450',await E(()=>!activeSes()&&S.entries.length===1&&S.entries[0].amount===450));await E(()=>closeS());
+await p.waitForTimeout(1300);await E(()=>{tab='clock';render()});await p.click('#bStart');await p.waitForTimeout(200);
+ok('גם כפתור "התחלת עבודה" שואל, ממולא מראש בלקוח האחרון ובתעריף שלו',await E(()=>$('saC').value==='נוח'&&$('saR').value==='450'&&$('saK').checked===false));
+await p.selectOption('#saB','hour');await p.fill('#saR','60');await p.click('#saGo');await p.waitForTimeout(200);
+ok('לפי שעה: 60 לשעה, נשמר כתעריף השעתי בלי לשנות את התעריף היומי',await E(()=>{const s=activeSes();const c=S.clients[0];return s&&s.basis==='hour'&&s.rate===60&&c.hrate===60&&c.rate===450}));
+await E(()=>{finishWork();closeS()});await p.waitForTimeout(1300);await p.click('#pwrB');await p.waitForTimeout(150);await E(()=>{$('saR').value='500';$('saK').checked=false});await p.selectOption('#saB','day');await E(()=>{$('saR').value='500';$('saK').checked=false});await p.click('#saGo');await p.waitForTimeout(200);
+ok('תעריף חד-פעמי (בלי לסמן "לעדכן"): היום נרשם ב-500, התעריף הקבוע נשאר 450',await E(()=>activeSes()&&activeSes().rate===500&&S.clients[0].rate===450));
+await E(()=>{finishWork();closeS()});await p.waitForTimeout(1300);await p.click('#pwrB');await p.waitForTimeout(150);await p.click('#sheetBody button:has-text("ביטול")');ok('ביטול לא מתחיל שעון',await E(()=>!activeSes()&&document.getElementById('sheet').hidden));
+ok('אין שגיאות JavaScript',!errs.length,errs.join('|'));
+let f=0;R.forEach(x=>{console.log((x[1]?'PASS ':'FAIL ')+x[0]+(x[1]?'':'  -> '+x[2]));if(!x[1])f++});console.log((R.length-f)+'/'+R.length+' passed');await b.close();process.exit(f?1:0)})();

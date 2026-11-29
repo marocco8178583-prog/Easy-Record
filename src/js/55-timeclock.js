@@ -83,5 +83,28 @@ function pwrClient(){var act=S.clients.filter(function(c){return !c.arch}),last=
   if(!last&&act.length===1)last={c:act[0],basis:act[0].hrate&&!act[0].rate?'hour':'day'};return last}
 function pwrToggle(){var t=Date.now();if(t-PWRT<1500)return;PWRT=t;var b=$('pwrB');if(b){b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');setTimeout(function(){b.classList.remove('spin')},750)}
   var s=activeSes();if(s){finishWork();pwrSync();return}
-  var p=pwrClient();if(!p){tab='clock';render();window.scrollTo(0,0);toast('בחר לקוח כדי להתחיל עבודה');setTimeout(function(){var i=$('ckClient');if(i)i.focus()},80);return}
-  if(tab!=='clock'){tab='clock';render()}$('ckClient').value=p.c.name;$('ckBasis').value=p.basis==='hour'?'hour':'day';ckPre();lastClk=0;startWork();pwrSync();if(activeSes())toast('השעון הופעל: '+p.c.name)}
+  startAsk()}
+/* "Start work" asks first: who you work for today and how much you charge (per day or per hour), then starts the clock.
+   Used by the round power button and by the "start work" button. Prefilled with the last client and their rate. */
+function startAsk(){if(activeSes())return info('כבר יש שעון עבודה פעיל. סיים אותו לפני שמתחילים חדש.');
+  var last=typeof pwrClient==='function'?pwrClient():null,cur=($('ckClient').value||'').trim(),c=cur?S.clients.find(function(x){return x.name===cur}):(last&&last.c),basis=cur?$('ckBasis').value:(last&&last.basis==='hour'?'hour':'day'),nm=c?c.name:cur,
+    rc=recent().slice(0,6),rate=ckRate(c,basis);
+  $('sheetBody').innerHTML='<b>התחלת עבודה</b><small class="m" style="display:block;margin:2px 0 8px">מול מי אתה עובד היום, וכמה אתה לוקח?</small>'+
+   '<label for="saC">לקוח</label><input id="saC" list="clients" autocomplete="off" placeholder="שם הלקוח" value="'+qa(nm||'')+'" oninput="startAskPre()">'+
+   (rc.length?'<div class="chips" style="margin:6px 0">'+rc.map(function(x){return '<button type="button" class="ghost" style="padding:6px 12px;font-size:14px;min-height:36px" onclick="$(\'saC\').value='+qa(JSON.stringify(x.name))+';startAskPre()">'+esc(x.name)+'</button>'}).join('')+'</div>':'')+
+   '<div class="two"><div><label for="saB">חישוב שכר</label><select id="saB" style="width:100%" onchange="startAskPre()"><option value="day"'+(basis==='hour'?'':' selected')+'>לפי יום</option><option value="hour"'+(basis==='hour'?' selected':'')+'>לפי שעה</option></select></div>'+
+   '<div><label for="saR" id="saRL">'+(basis==='hour'?'כמה לשעה (₪)':'כמה ליום (₪)')+'</label><input id="saR" type="number" min="0" step="0.01" inputmode="decimal" value="'+(rate||'')+'" oninput="$(\'saE\').textContent=\'\'"></div></div>'+
+   '<label class="saK" for="saK"><input type="checkbox" id="saK"><span id="saKL">לשמור את התעריף הזה ללקוח</span></label>'+
+   '<div id="saE" class="owe" role="alert" aria-live="polite"></div>'+
+   '<button id="saGo" onclick="startAskGo()">התחלת עבודה</button><button class="ghost" onclick="closeS()">ביטול</button>';
+  $('sheet').hidden=false;startAskPre(true);setTimeout(function(){var i=$(nm?'saR':'saC');if(i){i.focus();if(i.select)i.select()}},60)}
+function startAskPre(keep){var n=($('saC').value||'').replace(/\s+/g,' ').trim(),b=$('saB').value,c=S.clients.find(function(x){return x.name===n}),has=c&&(b==='hour'?c.hrate:c.rate);
+  $('saRL').textContent=b==='hour'?'כמה לשעה (₪)':'כמה ליום (₪)';if(!keep||!$('saR').value)$('saR').value=ckRate(c,b)||'';
+  $('saK').checked=!has;$('saKL').textContent=c?(has?'לעדכן את התעריף הקבוע של הלקוח':'לשמור את התעריף הזה ללקוח'):'לקוח חדש: התעריף יישמר אצלו';$('saE').textContent=''}
+function startAskGo(){var n=($('saC').value||'').replace(/\s+/g,' ').trim(),b=$('saB').value,rv=String($('saR').value).trim(),e=$('saE');
+  if(!n){e.textContent='כתוב מול מי אתה עובד';$('saC').focus();try{sndPlay('err')}catch(x){}return}
+  if(rv===''||isNaN(+rv)||+rv<0){e.textContent=b==='hour'?'כתוב כמה אתה לוקח לשעה':'כתוב כמה אתה לוקח ליום';$('saR').focus();try{sndPlay('err')}catch(x){}return}
+  var r=c100(+rv)/100,c=S.clients.find(function(x){return x.name===n});
+  if(!c){c={id:uid(),name:n,phone:''};S.clients.push(c)}if($('saK').checked||!(b==='hour'?c.hrate:c.rate)){if(b==='hour')c.hrate=r;else c.rate=r}if(c.arch)c.arch=false;
+  closeS();if(tab!=='clock'){tab='clock';render()}$('ckClient').value=c.name;$('ckBasis').value=b;try{ckProjFill()}catch(x){}$('ckRate').value=r;lastClk=0;startWork();try{pwrSync()}catch(x){}
+  if(activeSes())toast('השעון הופעל: '+c.name+' · '+nis(r)+(b==='hour'?' לשעה':' ליום'))}

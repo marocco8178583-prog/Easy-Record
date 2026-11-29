@@ -34,6 +34,8 @@ function xcRender(){var w=$('xCKw');if(w)w.innerHTML=xcChipsH('xC',$('xC').value
 
 /* ---------- category from the business name (like the bank): whole words, the first group that matches wins ---------- */
 var XCKW=[['',['סופר פארם','סופר-פארם','super-pharm','superpharm','בית מרקחת']],/* a pharmacy is not food: no guess */
+  ['',['ביטוח לאומי','בטוח לאומי','המוסד לביטוח לאומי','מס הכנסה','מעמ','מע מ','רשות המסים','רשות המיסים','מקדמות','מקדמה','מס שבח']],/* taxes and National Insurance are not business expenses here (already counted in the tax estimate): no guess */
+  ['',['מגה ספורט','mega sport','megasport']],/* a sports store is not the Mega supermarket: no guess */
   ['עמלות בנק',['עמלה','עמלת','עמלות','דמי כרטיס','דמי ניהול חשבון','ריבית']],
   ['פרסום ושיווק',['google ads','facebook','meta','פייסבוק','instagram','אינסטגרם','tiktok','טיקטוק','דפי זהב','פרסום','שיווק דיגיטלי','מודעה','מודעות']],
   ['תוכנה ומנויים',['google','גוגל','microsoft','מיקרוסופט','apple','icloud','adobe','zoom','canva','wix','dropbox','openai','chatgpt','anthropic','claude','github','office','monday','מנוי']],

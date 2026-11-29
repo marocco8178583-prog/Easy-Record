@@ -49,11 +49,11 @@ const seed=()=>{const T=Date.now(),d=new Date();const ds=x=>x.toISOString().slic
  // keyboard: Tab to a nav button + Enter navigates
  await reset('clock');await p.focus('#nav button[data-t="cli"]');await p.keyboard.press('Enter');ok('מקלדת: Enter על כפתור ניווט עובר מסך',await p.evaluate(()=>tab==='cli'));
  await p.focus('#nav button[data-t="set"]');await p.keyboard.press('Space');ok('מקלדת: רווח על כפתור ניווט עובר מסך',await p.evaluate(()=>tab==='set'));
- await reset('clock');await p.evaluate(()=>{$('ckClient').value='נוח';ckPre()});await p.focus('#nav #pwrB');await p.keyboard.press('Enter');ok('מקלדת: כפתור ההפעלה מתחיל עבודה',await p.evaluate(()=>!!activeSes()));
+ await reset('clock');await p.evaluate(()=>{$('ckClient').value='נוח';ckPre()});await p.focus('#nav #pwrB');await p.keyboard.press('Enter');await p.waitForTimeout(150);await p.focus('#saGo');await p.keyboard.press('Enter');ok('מקלדת: כפתור ההפעלה מתחיל עבודה',await p.evaluate(()=>!!activeSes()));
  // touch
  const tc=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const tp=await tc.newPage();const terr=[];tp.on('pageerror',e=>terr.push(e.message));await tp.goto(URL);await tp.waitForTimeout(700);await tp.evaluate(()=>gLocal());await tp.evaluate(seed);
  for(const t of tabs){await tp.tap('#nav button[data-t="'+t+'"]');await tp.waitForTimeout(100)}ok('מגע: הקשה על כל לשונית ניווט עוברת מסך',await tp.evaluate(()=>tab==='set'));
- await tp.tap('#nav button[data-t="clock"]');await tp.evaluate(()=>{$('ckClient').value='נוח';ckPre()});await tp.tap('#pwrB');await tp.waitForTimeout(200);ok('מגע: כפתור ההפעלה מתחיל עבודה',await tp.evaluate(()=>!!activeSes()));
+ await tp.tap('#nav button[data-t="clock"]');await tp.evaluate(()=>{$('ckClient').value='נוח';ckPre()});await tp.tap('#pwrB');await tp.waitForTimeout(200);await tp.tap('#saGo');await tp.waitForTimeout(200);ok('מגע: כפתור ההפעלה מתחיל עבודה',await tp.evaluate(()=>!!activeSes()));
  await tp.waitForTimeout(1600);await tp.tap('#pwrB');await tp.waitForTimeout(200);ok('מגע: הקשה נוספת מסיימת עבודה',await tp.evaluate(()=>!activeSes()&&S.entries.length===7));
  ok('מגע: בלי שגיאות JavaScript',!terr.length,terr.join('|'));
  // visual overflow on mobile: no horizontal scroll on any tab

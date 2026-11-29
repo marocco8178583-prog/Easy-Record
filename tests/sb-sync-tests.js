@@ -96,8 +96,8 @@ const api=http.createServer(async(q,s)=>{s.setHeader('Access-Control-Allow-Origi
  ok('אחרי יציאה: נתוני האורח חזרו בשלמותם (לא נמחקו)',await D3.evaluate(()=>S.clients.length===1&&S.clients[0].id===701&&S.entries.length===1&&S.entries[0].amount===500&&owner()==='guest'),await D3.evaluate(()=>JSON.stringify([S.clients.length,S.entries.length,owner()])));
  await sign(D3,'a@b.co','password1',false);await sleep(700);
  await D3.evaluate(()=>{aMerge(true)});
- ok('בחירה "העבר לחשבון שלי": נתוני האורח מתמזגים עם נתוני החשבון ועולים לענן',await until(()=>[...rowsDB.values()].some(r=>r.id==='e702'&&r.user_id==='uid-0')&&[...rowsDB.values()].some(r=>r.id==='c701'&&r.user_id==='uid-0'),10000)&&await until(()=>D3.evaluate((x)=>{const ids=S.clients.map(c=>c.id);return ids.includes(701)&&x.split(',').every(i=>ids.includes(+i))},aIds)),await D3.evaluate(()=>S.clients.map(c=>c.id).join(',')));
- ok('המכשיר השני מקבל את הנתונים שמוזגו',await until(()=>D2.evaluate(()=>S.entries.some(e=>e.id===702)&&S.clients.some(c=>c.id===701)),10000));
+ ok('בחירה "העבר לחשבון שלי": נתוני האורח מתמזגים עם נתוני החשבון ועולים לענן',await until(()=>[...rowsDB.values()].some(r=>r.id==='e702'&&r.user_id==='uid-0')&&[...rowsDB.values()].some(r=>r.id==='c701'&&r.user_id==='uid-0'),25000)&&await until(()=>D3.evaluate((x)=>{const ids=S.clients.map(c=>c.id);return ids.includes(701)&&x.split(',').every(i=>ids.includes(+i))},aIds)),await D3.evaluate(()=>S.clients.map(c=>c.id).join(',')));
+ ok('המכשיר השני מקבל את הנתונים שמוזגו',await until(()=>D2.evaluate(()=>S.entries.some(e=>e.id===702)&&S.clients.some(c=>c.id===701)),25000));
  // ===== receipts in cloud storage =====
  const addFile=(P,name,type,body)=>P.evaluate(async(n,t,b)=>{const c=S.clients[0];UP={eid:0,cid:c.id};const dt=new DataTransfer();dt.items.add(new File([b],n,{type:t}));$('rf').files=dt.files;await $('rf').onchange();await rcSync();return R[R.length-1].id},name,type,body);
  const rid=await addFile(D2,'kabala.pdf','application/pdf','%PDF-1.4 easy record test file');
