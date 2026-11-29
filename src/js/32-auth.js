@@ -5,8 +5,8 @@ function authCfg(){return !!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&/^(https:\/\/
 function aGet(){try{return JSON.parse(localStorage.getItem(AUTHK))}catch(e){return null}}
 function aSet(s){try{if(s)localStorage.setItem(AUTHK,JSON.stringify(s));else localStorage.removeItem(AUTHK)}catch(e){}}
 function aSess(d){if(!d||!d.access_token)return null;return {access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Date.now()+(+d.expires_in||3600)*1000,user:{id:d.user&&d.user.id,email:d.user&&d.user.email||'',phone:d.user&&d.user.phone||''}}}
-async function aFetch(path,method,body,token){var r;try{r=await fetch(CFG.supabaseUrl.replace(/\/$/,'')+path,{method:method,headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+(token||CFG.supabaseAnonKey)},body:body?JSON.stringify(body):undefined})}catch(e){return {ok:false,net:true,status:0,data:{}}}
-  var d={};try{d=await r.json()}catch(e){}return {ok:r.ok,status:r.status,data:d||{}}}
+async function aFetch(path,method,body,token){var r,ct=typeof tsNeeds==='function'&&TS.tok&&tsNeeds(path,method);if(ct)body=Object.assign({},body||{},{gotrue_meta_security:{captcha_token:TS.tok}});try{r=await fetch(CFG.supabaseUrl.replace(/\/$/,'')+path,{method:method,headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+(token||CFG.supabaseAnonKey)},body:body?JSON.stringify(body):undefined})}catch(e){if(ct)tsReset();return {ok:false,net:true,status:0,data:{}}}
+  if(ct)tsReset();var d={};try{d=await r.json()}catch(e){}return {ok:r.ok,status:r.status,data:d||{}}}
 /* One sign-in renewal at a time for the whole app. Supabase rotates refresh tokens: several renewals with the same token
    at once (e.g. every sync request getting 401 together) can make the server revoke the session and sign the user out.
    Callers that hold an old access token get the current one if another renewal already finished. */
@@ -16,6 +16,7 @@ function aRefresh(oldTok){var cur=aGet();if(cur&&cur.access_token&&oldTok&&cur.a
     var ns=r.ok&&aSess(r.data);if(!ns){var now=aGet();return now&&now.access_token!==s.access_token?now:null}if(!ns.user||!ns.user.id)ns.user=s.user;aSet(ns);return ns}
     finally{setTimeout(function(){AREF=null},0)}})();return AREF}
 function aErr(r){if(r.net)return navigator.onLine===false?'אין חיבור לאינטרנט. נסה שוב כשיש חיבור.':'שרת החשבונות לא זמין כרגע. אפשר להמשיך לעבוד במכשיר, והנתונים יסתנכרנו כשהשרת יחזור. אם זה נמשך, פנה למנהל האפליקציה.';if(r.status>=500||r.status===503||r.status===540)return 'שרת החשבונות לא זמין כרגע (שגיאה '+r.status+'). נסה שוב בעוד כמה דקות.';var c=(r.data.error_code||r.data.code||'')+'',m=(r.data.msg||r.data.message||r.data.error_description||'')+'';
+  if(/captcha/i.test(c+m))return 'בדיקת האבטחה ("אני לא רובוט") נכשלה או שפג תוקפה. השלם אותה שוב ונסה שוב.';
   if(r.status===429||/rate|too many/i.test(c+m))return 'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.';
   if(/invalid_credentials|invalid login/i.test(c+m))return 'האימייל/טלפון או הסיסמה שגויים.';
   if(/exists|registered/i.test(c+m))return 'כבר קיים חשבון עם הפרטים האלה. נסה להתחבר או לאפס סיסמה.';
@@ -32,7 +33,7 @@ function gMode0(m){RECOV=m==='reset'?RECOV:null;if(m!=='mfa')PENDS=null;var mf=m
   $('gCodeW').hidden=!mf;$('gMf').hidden=!mf;$('gMfX').hidden=!mf;$('gLocal').hidden=mf;$('gOA').hidden=!(m==='in'||m==='up')||!(OAP.google||OAP.apple);$('gGoogle').hidden=!OAP.google;$('gApple').hidden=!OAP.apple;
   $('gPw').autocomplete=m==='up'||m==='reset'?'new-password':'current-password';$('gPw').placeholder=m==='reset'?'סיסמה חדשה (8 תווים לפחות)':'סיסמה';gErr('');$('gate').dataset.mode=m;if(m==='up')setTimeout(function(){var f=$('gFn');if(f&&!f.value)f.focus()},50);if(mf){$('gCode').value='';setTimeout(function(){$('gCode').focus()},50)}}
 function gLocal(){try{localStorage.setItem(LOCALK,'1')}catch(e){}gShow(false);renderAcct()}
-async function gSignIn(){var id=aId($('gId').value),pw=$('gPw').value;if(id.err)return gErr(id.err);if(!pw)return gErr('הזן סיסמה');if(!authCfg())return gErr('שירות החשבונות עדיין לא הוגדר באתר הזה. אפשר להמשיך בלי חשבון.');if(!$('gBot').checked)return gErr('סמן את הריבוע "אני לא רובוט" כדי להיכנס');
+async function gSignIn(){var id=aId($('gId').value),pw=$('gPw').value;if(id.err)return gErr(id.err);if(!pw)return gErr('הזן סיסמה');if(!authCfg())return gErr('שירות החשבונות עדיין לא הוגדר באתר הזה. אפשר להמשיך בלי חשבון.');if(!botOk())return gErr(botMsg());
   gBusy(true);gErr('');var r=await aFetch('/auth/v1/token?grant_type=password','POST',Object.assign({password:pw},id.email?{email:id.email}:{phone:id.phone}));gBusy(false);
   var s=r.ok&&aSess(r.data);if(!s)return gErr(aErr(r));$('gPw').value='';if(needMfa(r.data.user,s.access_token)){PENDS=s;PENDS.fid=mfaFid(r.data.user);var ps=PENDS;gMode('mfa');PENDS=ps;return}aSet(s);try{localStorage.removeItem(LOCALK)}catch(e){}await aAfterLogin()}
 function nmClean(v){return String(v||'').replace(/\s+/g,' ').trim().slice(0,30)}
@@ -42,12 +43,14 @@ function gProfile(){var p={fname:nmClean($('gFn').value),lname:nmClean($('gLn').
 function profApply(p){if(!p)return;var ch=false;['fname','lname','nick','dob'].forEach(function(k){if(p[k]&&!S[k]){S[k]=p[k];ch=true}});if(ch){save();try{render()}catch(e){}}}
 function profFromUser(u){var m=u&&u.user_metadata||{};return {fname:nmClean(m.first_name||m.given_name||''),lname:nmClean(m.last_name||m.family_name||''),nick:nmClean(m.nickname||''),dob:/^\d{4}-\d{2}-\d{2}$/.test(m.birth_date||'')?m.birth_date:''}}
 async function gSignUp(){var pf=gProfile();if(pf.err)return gErr(pf.err);var id=aId($('gId').value),pw=$('gPw').value;if(id.err)return gErr(id.err);if(pw.length<8)return gErr('הסיסמה חייבת להכיל לפחות 8 תווים');if(pw!==$('gPw2').value)return gErr('הסיסמאות לא זהות');if(!$('gTerms').checked)return gErr('כדי להירשם יש לאשר את תנאי השימוש ומדיניות הפרטיות');if(!authCfg())return gErr('שירות החשבונות עדיין לא הוגדר באתר הזה. אפשר להמשיך בלי חשבון.');
+  if(typeof tsOn==='function'&&tsOn()&&!TS.tok)return gErr(botMsg());
   gBusy(true);gErr('');var r=await aFetch('/auth/v1/signup','POST',Object.assign({password:pw,data:Object.assign({first_name:pf.fname,last_name:pf.lname,nickname:pf.nick,birth_date:pf.dob},termsMeta())},id.email?{email:id.email}:{phone:id.phone}));gBusy(false);if(!r.ok)return gErr(aErr(r));
   try{localStorage.setItem('er-pendprof',JSON.stringify(pf))}catch(e){}
   var s=aSess(r.data);if(s){aSet(s);try{localStorage.removeItem(LOCALK)}catch(e){}$('gPw').value=$('gPw2').value='';await aAfterLogin();return}
   if(id.phone){OTP={phone:id.phone,kind:'signup'};gMode('code');gErr('נרשמת. שלחנו קוד ב-SMS למספר '+id.phone+'. הזן אותו כדי לאשר את החשבון.',true);return}
   gMode('in');gErr('נרשמת. שלחנו אימייל אישור, לחץ על הקישור ואז התחבר.',true)}
 async function gForgot(){var id=aId($('gId').value);if(id.err)return gErr(id.err);if(!id.email)return gErr('איפוס סיסמה נשלח באימייל. הזן את כתובת האימייל.');if(!authCfg())return gErr('שירות החשבונות עדיין לא הוגדר באתר הזה.');
+  if(typeof tsOn==='function'&&tsOn()&&!TS.tok)return gErr(botMsg());
   gBusy(true);var r=await aFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(typeof natRedirect==='function'?natRedirect():location.origin+location.pathname),'POST',{email:id.email});gBusy(false);
   if(r.net||r.status===429)return gErr(aErr(r));gMode('in');gErr('אם קיים חשבון עם האימייל הזה, נשלח אליו קישור לאיפוס הסיסמה.',true)}
 async function gReset(){var pw=$('gPw').value;if(pw.length<8)return gErr('הסיסמה חייבת להכיל לפחות 8 תווים');if(pw!==$('gPw2').value)return gErr('הסיסמאות לא זהות');
@@ -91,7 +94,9 @@ function aDel(){cf('למחוק את החשבון בענן? הנתונים שבמ
 document.addEventListener('keydown',function(e){if(e.key!=='Enter'||$('gate').hidden||!/^(gId|gPw|gPw2|gCode)$/.test(e.target.id||''))return;e.preventDefault();var m=$('gate').dataset.mode;(m==='mfa'?gMfa:m==='up'?gSignUp:m==='forgot'?gForgot:m==='reset'?gReset:gSignIn)()});
 function gEye(){var p=$('gPw'),on=p.type==='password';p.type=on?'text':'password';$('gPw2').type=p.type;$('gEyeB').setAttribute('aria-pressed',on);$('gEyeB').innerHTML=on?'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d93025"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>':'👁'}
 /* sign-in: the "I'm not a robot" box must be ticked before "sign in" works */
-function gBotUpd(){var b=$('gBot');if(!b)return;['gIn','gOt'].forEach(function(k){var x=$(k);if(x)x.disabled=!b.checked})}
+function gBotUpd(){var b=$('gBot');if(!b)return;var ts=typeof tsOn==='function'&&tsOn(),vis=function(k){var x=$(k);return !!x&&!x.hidden};
+  $('gBotW').hidden=ts||!(vis('gIn')||vis('gOt'));try{if(typeof tsSync==='function')tsSync()}catch(e){}var ok=ts?!!TS.tok:b.checked;
+  ['gIn','gOt'].concat(ts?['gUp','gFg']:[]).forEach(function(k){var x=$(k);if(x)x.disabled=!ok})}
 
 /* ===== OAuth (Google / Apple) via Supabase: buttons appear only for providers that are enabled in the project ===== */
 async function gProviders(){if(!authCfg())return;try{var r=await aFetch('/auth/v1/settings','GET');var x=(r.ok&&r.data&&r.data.external)||{};OAP={google:!!x.google,apple:!!x.apple};var m=$('gate').dataset.mode||'in';if(!$('gate').hidden&&(m==='in'||m==='up')){$('gOA').hidden=!(OAP.google||OAP.apple);$('gGoogle').hidden=!OAP.google;$('gApple').hidden=!OAP.apple}}catch(e){}}
@@ -147,7 +152,7 @@ function gOtpTick(){OTPCD=60;gOtpCd();var t=setInterval(function(){OTPCD--;gOtpC
 async function gOtpReq(){var body=Object.assign({create_user:true,data:termsMeta()},OTP.email?{email:OTP.email}:{phone:OTP.phone});
   if(OTP.kind==='signup')return aFetch('/auth/v1/resend','POST',{type:'sms',phone:OTP.phone});
   return aFetch('/auth/v1/otp'+(OTP.email?'?redirect_to='+encodeURIComponent(typeof natRedirect==='function'?natRedirect():location.origin+location.pathname):''),'POST',body)}
-async function gOtpSend(){var id=aId($('gId').value);if(id.err)return gErr(id.err);if(!$('gTerms').checked)return gErr('כדי להמשיך יש לאשר את תנאי השימוש ומדיניות הפרטיות');if(!authCfg())return gErr('שירות החשבונות עדיין לא הוגדר באתר הזה. אפשר להמשיך בלי חשבון.');if(!$('gBot').checked)return gErr('סמן את הריבוע "אני לא רובוט" כדי להיכנס');
+async function gOtpSend(){var id=aId($('gId').value);if(id.err)return gErr(id.err);if(!$('gTerms').checked)return gErr('כדי להמשיך יש לאשר את תנאי השימוש ומדיניות הפרטיות');if(!authCfg())return gErr('שירות החשבונות עדיין לא הוגדר באתר הזה. אפשר להמשיך בלי חשבון.');if(!botOk())return gErr(botMsg());
   OTP={email:id.email,phone:id.phone,kind:'login'};gBusy(true);gErr('');var r=await gOtpReq();gBusy(false);
   if(!r.ok)return gErr(r.data&&/provider|sms/i.test((r.data.msg||r.data.message||r.data.error_code||'')+'')&&id.phone?'שליחת SMS עדיין לא זמינה. אפשר להיכנס עם אימייל.':aErr(r));
   gOtpTick();gMode('code')}

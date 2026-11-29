@@ -46,7 +46,10 @@
   - `delete_my_account` ו-`er_aal_ok` הן SECURITY DEFINER במכוון (נבדק ב-beta.27).
   - לטבלאות `fm_links`, `fm_oauth_codes`, `fm_shifts` אין כללי גישה במכוון: רק פונקציית השרת ניגשת אליהן.
   - "Leaked password protection" כבוי: הוסבר למשתמש איך להפעיל (24.11.2026). ייתכן שזה זמין רק בתוכנית בתשלום.
-- **CAPTCHA של Supabase חייבת להישאר כבויה** (Authentication > Attack Protection). האפליקציה משתמשת בריבוע "אני לא רובוט" משלה; CAPTCHA בשרת חוסמת כל כניסה.
+- **CAPTCHA / Turnstile (beta.46):** הקוד תומך ב-Cloudflare Turnstile (`src/js/33t-turnstile.js`, המפתח הציבורי `turnstileSiteKey` ב-`src/pwa/config.js`; CSP ב-`src/pwa/_headers`). כל עוד המפתח ריק: הריבוע הפשוט, ו**CAPTCHA של Supabase חייבת להישאר כבויה** (אחרת כל כניסה נחסמת).
+  - סדר ההפעלה (חובה): 1) דניאל יוצר widget ב-Cloudflare Turnstile לכתובת easyrecordv5.netlify.app ושולח את ה-Site key (ציבורי). 2) שמים את ה-Site key ב-config.js, מפרסמים ובודקים שהבדיקה מופיעה. 3) רק אז דניאל מפעיל ב-Supabase: Authentication > Attack Protection > CAPTCHA, ספק Turnstile, ומדביק שם את ה-Secret key. ה-Secret key לא נכנס לקוד ולא לשיחה.
+  - אם Turnstile לא נטען, חוזר הריבוע הפשוט; כשה-CAPTCHA פעילה בשרת, הכניסה במצב הזה תיכשל עם הודעה ברורה (צפוי).
+  - אפליקציית הטלפון (Capacitor, כתובת https://localhost באנדרואיד) תצטרך את localhost ברשימת הכתובות של ה-widget; ב-iOS (capacitor://) Turnstile לא נבדק.
 
 ## מחכה לתאריך
 

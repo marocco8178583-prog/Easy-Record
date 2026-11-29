@@ -216,3 +216,5 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 .xcRb{flex:1;min-width:0;display:block}.xcRb .top{display:flex;justify-content:space-between;gap:8px}.xcRn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .xcBar{display:block;height:7px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}.xcBar span{display:block;height:100%;border-radius:4px}
 .saK{display:flex!important;gap:10px;align-items:center;margin:10px 0 4px;font-weight:500}.saK input{width:22px!important;height:22px;flex:0 0 22px;margin:0;accent-color:var(--brand)}
+
+.gTs{display:flex;justify-content:center;width:100%;margin:6px 0;min-height:65px}.gTs[hidden]{display:none!important}
