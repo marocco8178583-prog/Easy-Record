@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Easy Record · יומן שכר</title>
-<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.43">
+<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.44">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Easy Record">
 <meta name="theme-color" content="#12302d">
 <script src="config.js" onerror="void 0"></script>
-<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.43">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.43">
+<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.44">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.44">
 <script>
 /*!
 
@@ -516,7 +516,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
     <b>מה חשוב לנו</b>
     <ul><li>פשוט וברור, בלי מונחים של רואי חשבון.</li><li>הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.</li><li>עברית מלאה, מימין לשמאל, ומותאם לטלפון.</li><li>ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.</li></ul>
     <small class="m" style="display:block">חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.</small>
-    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.43</bdi></small></div>
+    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.44</bdi></small></div>
   <div class="card"><b>פרטיות ותנאים</b><small class="m" style="display:block;margin:4px 0 8px">טיוטות לבדיקה משפטית. הן עדיין לא נבדקו על ידי עורך דין.</small><div class="acts"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות (טיוטה)</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">תנאי שימוש (טיוטה)</a></div></div>
   <div class="card"><a class="btn ghost" id="payLnk2" href="https://app.sumit.co.il" target="_blank" rel="noopener">פתיחת סאמיט</a>
     <div class="acts"><button class="ghost" onclick="wipe()">מחיקת כל הנתונים</button></div></div>
@@ -538,7 +538,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 </nav>
 <script>
 /* ===== module: 00-core.js ===== */
-var APP_VER='5.0.0-beta.43',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
+var APP_VER='5.0.0-beta.44',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entries){try{S=JSON.parse(localStorage.getItem(LEGACY_KEY))}catch(e){S=null}}
 if(!S||!S.entries)S={rate:600,entries:[],clients:[]};
@@ -1389,9 +1389,13 @@ var XCRE=null;
 function xcRe(){if(XCRE)return XCRE;var W='[^0-9a-z\\u05d0-\\u05ea]',e=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
   XCRE=XCKW.map(function(g){return [g[0],new RegExp('(^|'+W+')('+g[1].map(e).join('|')+')(?='+W+'|$)')]});return XCRE}
 /* beta.43: a bank line paying income tax / National Insurance / VAT (not an expense of the business; the tax card counts it): marked in the import */
-var XCTAX=['ביטוח לאומי','בטוח לאומי','לביטוח לאומי','לבטוח לאומי','ב לאומי','ב.לאומי','מס הכנסה','מ הכנסה','מ.הכנסה','מס הכנ','מעמ','מע מ','מס ערך מוסף','רשות המסים','רשות המיסים','פקיד שומה'],XCTRE=null;
-function xcTax(n){var s=String(n||'').toLowerCase().replace(/[‎‏"'״׳`]/g,'').replace(/\s+/g,' ').trim();if(!s)return false;
-  if(!XCTRE){var W='[^0-9a-z\\u05d0-\\u05ea]';XCTRE=new RegExp('(^|'+W+')('+XCTAX.map(function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')(?='+W+'|$)')}return XCTRE.test(s)}
+var XCTAXG={ni:['ביטוח לאומי','בטוח לאומי','לביטוח לאומי','לבטוח לאומי','ב לאומי','ב.לאומי'],it:['מס הכנסה','מ הכנסה','מ.הכנסה','מס הכנ','פקיד שומה'],
+  vat:['מעמ','מע מ','מס ערך מוסף'],x:['רשות המסים','רשות המיסים']},XCTAX=[].concat(XCTAXG.ni,XCTAXG.it,XCTAXG.vat,XCTAXG.x),XCTRE=null;
+/* beta.44: which payment: 'ni' National Insurance, 'it' income tax, 'vat' VAT, 'x' the tax authority (unknown which), '' none */
+function xcTaxK(n){var s=String(n||'').toLowerCase().replace(/[‎‏"'״׳`]/g,'').replace(/\s+/g,' ').trim();if(!s)return '';
+  if(!XCTRE){var W='[^0-9a-z\\u05d0-\\u05ea]',e=function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};XCTRE=['ni','it','vat','x'].map(function(k){return [k,new RegExp('(^|'+W+')('+XCTAXG[k].map(e).join('|')+')(?='+W+'|$)')]})}
+  for(var i=0;i<XCTRE.length;i++)if(XCTRE[i][1].test(s))return XCTRE[i][0];return ''}
+function xcTax(n){return !!xcTaxK(n)}
 function catGuess(n){var s=String(n||'').toLowerCase().replace(/[‎‏"'״׳`]/g,'').replace(/\s+/g,' ').trim();if(!s||xcTax(s))return '';
   var r=xcRe();for(var i=0;i<r.length;i++)if(r[i][1].test(s))return r[i][0];return ''}
 
@@ -2337,9 +2341,9 @@ function impKey(n){return String(n||'').toLowerCase().replace(/[\u200e\u200f"'״
 function impMem(){var m={};(S.expenses||[]).slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date))}).forEach(function(x){var k=impKey(x.note),c=String(x.cat||'').trim();if(k.length>=2&&c&&c!=='אחר')m[k]=c});return m}
 /* candidate expenses from the chosen columns: valid date and a non-zero amount; dup = same date and amount already in the expenses.
    cr = a refund / money in: when the file has both signs, the rows with the less common sign (a tie: the negative ones) */
-function impRows(g,dc,nc,ac){var have={},mem=impMem();(S.expenses||[]).forEach(function(x){have[x.date+'|'+c100(x.amount)]=1});var out=[],pos=0,neg=0;
+function impRows(g,dc,nc,ac){var have={},paid={},mem=impMem();(typeof taxPaidL==='function'?taxPaidL():[]).forEach(function(x){paid[(x.k==='ni'?'ni':'it')+'|'+x.d+'|'+c100(x.a)]=1});(S.expenses||[]).forEach(function(x){have[x.date+'|'+c100(x.amount)]=1});var out=[],pos=0,neg=0;
   g.body.forEach(function(r){var d=impDate(r[dc]),a=impNum(r[ac]);if(!d||!isFinite(a)||Math.abs(a)<0.005)return;var sg=a<0?-1:1;if(sg<0)neg++;else pos++;a=Math.abs(Math.round(a*100)/100);
-    var n=nc>=0?String(r[nc]||'').replace(/\s+/g,' ').trim().slice(0,120):'';var tx=typeof xcTax==='function'&&xcTax(n),mc=tx?'':mem[impKey(n)]||'',gc=mc||tx?'':(typeof catGuess==='function'?catGuess(n):'');out.push({d:d,a:a,n:n,sg:sg,c:mc||gc,cs:mc?'mem':gc?'auto':'',dup:!!have[d+'|'+c100(a)],tx:tx})});
+    var n=nc>=0?String(r[nc]||'').replace(/\s+/g,' ').trim().slice(0,120):'';var tk=typeof xcTaxK==='function'?xcTaxK(n):'',tx=!!tk,mc=tx?'':mem[impKey(n)]||'',gc=mc||tx?'':(typeof catGuess==='function'?catGuess(n):'');out.push({d:d,a:a,n:n,sg:sg,c:mc||gc,cs:mc?'mem':gc?'auto':'',dup:!!have[d+'|'+c100(a)],tx:tx,tk:tk,pd:(tk==='ni'||tk==='it')&&!!paid[tk+'|'+d+'|'+c100(a)]})});
   var crS=pos&&neg?(neg<=pos?-1:1):0;out.forEach(function(r){r.cr=!!crS&&r.sg===crS});
   return out}
 async function impFile(f){if(!f)return;var nm=(f.name||'').toLowerCase();
@@ -2361,10 +2365,22 @@ function impSheet(){var g=IMP.g;
     '<label class="imMemL" id="imMemL" style="display:flex;gap:8px;align-items:center;font-weight:400;margin-top:6px" hidden><input type="checkbox" id="imMem" checked style="width:auto;flex:none">קטגוריה אוטומטית לפי בית העסק (מהפעם הקודמת, או לפי השם)</label>'+
     (S.vatOn?'<label for="imV">מע״מ בהוצאות</label><select id="imV" style="width:100%"><option value="1">יש בהן מע״מ (כלול בסכום)</option><option value="0">בלי מע״מ</option></select>':'')+
     '<div class="acts" style="margin-top:8px"><button class="ghost" onclick="impAll(1)">בחירת הכל</button><button class="ghost" onclick="impAll(0)">ניקוי</button></div>'+
-    '<div id="imL" style="max-height:42vh;min-height:44px;flex-shrink:0;overflow:auto;margin:6px 0"></div><div id="imE" class="owe" role="alert"></div>'+
+    '<div id="imTx"></div><div id="imL" style="max-height:42vh;min-height:44px;flex-shrink:0;overflow:auto;margin:6px 0"></div><div id="imE" class="owe" role="alert"></div>'+
     '<button id="imGo" onclick="impSave()">הוספת ההוצאות שנבחרו</button><button class="ghost" onclick="closeS()">ביטול</button>';$('sheet').hidden=false;impList()}
 function impList(){var dc=+$('imD').value,ac=+$('imA').value,nc=+$('imN').value,l=impRows(IMP.g,dc,nc,ac);IMP.l=l;
-  $('imL').innerHTML=l.length?l.map(function(r,i){return '<label class="imRow" style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400"><input type="checkbox" data-i="'+i+'" onchange="impCnt()" style="width:auto;flex:none"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+fmt(r.d)+' · '+esc(r.n||'—')+(r.dup?' <small class="m">(כבר רשום)</small>':'')+(r.cr?' <small class="owe">(זיכוי / נכנס)</small>':'')+(r.tx?' <small class="owe">(תשלום מס / ביטוח לאומי – לא הוצאה)</small>':'')+(r.c?' <small class="m">· '+esc(r.c)+'</small>':'')+'</span><b style="flex:none">'+nis(r.a)+'</b></label>'}).join(''):'<span class="m">לא נמצאו שורות עם תאריך וסכום בעמודות שנבחרו.</span>';var ml=$('imMemL');if(ml)ml.hidden=!l.some(function(r){return r.c});impCnt()}
+  $('imL').innerHTML=l.length?l.map(function(r,i){return '<label class="imRow" style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400"><input type="checkbox" data-i="'+i+'" onchange="impCnt()" style="width:auto;flex:none"><span style="flex:1;min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+fmt(r.d)+' · '+esc(r.n||'—')+(r.dup&&!r.tx?' <small class="m">(כבר רשום)</small>':'')+(r.cr&&!r.tx?' <small class="owe">(זיכוי / נכנס)</small>':'')+(r.c?' <small class="m">· '+esc(r.c)+'</small>':'')+'</span>'+(r.tx?'<small class="'+(r.pd?'m':'owe')+' imTxT" style="display:block;font-size:12px;font-weight:400">'+impTxL(r)+'</small>':'')+'</span><b style="flex:none">'+nis(r.a)+'</b></label>'}).join(''):'<span class="m">לא נמצאו שורות עם תאריך וסכום בעמודות שנבחרו.</span>';var ml=$('imMemL');if(ml)ml.hidden=!l.some(function(r){return r.c});impTxBox();impCnt()}
+/* beta.44: payments to National Insurance / income tax in the file can be recorded as advance payments in the tax card (S.txPaid) */
+var IMPTK={ni:'ביטוח לאומי',it:'מס הכנסה',vat:'מע״מ',x:'רשות המסים'};
+function impTxL(r){return r.pd?'תשלום ל'+IMPTK[r.tk]+' – כבר רשום כמקדמה':r.cr?'החזר מ'+IMPTK[r.tk]+' – לא הוצאה':'תשלום ל'+IMPTK[r.tk]+' – לא הוצאה'}
+function impTxRows(){return ((IMP&&IMP.l)||[]).filter(function(r){return (r.tk==='ni'||r.tk==='it')&&!r.pd&&!r.cr})}
+function impTxBox(){var b=$('imTx');if(!b)return;var l=impTxRows(),msg=IMP&&IMP.txMsg||'';
+  b.innerHTML=(l.length?'<div class="card" style="margin:8px 0;padding:10px"><small class="m">בקובץ יש '+l.length+' תשלומים לביטוח לאומי / מס הכנסה ('+nis(l.reduce(function(a,r){return a+r.a},0))+'). הם לא הוצאה, אבל אפשר לרשום אותם כמקדמות ששולמו בכרטיס המס.</small>'+
+    '<button class="ghost full" id="imTxGo" onclick="impTaxGo()" style="margin-top:6px">רישום '+l.length+' תשלומים כמקדמות ששולמו</button></div>':'')+
+    (msg?'<p id="imTxOk" class="m" role="status" style="margin:6px 0"><small>✓ '+esc(msg)+'</small></p>':'')}
+function impTaxGo(){var l=impTxRows();if(!l.length)return;var on={};[].forEach.call(document.querySelectorAll('#imL input[type=checkbox]'),function(c){if(c.checked)on[c.dataset.i]=1});
+  var base=uid(),add=l.map(function(r,i){return {id:base+i,d:r.d,a:r.a,k:r.tk}});S.txPaid=taxPaidL().concat(add);save();render();
+  var ni=l.filter(function(r){return r.tk==='ni'}).length;IMP.txMsg='נרשמו '+l.length+' מקדמות בכרטיס המס'+(ni&&ni<l.length?' ('+ni+' לביטוח לאומי, '+(l.length-ni)+' למס הכנסה)':ni?' (ביטוח לאומי)':' (מס הכנסה)');
+  impList();[].forEach.call(document.querySelectorAll('#imL input[type=checkbox]'),function(c){if(on[c.dataset.i])c.checked=true});impCnt()}
 function impSel(){return [].filter.call(document.querySelectorAll('#imL input[type=checkbox]'),function(c){return c.checked}).map(function(c){return IMP.l[+c.dataset.i]})}
 function impAll(on){[].forEach.call(document.querySelectorAll('#imL input[type=checkbox]'),function(c){var r=IMP.l[+c.dataset.i];c.checked=!!on&&!r.dup&&!r.cr&&!r.tx});impCnt()}
 function impCnt(){var s=impSel(),b=$('imGo');if(b)b.textContent=s.length?'הוספת '+s.length+' הוצאות ('+nis(s.reduce(function(a,r){return a+r.a},0))+')':'הוספת ההוצאות שנבחרו'}

@@ -53,9 +53,13 @@ var XCRE=null;
 function xcRe(){if(XCRE)return XCRE;var W='[^0-9a-z\\u05d0-\\u05ea]',e=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
   XCRE=XCKW.map(function(g){return [g[0],new RegExp('(^|'+W+')('+g[1].map(e).join('|')+')(?='+W+'|$)')]});return XCRE}
 /* beta.43: a bank line paying income tax / National Insurance / VAT (not an expense of the business; the tax card counts it): marked in the import */
-var XCTAX=['ביטוח לאומי','בטוח לאומי','לביטוח לאומי','לבטוח לאומי','ב לאומי','ב.לאומי','מס הכנסה','מ הכנסה','מ.הכנסה','מס הכנ','מעמ','מע מ','מס ערך מוסף','רשות המסים','רשות המיסים','פקיד שומה'],XCTRE=null;
-function xcTax(n){var s=String(n||'').toLowerCase().replace(/[‎‏"'״׳`]/g,'').replace(/\s+/g,' ').trim();if(!s)return false;
-  if(!XCTRE){var W='[^0-9a-z\\u05d0-\\u05ea]';XCTRE=new RegExp('(^|'+W+')('+XCTAX.map(function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')(?='+W+'|$)')}return XCTRE.test(s)}
+var XCTAXG={ni:['ביטוח לאומי','בטוח לאומי','לביטוח לאומי','לבטוח לאומי','ב לאומי','ב.לאומי'],it:['מס הכנסה','מ הכנסה','מ.הכנסה','מס הכנ','פקיד שומה'],
+  vat:['מעמ','מע מ','מס ערך מוסף'],x:['רשות המסים','רשות המיסים']},XCTAX=[].concat(XCTAXG.ni,XCTAXG.it,XCTAXG.vat,XCTAXG.x),XCTRE=null;
+/* beta.44: which payment: 'ni' National Insurance, 'it' income tax, 'vat' VAT, 'x' the tax authority (unknown which), '' none */
+function xcTaxK(n){var s=String(n||'').toLowerCase().replace(/[‎‏"'״׳`]/g,'').replace(/\s+/g,' ').trim();if(!s)return '';
+  if(!XCTRE){var W='[^0-9a-z\\u05d0-\\u05ea]',e=function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};XCTRE=['ni','it','vat','x'].map(function(k){return [k,new RegExp('(^|'+W+')('+XCTAXG[k].map(e).join('|')+')(?='+W+'|$)')]})}
+  for(var i=0;i<XCTRE.length;i++)if(XCTRE[i][1].test(s))return XCTRE[i][0];return ''}
+function xcTax(n){return !!xcTaxK(n)}
 function catGuess(n){var s=String(n||'').toLowerCase().replace(/[‎‏"'״׳`]/g,'').replace(/\s+/g,' ').trim();if(!s||xcTax(s))return '';
   var r=xcRe();for(var i=0;i<r.length;i++)if(r[i][1].test(s))return r[i][0];return ''}
 
