@@ -63,7 +63,7 @@ function impMem(){var m={};(S.expenses||[]).slice().sort(function(a,b){return St
    cr = a refund / money in: when the file has both signs, the rows with the less common sign (a tie: the negative ones) */
 function impRows(g,dc,nc,ac){var have={},mem=impMem();(S.expenses||[]).forEach(function(x){have[x.date+'|'+c100(x.amount)]=1});var out=[],pos=0,neg=0;
   g.body.forEach(function(r){var d=impDate(r[dc]),a=impNum(r[ac]);if(!d||!isFinite(a)||Math.abs(a)<0.005)return;var sg=a<0?-1:1;if(sg<0)neg++;else pos++;a=Math.abs(Math.round(a*100)/100);
-    var n=nc>=0?String(r[nc]||'').replace(/\s+/g,' ').trim().slice(0,120):'';var mc=mem[impKey(n)]||'',gc=mc?'':(typeof catGuess==='function'?catGuess(n):'');out.push({d:d,a:a,n:n,sg:sg,c:mc||gc,cs:mc?'mem':gc?'auto':'',dup:!!have[d+'|'+c100(a)]})});
+    var n=nc>=0?String(r[nc]||'').replace(/\s+/g,' ').trim().slice(0,120):'';var tx=typeof xcTax==='function'&&xcTax(n),mc=tx?'':mem[impKey(n)]||'',gc=mc||tx?'':(typeof catGuess==='function'?catGuess(n):'');out.push({d:d,a:a,n:n,sg:sg,c:mc||gc,cs:mc?'mem':gc?'auto':'',dup:!!have[d+'|'+c100(a)],tx:tx})});
   var crS=pos&&neg?(neg<=pos?-1:1):0;out.forEach(function(r){r.cr=!!crS&&r.sg===crS});
   return out}
 async function impFile(f){if(!f)return;var nm=(f.name||'').toLowerCase();
@@ -78,7 +78,7 @@ async function impFile(f){if(!f)return;var nm=(f.name||'').toLowerCase();
   catch(e){info('לא הצלחתי לקרוא את הקובץ: '+(e&&e.message||e))}}
 function impOpts(sel,none){return (none?'<option value="-1">ללא</option>':'')+IMP.g.names.map(function(n,i){return '<option value="'+i+'"'+(i===sel?' selected':'')+'>'+esc(n)+'</option>'}).join('')}
 function impSheet(){var g=IMP.g;
-  $('sheetBody').innerHTML='<b>ייבוא הוצאות מקובץ</b><small class="m">'+esc(IMP.f)+'. בחר אילו שורות הן הוצאות של העסק. שורות שכבר רשומות (אותו תאריך ואותו סכום) וזיכויים או כסף שנכנס מסומנים, ו"בחירת הכל" לא בוחר אותם.</small>'+
+  $('sheetBody').innerHTML='<b>ייבוא הוצאות מקובץ</b><small class="m">'+esc(IMP.f)+'. בחר אילו שורות הן הוצאות של העסק. שורות שכבר רשומות (אותו תאריך ואותו סכום) זיכויים או כסף שנכנס, ותשלומים למס הכנסה, לביטוח לאומי או למע״מ מסומנים, ו"בחירת הכל" לא בוחר אותם. את תשלומי המס רושמים בכרטיס המס (מקדמות ששולמו), לא כהוצאה.</small>'+
     '<div class="two"><div><label for="imD">עמודת תאריך</label><select id="imD" style="width:100%" onchange="impList()">'+impOpts(g.d)+'</select></div><div><label for="imA">עמודת סכום</label><select id="imA" style="width:100%" onchange="impList()">'+impOpts(g.a)+'</select></div></div>'+
     '<label for="imN">עמודת תיאור (נכנס להערה)</label><select id="imN" style="width:100%" onchange="impList()">'+impOpts(g.n,1)+'</select>'+
     '<label for="imC">קטגוריה לשאר השורות שנבחרו</label><input id="imC" list="xCats" autocomplete="off" value="אחר" oninput="xcSync(\'imC\')">'+(typeof xcChipsH==='function'?xcChipsH('imC','אחר'):'')+
@@ -88,9 +88,9 @@ function impSheet(){var g=IMP.g;
     '<div id="imL" style="max-height:42vh;min-height:44px;flex-shrink:0;overflow:auto;margin:6px 0"></div><div id="imE" class="owe" role="alert"></div>'+
     '<button id="imGo" onclick="impSave()">הוספת ההוצאות שנבחרו</button><button class="ghost" onclick="closeS()">ביטול</button>';$('sheet').hidden=false;impList()}
 function impList(){var dc=+$('imD').value,ac=+$('imA').value,nc=+$('imN').value,l=impRows(IMP.g,dc,nc,ac);IMP.l=l;
-  $('imL').innerHTML=l.length?l.map(function(r,i){return '<label class="imRow" style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400"><input type="checkbox" data-i="'+i+'" onchange="impCnt()" style="width:auto;flex:none"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+fmt(r.d)+' · '+esc(r.n||'—')+(r.dup?' <small class="m">(כבר רשום)</small>':'')+(r.cr?' <small class="owe">(זיכוי / נכנס)</small>':'')+(r.c?' <small class="m">· '+esc(r.c)+'</small>':'')+'</span><b style="flex:none">'+nis(r.a)+'</b></label>'}).join(''):'<span class="m">לא נמצאו שורות עם תאריך וסכום בעמודות שנבחרו.</span>';var ml=$('imMemL');if(ml)ml.hidden=!l.some(function(r){return r.c});impCnt()}
+  $('imL').innerHTML=l.length?l.map(function(r,i){return '<label class="imRow" style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400"><input type="checkbox" data-i="'+i+'" onchange="impCnt()" style="width:auto;flex:none"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+fmt(r.d)+' · '+esc(r.n||'—')+(r.dup?' <small class="m">(כבר רשום)</small>':'')+(r.cr?' <small class="owe">(זיכוי / נכנס)</small>':'')+(r.tx?' <small class="owe">(תשלום מס / ביטוח לאומי – לא הוצאה)</small>':'')+(r.c?' <small class="m">· '+esc(r.c)+'</small>':'')+'</span><b style="flex:none">'+nis(r.a)+'</b></label>'}).join(''):'<span class="m">לא נמצאו שורות עם תאריך וסכום בעמודות שנבחרו.</span>';var ml=$('imMemL');if(ml)ml.hidden=!l.some(function(r){return r.c});impCnt()}
 function impSel(){return [].filter.call(document.querySelectorAll('#imL input[type=checkbox]'),function(c){return c.checked}).map(function(c){return IMP.l[+c.dataset.i]})}
-function impAll(on){[].forEach.call(document.querySelectorAll('#imL input[type=checkbox]'),function(c){var r=IMP.l[+c.dataset.i];c.checked=!!on&&!r.dup&&!r.cr});impCnt()}
+function impAll(on){[].forEach.call(document.querySelectorAll('#imL input[type=checkbox]'),function(c){var r=IMP.l[+c.dataset.i];c.checked=!!on&&!r.dup&&!r.cr&&!r.tx});impCnt()}
 function impCnt(){var s=impSel(),b=$('imGo');if(b)b.textContent=s.length?'הוספת '+s.length+' הוצאות ('+nis(s.reduce(function(a,r){return a+r.a},0))+')':'הוספת ההוצאות שנבחרו'}
 function impSave(){var s=impSel(),e=$('imE');if(!s.length){e.textContent='סמן לפחות שורה אחת';return}
   var cat=$('imC').value.replace(/\s+/g,' ').trim()||'אחר',v=$('imV'),nv=S.vatOn&&v&&v.value==='0',mm=$('imMem'),useMem=!!(mm&&mm.checked),ids={};S.expenses=S.expenses||[];S.expenses.forEach(function(x){ids[x.id]=1});

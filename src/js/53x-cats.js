@@ -52,7 +52,11 @@ var XCKW=[['',['סופר פארם','סופר-פארם','super-pharm','superpharm
 var XCRE=null;
 function xcRe(){if(XCRE)return XCRE;var W='[^0-9a-z\\u05d0-\\u05ea]',e=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
   XCRE=XCKW.map(function(g){return [g[0],new RegExp('(^|'+W+')('+g[1].map(e).join('|')+')(?='+W+'|$)')]});return XCRE}
-function catGuess(n){var s=String(n||'').toLowerCase().replace(/[‎‏"'״׳`]/g,'').replace(/\s+/g,' ').trim();if(!s)return '';
+/* beta.43: a bank line paying income tax / National Insurance / VAT (not an expense of the business; the tax card counts it): marked in the import */
+var XCTAX=['ביטוח לאומי','בטוח לאומי','לביטוח לאומי','לבטוח לאומי','ב לאומי','ב.לאומי','מס הכנסה','מ הכנסה','מ.הכנסה','מס הכנ','מעמ','מע מ','מס ערך מוסף','רשות המסים','רשות המיסים','פקיד שומה'],XCTRE=null;
+function xcTax(n){var s=String(n||'').toLowerCase().replace(/[‎‏"'״׳`]/g,'').replace(/\s+/g,' ').trim();if(!s)return false;
+  if(!XCTRE){var W='[^0-9a-z\\u05d0-\\u05ea]';XCTRE=new RegExp('(^|'+W+')('+XCTAX.map(function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')(?='+W+'|$)')}return XCTRE.test(s)}
+function catGuess(n){var s=String(n||'').toLowerCase().replace(/[‎‏"'״׳`]/g,'').replace(/\s+/g,' ').trim();if(!s||xcTax(s))return '';
   var r=xcRe();for(var i=0;i<r.length;i++)if(r[i][1].test(s))return r[i][0];return ''}
 
 /* ---------- breakdown by category (coloured bars; a tap filters the list) ---------- */
