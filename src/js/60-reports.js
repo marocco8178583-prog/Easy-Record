@@ -55,14 +55,15 @@ function capInfo(){var now=new Date(),r=fyRange(now),cap=S.cap||122833,t=0;
   function inR(s){var a=(s||'').split('-'),dt=new Date(+a[0],a[1]-1,+a[2]);return dt>=r.s&&dt<r.e}
   if(S.cb==='paid')S.pays.forEach(function(p){if(inR(p.date))t+=p.amount});else S.entries.forEach(function(e){if(inR(e.date))t+=e.amount});
   var el=Math.max((now-r.s)/864e5,1),tot=(r.e-r.s)/864e5,ml=Math.max((r.e-now)/(864e5*30.44),0.5);
-  return {t:t,cap:cap,p:t/cap*100,left:cap-t,proj:t/el*tot,pm:Math.max(cap-t,0)/ml,r:r}}
-function capMsg(c){return c.p>=100?'🚨 המחזור עבר את תקרת העוסק הפטור ('+nis(c.cap)+'). כדאי לבדוק עם רואה חשבון.':c.p>=90?'⚠️ המחזור הגיע ל-'+Math.round(c.p)+'% מהתקרה. נשארו '+nis(c.left)+'.':c.p>=70?'המחזור הגיע ל-'+Math.round(c.p)+'% מהתקרה. נשארו '+nis(c.left)+'.':c.proj>c.cap?'לפי הקצב הנוכחי המחזור צפוי לעבור את התקרה לפני סוף שנת המס.':''}
+  /* proj: null in the first 30 days of the tax year, when one or two work days would be stretched over the whole year */
+  return {t:t,cap:cap,p:t/cap*100,left:cap-t,proj:el>=30?t/el*tot:null,pm:Math.max(cap-t,0)/ml,r:r}}
+function capMsg(c){return c.p>=100?'🚨 המחזור עבר את תקרת העוסק הפטור ('+nis(c.cap)+'). כדאי לבדוק עם רואה חשבון.':c.p>=90?'⚠️ המחזור הגיע ל-'+Math.round(c.p)+'% מהתקרה. נשארו '+nis(c.left)+'.':c.p>=70?'המחזור הגיע ל-'+Math.round(c.p)+'% מהתקרה. נשארו '+nis(c.left)+'.':c.proj!=null&&c.proj>c.cap?'לפי הקצב הנוכחי המחזור צפוי לעבור את התקרה לפני סוף שנת המס.':''}
 function rCapB(){var b=$('capb');if(S.capOn===false){b.hidden=true;return}var m=capMsg(capInfo());b.hidden=!m;b.textContent=m}
 function capCard(){if(S.capOn===false)return '';var c=capInfo(),col=c.p>=70?'--owe':'--ok',y=c.r.s.getFullYear(),m=capMsg(c);
   return '<h2>מעקב תקרת מחזור</h2><div class="card"><div class="top"><div><small class="m">שנת מס '+y+(S.fy?'/'+c.r.e.getFullYear():'')+' · '+(S.cb==='paid'?'לפי תקבולים':'לפי תאריך עבודה')+'</small><div class="amt" style="font-size:26px">'+nis(c.t)+'</div></div><div class="l"><b style="font-size:24px;color:var('+col+')">'+Math.round(c.p)+'%</b><br><small class="m">מתוך '+nis(c.cap)+'</small></div></div>'+
   '<div style="height:10px;background:var(--bg);border-radius:6px;margin:10px 0"><div style="height:10px;width:'+Math.min(c.p,100)+'%;background:var('+col+');border-radius:6px"></div></div>'+
   '<div class="top"><small class="m">נשארו '+nis(Math.max(c.left,0))+'</small><small class="m">ממוצע חודשי נותר: '+nis(c.pm)+'</small></div>'+
-  '<p style="margin:8px 0 0"><small class="m">תחזית לסוף שנת המס בקצב הנוכחי: <b style="color:var('+(c.proj>c.cap?'--owe':'--ok')+')">'+nis(c.proj)+'</b></small></p>'+(m?'<p style="margin:8px 0 0;color:var(--owe);font-weight:600">'+m+'</p>':'')+
+  (c.proj!=null?'<p style="margin:8px 0 0"><small class="m">תחזית לסוף שנת המס בקצב הנוכחי: <b style="color:var('+(c.proj>c.cap?'--owe':'--ok')+')">'+nis(c.proj)+'</b></small></p>':'')+(m?'<p style="margin:8px 0 0;color:var(--owe);font-weight:600">'+m+'</p>':'')+
   '<small class="m" style="font-size:12px">מידע כללי בלבד ולא ייעוץ מס. אפשר לשנות תקרה, תחילת שנת מס ובסיס חישוב בהגדרות.</small></div>'}
 /* ---- dashboard ---- */
 function dIn(e){if(DP==='a')return true;var k=DP==='y'?String(DY):DY+'-'+String(DM+1).padStart(2,'0');return e.date.indexOf(k)===0}

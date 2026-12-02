@@ -12,6 +12,9 @@ var TAX26={y:2026,pt:2904,
   pnHalf:6884.5,pnAvg:13769,pnLow:.0445,pnHigh:.1255,pnQ:232800,pnDedR:.11,pnCrR:.055,khR:.045,khMax:293397,khDed:13203,khFree:20566};
 var TAXR={2026:TAX26};
 function taxRates(y){y=y||new Date().getFullYear();var ks=Object.keys(TAXR).map(Number).sort(),k=ks[0];ks.forEach(function(x){if(x<=y)k=x});return {R:TAXR[k],y:k,stale:y>k}}
+/* the "rates not updated yet" note has years inside it, so its translations are registered for the exact text when it is shown */
+var TAXSTALE_TR={en:'Tax rates for {y} are not updated in the app yet. Until then the calculation uses the {k} rates.',ar:'لم يتم تحديث معدلات الضريبة لعام {y} في التطبيق بعد. حتى ذلك الحين يتم الحساب حسب معدلات {k}.',ru:'Налоговые ставки на {y} год ещё не обновлены в приложении. Пока расчёт идёт по ставкам {k} года.',fr:'Les taux d\'imposition de {y} ne sont pas encore mis à jour dans l\'application. En attendant, le calcul utilise les taux de {k}.',es:'Las tasas de impuestos de {y} aún no están actualizadas en la aplicación. Mientras tanto, el cálculo usa las tasas de {k}.'};
+function taxStaleMsg(y,k){var m='שיעורי המס של '+y+' עוד לא עודכנו באפליקציה. בינתיים החישוב לפי שיעורי '+k+'.';try{if(typeof TX!=='undefined'&&!TX[m]){TX[m]={};Object.keys(TAXSTALE_TR).forEach(function(l){TX[m][l]=TAXSTALE_TR[l].replace('{y}',y).replace('{k}',k)})}}catch(e){}return m}
 function taxBr(x,R){R=R||taxRates().R;var t=0,lo=0;R.br.forEach(function(b){if(x>lo)t+=(Math.min(x,b[0])-lo)*b[1];lo=b[0]});return t}
 /* yearly profit -> {ni, hi, it, total} (₪ a year). National Insurance on monthly profit; 52% of the NI part (not health)
    is deducted from taxable income, as the tax rules allow the self-employed. */
@@ -36,7 +39,7 @@ function taxInfo(){var now=new Date(),y=now.getFullYear(),r={s:new Date(y,0,1),e
 function taxCard(){if(S.txOn===false)return '';var t=taxInfo(),y=t.r.s.getFullYear(),c=t.c;
   var row=function(l,v,cls){return '<div class="top" style="margin:4px 0"><small class="m">'+l+'</small><b'+(cls?' class="'+cls+'"':'')+'>'+nis(v)+'</b></div>'};
   return '<h2>כמה לשים בצד למס</h2><div class="card" id="taxCard"><div class="top"><div><small class="m">שנת מס '+y+' · עד היום</small><div class="amt" style="font-size:26px">'+nis(Math.round(t.sofar))+'</div></div><div class="l"><b style="font-size:22px">'+nis(Math.round(t.month))+'</b><br><small class="m">בערך לחודש</small></div></div>'+
-    (t.tr.stale?'<p id="taxStale" class="owe" style="margin:6px 0"><small>שיעורי המס של '+y+' עוד לא עודכנו באפליקציה. בינתיים החישוב לפי שיעורי '+t.tr.y+'.</small></p>':'')+
+    (t.tr.stale?'<p id="taxStale" class="owe" style="margin:6px 0"><small>'+taxStaleMsg(y,t.tr.y)+'</small></p>':'')+
     (t.paid?'<div id="taxPaidBox">'+row('מקדמות ששולמו השנה',Math.round(t.paid))+row('נשאר לשים בצד עד היום',Math.round(t.left),'owe')+'</div>':'')+
     (t.prof?row('רווח עד היום (הכנסות פחות הוצאות)',Math.round(t.prof))+row('צפי רווח לשנה בקצב הנוכחי',Math.round(t.P))+
       '<div style="border-top:1px solid var(--bg);margin:8px 0"></div><small class="m">פירוט לשנה שלמה:</small>'+

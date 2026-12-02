@@ -1,8 +1,9 @@
-/* editing the daily wage of an existing work day (bug: 600→300 did not stick) */
+/* editing the daily wage of an existing work day (bug: 600→300 did not stick).
+   Dates are built from the current month (today()), so the monthly summary check works on any day. */
 const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+path.join(__dirname,'..','dist','index.html'));await p.waitForTimeout(700);await p.evaluate(()=>gLocal());
 const R=[];const ok=(n,c,d)=>R.push([n,!!c,d]);
-await p.evaluate(()=>{S.clients.push({id:1,name:'נוח',phone:'',rate:600});['2026-11-01','2026-11-02','2026-11-03'].forEach((d,i)=>S.entries.push({id:10+i,cid:1,date:d,days:1,rate:600,amount:600,receipt:false}));S.pays.push({id:50,cid:1,date:'2026-11-05',amount:600,method:'cash',alloc:[{eid:10,amt:600}]});save();render()});
+await p.evaluate(()=>{const M=today().slice(0,7);S.clients.push({id:1,name:'נוח',phone:'',rate:600});[M+'-01',M+'-02',M+'-03'].forEach((d,i)=>S.entries.push({id:10+i,cid:1,date:d,days:1,rate:600,amount:600,receipt:false}));S.pays.push({id:50,cid:1,date:M+'-05',amount:600,method:'cash',alloc:[{eid:10,amt:600}]});save();render()});
 const edit=async(id,rate,days)=>{await p.evaluate(id=>edt(id),id);if(days!=null)await p.fill('#edd',String(days));await p.fill('#edr',String(rate));await p.click('#edSave');await p.waitForTimeout(250);return p.evaluate(id=>{const e=S.entries.find(x=>x.id===id);const r={rate:e.rate,amount:e.amount,open:!document.getElementById('sheet').hidden,err:(document.getElementById('ede')||{}).textContent||''};closeS();return r},id)};
 let x=await edit(11,300);ok('600→300 נשמר מיד',x.rate===300&&x.amount===300&&!x.open,JSON.stringify(x));
 ok('ימים אחרים לא השתנו',await p.evaluate(()=>S.entries.find(e=>e.id===12).rate===600&&S.entries.find(e=>e.id===10).rate===600));
@@ -21,7 +22,7 @@ await p.reload();await p.waitForTimeout(800);ok('נשמר אחרי רענון',a
 await p.evaluate(()=>{tab='cal';render()});await p.fill('#client','נוח');await p.fill('#rate','300');await p.evaluate(()=>setVals());ok('שכר שהוקלד בטופס לא נדרס בסנכרון/רענון הגדרות',(await p.inputValue('#rate'))==='300');
 await p.click('#add');await p.waitForTimeout(200);ok('יום חדש נשמר עם השכר שהוקלד',await p.evaluate(()=>{const e=S.entries[S.entries.length-1];return e.rate===300&&e.amount===300}));
 await p.fill('#client','נוח');await p.fill('#rate','-1');await p.click('#add');await p.waitForTimeout(200);ok('טופס הוספה: שכר שלילי נדחה עם הודעה',await p.evaluate(()=>S.entries.length===4&&!document.getElementById('sheet').hidden));await p.evaluate(()=>closeS());
-await p.evaluate(()=>{S.otOn=true;S.entries.push({id:99,cid:1,date:'2026-11-04',days:1.25,rate:400,amount:525,basis:'hour',hr:50,nh:10,receipt:false});save();render();edt(99)});
+await p.evaluate(()=>{const M=today().slice(0,7);S.otOn=true;S.entries.push({id:99,cid:1,date:M+'-04',days:1.25,rate:400,amount:525,basis:'hour',hr:50,nh:10,receipt:false});save();render();edt(99)});
 ok('יום שעתי מציג שעות ושכר לשעה',await p.evaluate(()=>document.getElementById('edh').value==='10'&&document.getElementById('edr').value==='50'));
 await p.fill('#edr','40');await p.click('#edSave');await p.waitForTimeout(200);ok('יום שעתי: שינוי לשעה מחושב עם שעות נוספות (420)',await p.evaluate(()=>{const e=S.entries.find(x=>x.id===99);return e.hr===40&&e.amount===420&&e.ot===2}));
 await p.evaluate(()=>{closeS();tab='cli';CID=1;render()});await p.fill('#dn','נוח כהן');await p.fill('#dr','300');await p.evaluate(()=>{render();afterRemote()});await p.waitForTimeout(400);
