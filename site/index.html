@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Easy Record · יומן שכר</title>
-<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.48">
+<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.49">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Easy Record">
 <meta name="theme-color" content="#12302d">
 <script src="config.js" onerror="void 0"></script>
-<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.48">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.48">
+<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.49">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.49">
 <script>
 /*!
 
@@ -67,6 +67,7 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 .chead{margin:12px 0 6px}.chead button{padding:8px 14px;background:transparent;color:var(--ink);border:1px solid var(--line)}
 #cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#cgrid i{font-style:normal;font-size:13px;color:var(--mute)}
 .d{position:relative;padding:9px 0;background:transparent;color:var(--ink);border-radius:10px;font-weight:500}
+.d.hol{color:var(--brand);font-weight:700}.d.holr{color:var(--owe);font-weight:800}.d.sel.hol,.d.sel.holr{color:var(--onbrand)}.holrT{color:var(--owe)}
 .d.td{border:1px solid var(--ink)}.d.sel{background:var(--brand);color:var(--onbrand)}
 .d .offm{position:absolute;top:1px;left:0;right:0;font-size:9px;font-weight:700;line-height:1;pointer-events:none}.d .off-res{color:var(--brand)}.d .off-sick{color:var(--owe)}.d .off-vac{color:var(--ok)}.d.sel .offm{color:var(--onbrand)}
 .d u{position:absolute;bottom:3px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%}.d u.u{background:var(--owe)}.d u.p{background:var(--ok)}
@@ -405,7 +406,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
   <div class="tabs" id="cvTabs"><button data-v="m">חודש</button><button data-v="d">יום</button></div>
   <div id="dayView" hidden></div>
   <div class="chead" id="chead"></div>
-  <div id="cgrid"></div>
+  <div id="cgrid"></div><div id="holList" hidden style="margin-top:6px"></div>
   <div id="cinfo"></div>
   <div class="card" id="offBox"></div>
   <div class="card">
@@ -481,6 +482,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
     <p class="m">ברירת המחדל היא 122,833 ₪ (תקרת עוסק פטור ל-2026). זה מידע כללי בלבד ולא ייעוץ מס.</p>
     <label for="stx">כמה לשים בצד למס (בדשבורד)</label><select id="stx" style="width:100%"><option value="on">פעיל</option><option value="off">כבוי</option></select>
     <label for="stxp">נקודות זיכוי</label><input id="stxp" type="number" min="0" max="20" step="0.25" inputmode="decimal">
+    <button class="ghost" id="ptsBtn" type="button" style="margin-top:6px" onclick="ptsSheet()">חישוב לפי כמה שאלות</button>
     <p class="m">לרוב 2.25 לגבר ו-2.75 לאישה. ילדים, תואר או מגורים ביישוב מזכה מוסיפים נקודות. אם אינך בטוח, שאל את רואה החשבון.</p>
     <label for="svat">מע״מ (עוסק מורשה)</label><select id="svat" style="width:100%"><option value="off">כבוי</option><option value="on">פעיל</option></select>
     <div id="svatW" hidden><label for="svatR">שיעור מע״מ (%)</label><input id="svatR" type="number" min="0" max="50" step="0.5" inputmode="decimal">
@@ -525,7 +527,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
     <b>מה חשוב לנו</b>
     <ul><li>פשוט וברור, בלי מונחים של רואי חשבון.</li><li>הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.</li><li>עברית מלאה, מימין לשמאל, ומותאם לטלפון.</li><li>ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.</li></ul>
     <small class="m" style="display:block">חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.</small>
-    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.48</bdi></small></div>
+    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.49</bdi></small></div>
   <div class="card"><b>פרטיות ותנאים</b><small class="m" style="display:block;margin:4px 0 8px">טיוטות לבדיקה משפטית. הן עדיין לא נבדקו על ידי עורך דין.</small><div class="acts"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות (טיוטה)</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">תנאי שימוש (טיוטה)</a></div></div>
   <div class="card"><a class="btn ghost" id="payLnk2" href="https://app.sumit.co.il" target="_blank" rel="noopener">פתיחת סאמיט</a>
     <div class="acts"><button class="ghost" onclick="wipe()">מחיקת כל הנתונים</button></div></div>
@@ -547,7 +549,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 </nav>
 <script>
 /* ===== module: 00-core.js ===== */
-var APP_VER='5.0.0-beta.48',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
+var APP_VER='5.0.0-beta.49',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entries){try{S=JSON.parse(localStorage.getItem(LEGACY_KEY))}catch(e){S=null}}
 if(!S||!S.entries)S={rate:600,entries:[],clients:[]};
@@ -572,7 +574,7 @@ function eh(e){return e.nh!=null?e.nh:hrs(e.t1,e.t2)}
 function hf(h){var H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0}return H+':'+String(M).padStart(2,'0')}
 function safe(t){return String(t).replace(/[\\\/:*?"<>|]+/g,'_').trim()||'file'}
 /* ===== data model v3: work days + payments + record metadata ===== */
-var META={cr:1,up:1,ver:1,bv:1,_h:1},SETK=['rate','hrate','od','cap','capOn','fy','cb','accent','tgt','dcc','lang','fs','rmOn','rmT','bg','bgDim','bgSec','bgTone','bgBlur','bgGlass','bgFav','cur','otOn','otAfter','otM1','otAfter2','otM2','payUrl','payName','hc','tpls','snd','sndKind','tts','mute','qhOn','qh1','qh2','brkMax','runMax','brPaid','nick','tap','fname','lname','dob','shOn','shM','shF','shT','sndMode','sndVol','txOn','txPts','navPos','txPaid','vatOn','vatR','vatInc','vatPer','pnOn','pnDep','kmR','ddOn','ddAdv','ddDays','incGoal','offD','pBit','pBank'],DEFSET={pBit:'',pBank:'',rate:600,hrate:0,od:14,cap:122833,capOn:true,fy:0,cb:'work',accent:'',tgt:8,dcc:'IL',lang:'he',fs:1,rmOn:false,rmT:'18:00',bg:'none',bgDim:35,bgSec:45,bgTone:'',bgBlur:0,bgGlass:25,bgFav:[],cur:'₪',otOn:false,otAfter:8,otM1:1.25,otAfter2:10,otM2:1.5,payUrl:'https://app.sumit.co.il',hc:0,tpls:[],snd:1,sndKind:'soft',tts:0,mute:{},qhOn:0,qh1:'22:00',qh2:'07:00',brkMax:30,runMax:12,brPaid:0,nick:'',tap:1,fname:'',lname:'',dob:'',shOn:false,shM:2,shF:'18:00',shT:'19:00',sndMode:'sound',sndVol:70,payName:'סאמיט',txOn:true,txPts:2.25,navPos:'bottom',txPaid:[],vatOn:false,vatR:18,vatInc:'exc',vatPer:2,pnOn:true,pnDep:[],kmR:0,ddOn:false,ddAdv:0,ddDays:2,incGoal:0,offD:{}};
+var META={cr:1,up:1,ver:1,bv:1,_h:1},SETK=['rate','hrate','od','cap','capOn','fy','cb','accent','tgt','dcc','lang','fs','rmOn','rmT','bg','bgDim','bgSec','bgTone','bgBlur','bgGlass','bgFav','cur','otOn','otAfter','otM1','otAfter2','otM2','payUrl','payName','hc','tpls','snd','sndKind','tts','mute','qhOn','qh1','qh2','brkMax','runMax','brPaid','nick','tap','fname','lname','dob','shOn','shM','shF','shT','sndMode','sndVol','txOn','txPts','navPos','txPaid','vatOn','vatR','vatInc','vatPer','pnOn','pnDep','kmR','ddOn','ddAdv','ddDays','incGoal','offD','pBit','pBank','ptsQ','qts'],DEFSET={ptsQ:{},qts:[],pBit:'',pBank:'',rate:600,hrate:0,od:14,cap:122833,capOn:true,fy:0,cb:'work',accent:'',tgt:8,dcc:'IL',lang:'he',fs:1,rmOn:false,rmT:'18:00',bg:'none',bgDim:35,bgSec:45,bgTone:'',bgBlur:0,bgGlass:25,bgFav:[],cur:'₪',otOn:false,otAfter:8,otM1:1.25,otAfter2:10,otM2:1.5,payUrl:'https://app.sumit.co.il',hc:0,tpls:[],snd:1,sndKind:'soft',tts:0,mute:{},qhOn:0,qh1:'22:00',qh2:'07:00',brkMax:30,runMax:12,brPaid:0,nick:'',tap:1,fname:'',lname:'',dob:'',shOn:false,shM:2,shF:'18:00',shT:'19:00',sndMode:'sound',sndVol:70,payName:'סאמיט',txOn:true,txPts:2.25,navPos:'bottom',txPaid:[],vatOn:false,vatR:18,vatInc:'exc',vatPer:2,pnOn:true,pnDep:[],kmR:0,ddOn:false,ddAdv:0,ddDays:2,incGoal:0,offD:{}};
 function c100(n){return Math.round(((+n||0)+Number.EPSILON)*100)}
 function r2(n){return c100(n)/100}
 function stab(o){if(Array.isArray(o))return '['+o.map(stab).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).sort().map(function(k){return JSON.stringify(k)+':'+stab(o[k])}).join(',')+'}';return JSON.stringify(o===undefined?null:o)}
@@ -2568,6 +2570,121 @@ function yeSheet(){var y=new Date().getFullYear(),l=yeItems();
 function yeGo(w){closeS();if(w==='exp')return qaExp();if(w==='pay')return qaPay();tab='dash';render();setTimeout(function(){var c=$(w);if(c)c.scrollIntoView({block:'center'})},50)}
 function yeDone(){try{localStorage.setItem('er-ye-done',String(new Date().getFullYear()))}catch(e){}var b=$('yeb');if(b)b.hidden=true}
 
+/* ===== module: 67zzb-v49.js ===== */
+/* ---- beta.49: credit-points calculator (S.ptsQ -> S.txPts), quotes for clients (S.qts), Israeli holidays in the calendar.
+   Hooks: settings button #ptsBtn (index.template.html), client card (rDet in 70-ui.js), rCal in 70-ui.js and #holList. ---- */
+
+/* ---------- 1. credit points (נקודות זיכוי) ----------
+   2026 rules as published (Meitav / Indigo tables, Nov 2026): man 2.25, woman 2.75; per child by age in the tax year:
+   birth year 2.5, ages 1-2 4.5, age 3 3.5, ages 4-5 2.5 (both parents), ages 6-17 mother 2 / father 1, age 18 mother 0.5.
+   Single parent +1. Degree (in an eligible year): bachelor 1, master 0.5, professional certificate 1. Discharged soldier
+   (3 years after discharge): full service 2, shorter (a year or more) 1. Combat reservist, days in the previous year:
+   30-39 0.5, 40-49 0.75, 50+ 1 and +0.25 per 5 days, up to 4. An estimate: not a tax ruling. */
+function ptsChild(age,mom){if(age<0||age>18)return 0;if(age===0)return 2.5;if(age<=2)return 4.5;if(age===3)return 3.5;if(age<=5)return 2.5;if(age<=17)return mom?2:1;return mom?0.5:0}
+function ptsRes(d){d=+d||0;if(d<30)return 0;if(d<40)return 0.5;if(d<50)return 0.75;return Math.min(4,1+Math.floor((d-50)/5)*0.25)}
+function ptsQ(){var q=S.ptsQ&&typeof S.ptsQ==='object'?S.ptsQ:{};return {sex:q.sex==='f'?'f':'m',kids:(Array.isArray(q.kids)?q.kids:[]).map(function(x){return +x}).filter(function(x){return x>=1900&&x<=2100}),single:!!q.single,deg:['ba','ma','cert'].indexOf(q.deg)>=0?q.deg:'',sol:q.sol==='2'||q.sol==='1'?q.sol:'',res:Math.max(0,Math.min(366,Math.round(+q.res||0)))}}
+function ptsCalc(q,y){y=y||new Date().getFullYear();var mom=q.sex==='f',l=[['תושב/ת ישראל'+(mom?' (אישה)':''),mom?2.75:2.25]];
+  q.kids.forEach(function(b){var a=y-b,p=ptsChild(a,mom);if(p)l.push(['ילד/ה '+(a===0?'שנולד/ה השנה':'בגיל '+a),p])});
+  if(q.single&&q.kids.some(function(b){return y-b>=0&&y-b<=18}))l.push(['הורה יחיד',1]);
+  if(q.deg)l.push([{ba:'תואר ראשון',ma:'תואר שני',cert:'תעודת מקצוע'}[q.deg],{ba:1,ma:0.5,cert:1}[q.deg]]);
+  if(q.sol)l.push(['חייל/ת משוחרר/ת',+q.sol]);
+  var r=ptsRes(q.res);if(r)l.push(['מילואים כלוחם ('+q.res+' ימים)',r]);
+  return {l:l,t:Math.round(l.reduce(function(a,x){return a+x[1]},0)*100)/100}}
+var PTSQ=null;
+function ptsSheet(){PTSQ=ptsQ();ptsDraw()}
+function ptsRead(){var q=PTSQ;try{q.sex=$('ptSex').value==='f'?'f':'m';q.single=$('ptSingle').checked;q.deg=$('ptDeg').value;q.sol=$('ptSol').value;q.res=Math.max(0,Math.min(366,Math.round(+$('ptRes').value||0)));
+  q.kids=[].map.call(document.querySelectorAll('#ptKids input'),function(i){return +i.value}).filter(function(x){return x>=1900&&x<=2100})}catch(e){}}
+function ptsDraw(){var q=PTSQ,y=new Date().getFullYear(),c=ptsCalc(q,y),o=function(v,t,s){return '<option value="'+v+'"'+(s===v?' selected':'')+'>'+t+'</option>'};
+  $('sheetBody').innerHTML='<b>חישוב נקודות זיכוי ל-'+y+'</b><small class="m">כמה שאלות, והאפליקציה מחשבת. הערכה בלבד: כדאי לאשר עם רואה החשבון.</small>'+
+    '<label for="ptSex">מין</label><select id="ptSex" style="width:100%" onchange="ptsUpd()">'+o('m','גבר',q.sex)+o('f','אישה',q.sex)+'</select>'+
+    '<label>ילדים עד גיל 18: שנת לידה של כל ילד</label><div id="ptKids">'+q.kids.map(function(b,i){return '<div class="top" style="gap:8px;margin:4px 0"><input type="number" inputmode="numeric" min="1990" max="'+y+'" value="'+b+'" aria-label="שנת לידה" onchange="ptsUpd()"><button class="ghost" style="width:auto;flex:none;padding:4px 12px" onclick="PTSQ.kids.splice('+i+',1);ptsDraw()">הסרה</button></div>'}).join('')+'</div>'+
+    '<button class="ghost" id="ptAdd" onclick="ptsRead();PTSQ.kids.push('+y+');ptsDraw()">+ הוספת ילד</button>'+
+    '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ptSingle" style="width:auto"'+(q.single?' checked':'')+' onchange="ptsUpd()"> הורה יחיד</label>'+
+    '<label for="ptDeg">תואר או תעודה (רק אם השנה היא שנת זכאות אחרי סיום הלימודים)</label><select id="ptDeg" style="width:100%" onchange="ptsUpd()">'+o('','אין',q.deg)+o('ba','תואר ראשון (נקודה 1)',q.deg)+o('ma','תואר שני (חצי נקודה)',q.deg)+o('cert','תעודת מקצוע (נקודה 1)',q.deg)+'</select>'+
+    '<label for="ptSol">חייל/ת משוחרר/ת או שירות לאומי (3 השנים שאחרי השחרור)</label><select id="ptSol" style="width:100%" onchange="ptsUpd()">'+o('','לא',q.sol)+o('2','שירות מלא (גבר 23 חודשים, אישה 22) – 2 נקודות',q.sol)+o('1','שירות קצר יותר (שנה לפחות) – נקודה 1',q.sol)+'</select>'+
+    '<label for="ptRes">ימי מילואים כלוחם בשנה שעברה</label><input id="ptRes" type="number" min="0" max="366" inputmode="numeric" value="'+(q.res||'')+'" placeholder="0" onchange="ptsUpd()">'+
+    '<div class="card" id="ptRes2" style="margin:10px 0">'+ptsResH(c)+'</div>'+
+    '<small class="m">לא כולל: יישוב מזכה (הנחה באחוזים, לא בנקודות), ילד עם מוגבלות, עולה חדש, ומקרים של הורים פרודים. נקודה שנדחתה משנת הלידה לא נכללת.</small>'+
+    '<button class="full" id="ptUse" onclick="ptsUse()">שימוש ב-'+c.t+' נקודות</button><button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
+function ptsResH(c){return c.l.map(function(x){return '<div class="top" style="margin:3px 0"><small class="m">'+esc(x[0])+'</small><b>'+x[1]+'</b></div>'}).join('')+'<div class="top" style="margin-top:6px"><b>סה״כ</b><b id="ptTot" style="font-size:20px">'+c.t+'</b></div>'}
+function ptsUpd(){ptsRead();var c=ptsCalc(PTSQ),r=$('ptRes2'),b=$('ptUse');if(r)r.innerHTML=ptsResH(c);if(b)b.textContent='שימוש ב-'+c.t+' נקודות'}
+function ptsUse(){ptsRead();var c=ptsCalc(PTSQ);S.ptsQ=PTSQ;S.txPts=Math.min(20,c.t);save();closeS();try{var i=$('stxp');if(i)i.value=S.txPts}catch(e){}render();okSave('נקודות זיכוי: '+S.txPts)}
+
+/* ---------- 2. quotes (הצעות מחיר) ----------
+   S.qts = [{id, n, cid, d, t (title), it:[{d,q,u,p}], v (valid until), note, st: open|ok|no, eid (work day made from it)}].
+   Kept in the settings like txPaid (small list). With VAT on, the VAT is added on top of the items. */
+var QU={day:'ימים',hour:'שעות',unit:'יחידות',job:'פאושל'};
+function qtL(){return Array.isArray(S.qts)?S.qts:(S.qts=[])}
+function qtSum(q){var s=0;(q.it||[]).forEach(function(x){s+=c100((+x.q||0)*(+x.p||0))});s/=100;var v=S.vatOn?Math.round(s*vatR()*100)/100:0;return {sub:s,vat:v,tot:Math.round((s+v)*100)/100}}
+function qtText(q){var c=cl(q.cid),m=qtSum(q),me=[S.fname,S.lname].filter(Boolean).join(' ');
+  var lines=(q.it||[]).filter(function(x){return x.d||+x.p}).map(function(x){var n=+x.q||0;return '• '+(x.d||'עבודה')+(x.u==='job'?'':' – '+n+' '+QU[x.u||'day']+' × '+nis(+x.p||0))+' = '+nis(Math.round(n*(+x.p||0)*100)/100)});
+  return 'שלום '+(c.name||'')+',\nהצעת מחיר מס׳ '+q.n+(q.t?' – '+q.t:'')+'\nתאריך: '+fmt(q.d)+'\n\n'+lines.join('\n')+'\n\n'+
+    (S.vatOn?'סה״כ לפני מע״מ: '+nis(m.sub)+'\nמע״מ '+Math.round(vatR()*100)+'%: '+nis(m.vat)+'\nסה״כ כולל מע״מ: '+nis(m.tot):'סה״כ: '+nis(m.sub))+
+    (q.v?'\nההצעה בתוקף עד '+fmt(q.v)+'.':'')+(q.note?'\n\n'+q.note:'')+(me?'\n\n'+me:'')+'\nתודה!'}
+function qtBlock(c){var l=qtL().filter(function(q){return q.cid===c.id}).sort(function(a,b){return b.n-a.n}),st={open:'ממתינה',ok:'אושרה',no:'לא אושרה'};
+  return '<h2>הצעות מחיר</h2><div class="card" id="qtBox">'+(l.length?l.map(function(q){var m=qtSum(q);return '<div class="top qtRow" style="margin:6px 0;gap:8px"><div style="min-width:0"><b>מס׳ '+q.n+(q.t?' · '+esc(q.t):'')+'</b><br><small class="m">'+fmt(q.d)+' · '+nis(S.vatOn?m.tot:m.sub)+' · <span class="'+(q.st==='ok'?'':q.st==='no'?'owe':'m')+'"'+(q.st==='ok'?' style="color:var(--ok)"':'')+'>'+st[q.st||'open']+'</span>'+(q.eid?' · נרשמה כעבודה':'')+'</small></div><button class="ghost" style="width:auto;flex:none;padding:4px 12px" onclick="qtSheet('+c.id+','+q.id+')">פתיחה</button></div>'}).join(''):'<small class="m">עוד אין הצעות מחיר ללקוח הזה.</small>')+
+    '<button class="ghost full" id="qtNew" style="margin-top:8px" onclick="qtSheet('+c.id+')">📝 הצעת מחיר חדשה</button></div>'}
+var QT=null;
+function qtSheet(cid,qid){var q=qid&&qtL().find(function(x){return x.id===qid});
+  if(q)QT=JSON.parse(JSON.stringify(q));else{var c=cl(cid),t=today(),v=new Date();v.setDate(v.getDate()+14);
+    QT={id:0,n:qtL().reduce(function(a,x){return Math.max(a,+x.n||0)},0)+1,cid:cid,d:t,t:'',it:[{d:'',q:1,u:'day',p:c.rate||S.rate||0}],v:ds(v),note:'',st:'open'}}
+  qtDraw()}
+function qtRead(){var q=QT;try{q.t=$('qtT').value.trim().slice(0,80);q.v=$('qtV').value;q.note=$('qtN').value.trim().slice(0,300);
+  q.it=[].map.call(document.querySelectorAll('#qtIt .qtI'),function(r){return {d:r.querySelector('.qd').value.trim().slice(0,80),q:Math.max(0,+r.querySelector('.qq').value||0),u:r.querySelector('.qu').value,p:Math.max(0,+r.querySelector('.qp').value||0)}})}catch(e){}}
+function qtDraw(){var q=QT,c=cl(q.cid),m=qtSum(q),w=waNum(c.phone),t=qtText(q),uo=function(s){return Object.keys(QU).map(function(k){return '<option value="'+k+'"'+(s===k?' selected':'')+'>'+QU[k]+'</option>'}).join('')};CV=t;
+  $('sheetBody').innerHTML='<b>הצעת מחיר מס׳ '+q.n+' ל'+esc(c.name)+'</b>'+
+    '<label for="qtT">על מה ההצעה</label><input id="qtT" maxlength="80" value="'+qa(q.t)+'" placeholder="למשל: צביעת דירה 4 חדרים" onchange="qtUpd()">'+
+    '<label>פריטים</label><div id="qtIt">'+q.it.map(function(x,i){return '<div class="card qtI" style="margin:6px 0;padding:8px"><input class="qd" maxlength="80" value="'+qa(x.d)+'" placeholder="תיאור" aria-label="תיאור" onchange="qtUpd()">'+
+      '<div class="two" style="margin-top:6px"><div><small class="m">יחידה</small><select class="qu" aria-label="יחידה" style="width:100%" onchange="qtRead();qtDraw()">'+uo(x.u)+'</select></div><div><small class="m"'+(x.u==='job'?' hidden':'')+'>כמות</small><input class="qq" type="number" min="0" step="0.5" inputmode="decimal" value="'+x.q+'" aria-label="כמות"'+(x.u==='job'?' hidden':'')+' onchange="qtUpd()"></div></div>'+
+      '<small class="m" style="display:block;margin-top:6px">'+(x.u==='job'?'מחיר':'מחיר ל'+{day:'יום',hour:'שעה',unit:'יחידה'}[x.u||'day'])+'</small><div class="top" style="gap:8px"><input class="qp" type="number" min="0" step="10" inputmode="decimal" value="'+x.p+'" aria-label="מחיר" placeholder="מחיר ליחידה" onchange="qtUpd()">'+(q.it.length>1?'<button class="ghost" style="width:auto;flex:none;padding:4px 12px" onclick="qtRead();QT.it.splice('+i+',1);qtDraw()">הסרה</button>':'')+'</div></div>'}).join('')+'</div>'+
+    '<button class="ghost" id="qtAddI" onclick="qtRead();QT.it.push({d:\'\',q:1,u:\'day\',p:0});qtDraw()">+ פריט</button>'+
+    '<div class="card" style="margin:8px 0">'+(S.vatOn?'<div class="top"><small class="m">לפני מע״מ</small><b id="qtSub">'+nis(m.sub)+'</b></div><div class="top"><small class="m">מע״מ</small><b id="qtVat">'+nis(m.vat)+'</b></div>':'')+'<div class="top"><b>סה״כ</b><b id="qtTot" style="font-size:20px">'+nis(S.vatOn?m.tot:m.sub)+'</b></div></div>'+
+    '<label for="qtV">בתוקף עד</label><input id="qtV" type="date" value="'+qa(q.v)+'" onchange="qtUpd()"><label for="qtN">הערה ללקוח (לא חובה)</label><textarea id="qtN" rows="2" maxlength="300" onchange="qtUpd()">'+esc(q.note)+'</textarea>'+
+    '<small class="m" style="display:block;white-space:pre-wrap;line-height:1.5;margin:8px 0;max-height:30vh;overflow:auto" id="qtTxt">'+esc(t)+'</small>'+
+    '<small class="owe" id="qtErr"></small>'+
+    (w?'<a class="btn" id="qtWa" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent(t)+'" onclick="return qtSave(true)">שמירה ושליחה בוואטסאפ</a>':'<small class="owe">אין טלפון ללקוח. אפשר להעתיק את ההצעה.</small>')+
+    '<button class="ghost" onclick="if(qtSave(true))cp(this)">שמירה והעתקה</button><button class="ghost" id="qtSaveB" onclick="if(qtSave())closeS()">שמירה</button>'+
+    (q.id?'<div class="acts" style="margin-top:6px"><button class="ghost" id="qtOk" onclick="qtSt(\'ok\')">'+(q.st==='ok'?'✓ ':'')+'אושרה</button><button class="ghost" id="qtNo" onclick="qtSt(\'no\')">'+(q.st==='no'?'✓ ':'')+'לא אושרה</button></div>'+
+      (q.st==='ok'&&!q.eid?'<label for="qtD">תאריך העבודה</label><input id="qtD" type="date" value="'+today()+'"><button class="full" id="qtWork" onclick="qtWork()">רישום כעבודה (נכנס לחובות של הלקוח)</button>':'')+
+      '<button class="ghost" id="qtDel" onclick="qtDel()">מחיקת ההצעה</button>':'')+
+    '<button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
+function qtUpd(){qtRead();var q=QT,m=qtSum(q),t=qtText(q),c=cl(q.cid),w=waNum(c.phone);CV=t;var x=$('qtTot'),y=$('qtTxt'),a=$('qtWa');if(x)x.textContent=nis(S.vatOn?m.tot:m.sub);var sb=$('qtSub'),vt=$('qtVat');if(sb)sb.textContent=nis(m.sub);if(vt)vt.textContent=nis(m.vat);if(y)y.textContent=t;if(a&&w)a.href='https://wa.me/'+w+'?text='+encodeURIComponent(t)}
+function qtSave(keep){qtRead();var q=QT,m=qtSum(q);if(!(m.sub>0)){var e=$('qtErr');if(e)e.textContent='צריך לפחות פריט אחד עם מחיר';return false}
+  var l=qtL();if(!q.id){q.id=Date.now();l.push(q)}else{var i=l.findIndex(function(x){return x.id===q.id});if(i>=0)l[i]=q;else l.push(q)}
+  QT=JSON.parse(JSON.stringify(q));save();render();if(keep)setTimeout(function(){if(!$('sheet').hidden)qtDraw()},0);okSave('הצעת המחיר נשמרה');return true}
+function qtSt(s){QT.st=QT.st===s?'open':s;if(qtSave())qtDraw()}
+function qtDel(){cf('למחוק את הצעת המחיר מס׳ '+QT.n+'?',function(){S.qts=qtL().filter(function(x){return x.id!==QT.id});save();closeS();render()})}
+/* approved quote -> one work day for the client: amount = quote total (with VAT only when income is entered including VAT),
+   days = the "days" items (at least 1), note "הצעת מחיר מס׳ N". */
+function qtWork(){qtRead();var q=QT,m=qtSum(q),d=($('qtD')||{}).value||today();if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return info('בחר תאריך');
+  var amt=S.vatOn&&S.vatInc==='inc'?m.tot:m.sub,days=q.it.filter(function(x){return x.u==='day'}).reduce(function(a,x){return a+(+x.q||0)},0)||1;
+  var e={id:Date.now(),cid:q.cid,date:d,days:r2(days),rate:Math.round(amt/days*100)/100,amount:amt,receipt:false,note:('הצעת מחיר מס׳ '+q.n+(q.t?': '+q.t:'')).slice(0,120)};
+  S.entries.push(e);q.eid=e.id;q.st='ok';qtSave();closeS();render();okSave('נרשם כעבודה: '+nis(amt))}
+
+/* ---------- 3. holidays in the calendar (Israel) ---------- */
+function hebP(d){try{var p=new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'long',day:'numeric'}).formatToParts(d),mo='',n=0;p.forEach(function(x){if(x.type==='month')mo=x.value;if(x.type==='day')n=parseInt(x.value,10)});return {m:mo,n:n}}catch(e){return null}}
+/* {k: name, r: 1 for a rest day (no work), e: 1 for an eve} or null */
+function holOf(d){var h=hebP(d);if(!h)return null;var m=h.m,n=h.n,w=d.getDay();
+  var R=function(k){return {k:k,r:1}},N=function(k){return {k:k}},E=function(k){return {k:k,e:1}};
+  if(m==='Tishri'){if(n===1||n===2)return R('ראש השנה');if(n===9)return E('ערב יום כיפור');if(n===10)return R('יום כיפור');if(n===14)return E('ערב סוכות');if(n===15)return R('סוכות');if(n>=16&&n<=20)return N('חול המועד סוכות');if(n===21)return E('הושענא רבה');if(n===22)return R('שמחת תורה')}
+  if(m==='Elul'&&n===29)return E('ערב ראש השנה');
+  for(var k=0;k<8;k++){var x=hebP(new Date(d.getFullYear(),d.getMonth(),d.getDate()-k));if(x&&x.m==='Kislev'&&x.n===25)return N('חנוכה')}
+  if(m==='Shevat'&&n===15)return N('ט״ו בשבט');
+  if((m==='Adar'||m==='Adar II')&&n===14)return N('פורים');if((m==='Adar'||m==='Adar II')&&n===15)return N('שושן פורים');
+  if(m==='Nisan'){if(n===14)return E('ערב פסח');if(n===15)return R('פסח');if(n>=16&&n<=19)return N('חול המועד פסח');if(n===20)return E('ערב שביעי של פסח');if(n===21)return R('שביעי של פסח');
+    if((n===27&&w!==5&&w!==0)||(n===26&&w===4)||(n===28&&w===1))return N('יום השואה')}
+  if(m==='Iyar'){var ind=(n===5&&w!==1&&w!==5&&w!==6)||(n===4&&w===4)||(n===3&&w===4)||(n===6&&w===2);if(ind)return R('יום העצמאות');
+    var nx=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),hn=hebP(nx),wn=nx.getDay();if(hn&&hn.m==='Iyar'&&((hn.n===5&&wn!==1&&wn!==5&&wn!==6)||(hn.n===4&&wn===4)||(hn.n===3&&wn===4)||(hn.n===6&&wn===2)))return N('יום הזיכרון');
+    if(n===18)return N('ל״ג בעומר');if(n===28)return N('יום ירושלים')}
+  if(m==='Sivan'){if(n===5)return E('ערב שבועות');if(n===6)return R('שבועות')}
+  if(m==='Av'&&((n===9&&w!==6)||(n===10&&w===0)))return N('תשעה באב');
+  return null}
+function holMark(s){var a=String(s).split('-'),h=holOf(new Date(+a[0],a[1]-1,+a[2]));return h?{cls:h.r?' holr':' hol',t:h.k}:null}
+/* the month's holidays under the grid: one line per holiday with its dates */
+function holList(y,m){var b=$('holList');if(!b)return;var n=new Date(y,m+1,0).getDate(),g=[],last=null;
+  for(var d=1;d<=n;d++){var h=holOf(new Date(y,m,d));if(h&&last&&last.k===h.k&&last.to===d-1){last.to=d}else if(h){last={k:h.k,r:h.r,from:d,to:d};g.push(last)}else last=null}
+  b.hidden=!g.length;b.innerHTML=g.length?'<small class="m"><span>חגים החודש</span>: '+g.map(function(x){return '<span class="'+(x.r?'holrT':'')+'"><span>'+x.k+'</span> '+(x.from===x.to?x.from:x.from+'–'+x.to)+'</span>'}).join(' · ')+'</small>':''}
+
 /* ===== module: 68-i18n.js ===== */
 /* i18n: Hebrew is the source language. TX maps exact Hebrew UI text -> translations. Coverage is PARTIAL (navigation, titles and common buttons); untranslated text stays Hebrew. */
 var LANGS=[['he','עברית','rtl','he-IL','מלא'],['en','English','ltr','en-US','רחב'],['ar','العربية','rtl','ar','רחב'],['ru','Русский','ltr','ru-RU','רחב'],['fr','Français','ltr','fr-FR','רחב'],['es','Español','ltr','es-ES','רחב'],['de','Deutsch','ltr','de-DE','ניווט בלבד'],['it','Italiano','ltr','it-IT','ניווט בלבד'],['pt','Português','ltr','pt-BR','ניווט בלבד'],['am','አማርኛ','ltr','am-ET','ניווט בלבד'],['zh','中文','ltr','zh-CN','ניווט בלבד'],['ja','日本語','ltr','ja-JP','ניווט בלבד']];
@@ -2641,6 +2758,42 @@ function monthMap(lang,locale){if(MONTHS[lang])return MONTHS[lang];var m={};for(
 "מה שתכתוב כאן יתווסף לתזכורת התשלום ולפירוט החודשי שנשלחים ללקוח. אפשר להשאיר ריק.":{en:"What you write here is added to the payment reminder and the monthly statement sent to the client. You can leave it empty.",ar:"ما تكتبه هنا يُضاف إلى تذكير الدفع والكشف الشهري المرسل إلى العميل. يمكن تركه فارغًا.",ru:"То, что вы напишете здесь, добавится к напоминанию об оплате и месячной выписке для клиента. Можно оставить пустым.",fr:"Ce que vous écrivez ici est ajouté au rappel de paiement et au relevé mensuel envoyés au client. Vous pouvez laisser vide.",es:"Lo que escribas aquí se añade al recordatorio de pago y al resumen mensual que se envían al cliente. Puedes dejarlo vacío."}
 };Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
 
+/* ===== module: 69z-i18n-v49.js ===== */
+/* beta.49 translations: credit-points button, quotes block in the client card, holiday names in the calendar */
+(function(){var X={
+"חישוב לפי כמה שאלות":{en:"Calculate with a few questions",ar:"احسب عبر بضعة أسئلة",ru:"Рассчитать по нескольким вопросам",fr:"Calculer en quelques questions",es:"Calcular con unas preguntas"},
+"הצעות מחיר":{en:"Quotes",ar:"عروض الأسعار",ru:"Сметы",fr:"Devis",es:"Presupuestos"},
+"📝 הצעת מחיר חדשה":{en:"📝 New quote",ar:"📝 عرض سعر جديد",ru:"📝 Новая смета",fr:"📝 Nouveau devis",es:"📝 Nuevo presupuesto"},
+"עוד אין הצעות מחיר ללקוח הזה.":{en:"No quotes for this client yet.",ar:"لا توجد عروض أسعار لهذا العميل بعد.",ru:"Для этого клиента пока нет смет.",fr:"Pas encore de devis pour ce client.",es:"Aún no hay presupuestos para este cliente."},
+"חגים החודש":{en:"Holidays this month",ar:"الأعياد هذا الشهر",ru:"Праздники в этом месяце",fr:"Fêtes ce mois-ci",es:"Festivos este mes"},
+"ראש השנה":{en:"Rosh Hashanah",ar:"رأس السنة العبرية",ru:"Рош ха-Шана",fr:"Roch Hachana",es:"Rosh Hashaná"},
+"ערב ראש השנה":{en:"Rosh Hashanah eve",ar:"عشية رأس السنة",ru:"Канун Рош ха-Шана",fr:"Veille de Roch Hachana",es:"Víspera de Rosh Hashaná"},
+"ערב יום כיפור":{en:"Yom Kippur eve",ar:"عشية يوم الغفران",ru:"Канун Йом Кипура",fr:"Veille de Yom Kippour",es:"Víspera de Yom Kipur"},
+"יום כיפור":{en:"Yom Kippur",ar:"يوم الغفران",ru:"Йом Кипур",fr:"Yom Kippour",es:"Yom Kipur"},
+"ערב סוכות":{en:"Sukkot eve",ar:"عشية عيد العُرش",ru:"Канун Суккота",fr:"Veille de Souccot",es:"Víspera de Sucot"},
+"סוכות":{en:"Sukkot",ar:"عيد العُرش",ru:"Суккот",fr:"Souccot",es:"Sucot"},
+"חול המועד סוכות":{en:"Sukkot (intermediate days)",ar:"أيام عيد العُرش الوسطى",ru:"Холь ха-моэд Суккот",fr:"Hol hamoed Souccot",es:"Jol hamoed Sucot"},
+"הושענא רבה":{en:"Hoshana Rabbah",ar:"هوشعنا رباه",ru:"Хошана раба",fr:"Hochaana Rabba",es:"Hoshaná Rabá"},
+"שמחת תורה":{en:"Simchat Torah",ar:"فرحة التوراة",ru:"Симхат Тора",fr:"Simhat Torah",es:"Simjat Torá"},
+"חנוכה":{en:"Hanukkah",ar:"عيد الأنوار",ru:"Ханука",fr:"Hanoukka",es:"Janucá"},
+"ט״ו בשבט":{en:"Tu BiShvat",ar:"عيد الشجرة",ru:"Ту би-Шват",fr:"Tou Bichvat",es:"Tu Bishvat"},
+"פורים":{en:"Purim",ar:"عيد المساخر",ru:"Пурим",fr:"Pourim",es:"Purim"},
+"שושן פורים":{en:"Shushan Purim",ar:"شوشان بوريم",ru:"Шушан Пурим",fr:"Chouchan Pourim",es:"Shushán Purim"},
+"ערב פסח":{en:"Passover eve",ar:"عشية الفصح",ru:"Канун Песаха",fr:"Veille de Pessah",es:"Víspera de Pésaj"},
+"פסח":{en:"Passover",ar:"عيد الفصح",ru:"Песах",fr:"Pessah",es:"Pésaj"},
+"חול המועד פסח":{en:"Passover (intermediate days)",ar:"أيام الفصح الوسطى",ru:"Холь ха-моэд Песах",fr:"Hol hamoed Pessah",es:"Jol hamoed Pésaj"},
+"ערב שביעי של פסח":{en:"Eve of the 7th day of Passover",ar:"عشية اليوم السابع من الفصح",ru:"Канун седьмого дня Песаха",fr:"Veille du 7e jour de Pessah",es:"Víspera del 7.º día de Pésaj"},
+"שביעי של פסח":{en:"7th day of Passover",ar:"اليوم السابع من الفصح",ru:"Седьмой день Песаха",fr:"7e jour de Pessah",es:"7.º día de Pésaj"},
+"יום השואה":{en:"Holocaust Remembrance Day",ar:"يوم ذكرى المحرقة",ru:"День Катастрофы",fr:"Jour de la Shoah",es:"Día del Holocausto"},
+"יום הזיכרון":{en:"Memorial Day",ar:"يوم الذكرى",ru:"День памяти",fr:"Jour du Souvenir",es:"Día del Recuerdo"},
+"יום העצמאות":{en:"Independence Day",ar:"يوم الاستقلال",ru:"День независимости",fr:"Jour de l'Indépendance",es:"Día de la Independencia"},
+"ל״ג בעומר":{en:"Lag BaOmer",ar:"لاغ بعومر",ru:"Лаг ба-Омер",fr:"Lag Baomer",es:"Lag Baómer"},
+"יום ירושלים":{en:"Jerusalem Day",ar:"يوم القدس",ru:"День Иерусалима",fr:"Jour de Jérusalem",es:"Día de Jerusalén"},
+"ערב שבועות":{en:"Shavuot eve",ar:"عشية عيد الأسابيع",ru:"Канун Шавуота",fr:"Veille de Chavouot",es:"Víspera de Shavuot"},
+"שבועות":{en:"Shavuot",ar:"عيد الأسابيع",ru:"Шавуот",fr:"Chavouot",es:"Shavuot"},
+"תשעה באב":{en:"Tisha B'Av",ar:"التاسع من آب",ru:"Девятое ава",fr:"Ticha Beav",es:"Tishá BeAv"}
+};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
+
 /* ===== module: 70-ui.js ===== */
 var ACCENTS=[['','ברירת מחדל','#12302d'],['#1d4ed8','כחול','#1d4ed8'],['#6d28d9','סגול','#6d28d9'],['#15803d','ירוק','#15803d'],['#c2410c','כתום','#c2410c'],['#be123c','אדום','#be123c']];
 function applyAccent(){var r=document.documentElement,a=S.accent||'';if(a){r.style.setProperty('--brand',a);r.style.setProperty('--onbrand','#fff')}else{r.style.removeProperty('--brand');r.style.removeProperty('--onbrand')}
@@ -2697,8 +2850,8 @@ function rCal(){var y=cal.getFullYear(),m=cal.getMonth(),t=today(),first=new Dat
   var h=['א','ב','ג','ד','ה','ו','ש'].map(function(x){return '<i>'+x+'</i>'}).join('');
   for(var i=0;i<first;i++)h+='<span></span>';
   for(var d=1;d<=n;d++){var s=ds(new Date(y,m,d)),o=st[s];
-    h+='<button class="d '+(s===selD?'sel ':'')+(s===t?'td':'')+'" onclick="pick(\''+s+'\')">'+d+(o?'<u class="'+(o.u?'u':'p')+'"></u>':'')+(typeof offMark==='function'?offMark(s):'')+'</button>'}
-  $('cgrid').innerHTML=h;try{if(typeof offRender==='function')offRender()}catch(e){}
+    var hm=typeof holMark==='function'?holMark(s):null;h+='<button class="d '+(s===selD?'sel ':'')+(s===t?'td':'')+(hm?hm.cls:'')+'"'+(hm?' title="'+hm.t+'" aria-label="'+d+' · '+hm.t+'"':'')+' onclick="pick(\''+s+'\')">'+d+(o?'<u class="'+(o.u?'u':'p')+'"></u>':'')+(typeof offMark==='function'?offMark(s):'')+'</button>'}
+  $('cgrid').innerHTML=h;try{if(typeof holList==='function')holList(y,m)}catch(e){}try{if(typeof offRender==='function')offRender()}catch(e){}
   var pre=y+'-'+String(m+1).padStart(2,'0'),me=S.entries.filter(function(e){return e.date.indexOf(pre)===0});
   $('cinfo').textContent='נבחר: '+fmt(selD)+' · החודש: '+me.reduce(function(s,e){return s+e.days},0)+' ימים, '+hf(me.reduce(function(s,e){return s+eh(e)},0))+' שעות, '+nis(me.reduce(function(s,e){return s+e.amount},0))+' (אדום: יש חוב, ירוק: שולם)';
   $('clients').innerHTML=S.clients.filter(function(c){return !c.arch&&c.kind!=='pro'}).map(function(c){return '<option value="'+esc(c.name)+'">'}).join('');$('chips').innerHTML=recent().map(function(c){return '<button class="ghost" style="padding:6px 12px;font-size:14px" onclick="chip('+c.id+')">'+esc(c.name)+'</button>'}).join('');
@@ -2781,7 +2934,7 @@ function rDet(c){var es=S.entries.filter(function(e){return e.cid===c.id}).sort(
   '<label for="dk">סוג</label><select id="dk" style="width:100%"><option value="client"'+((c.kind||'client')==='client'?' selected':'')+'>לקוח</option><option value="pro"'+(c.kind==='pro'?' selected':'')+'>איש מקצוע</option></select><label for="drole">תחום (לאיש מקצוע)</label><input id="drole" value="'+qa(c.role||'')+'" placeholder="רואה חשבון, עורך דין..."><label for="dn">שם</label><input id="dn" value="'+qa(c.name)+'"><label for="dp">טלפון</label><input id="dp" type="tel" inputmode="tel" value="'+qa(c.phone)+'">'+
   '<label for="de">אימייל</label><input id="de" type="email" inputmode="email" dir="ltr" value="'+qa(c.email)+'"><label for="da">כתובת</label><input id="da" value="'+qa(c.address)+'"><label for="dnotes">הערות</label><textarea id="dnotes" rows="2">'+esc(c.notes||'')+'</textarea><label for="dr">שכר יומי ללקוח הזה (ריק = ברירת המחדל)</label><input id="dr" type="number" min="0" value="'+(c.rate||'')+'"><label for="dh">שכר שעתי ללקוח הזה (ריק = ברירת המחדל)</label><input id="dh" type="number" min="0" value="'+(c.hrate||'')+'">'+
   '<button class="full" onclick="saveC()">שמירת פרטים</button><div class="acts">'+(ow?'<button onclick="payClient('+c.id+')">רישום תשלום</button><button class="ghost" onclick="remind('+c.id+')">תזכורת תשלום</button>':'')+'<button onclick="goAdd('+c.id+')">רישום יום</button>'+(es.length?'<button class="ghost" onclick="stmtSheet('+c.id+')">פירוט חודשי</button>':'')+'<button class="ghost" onclick="arcC('+c.id+')">'+(c.arch?'שחזור מארכיון':'העברה לארכיון')+'</button><button class="ghost" onclick="delC('+c.id+')">מחיקת לקוח</button></div></div>'+
-  projBlock(c)+rcBlock(c)+payBlock(c)+'<h2>היסטוריה</h2>'+(es.length?es.map(function(e){return row(e,'c')}).join(''):'<div class="empty">אין רישומים ללקוח הזה.</div>')}
+  projBlock(c)+(typeof qtBlock==='function'?qtBlock(c):'')+rcBlock(c)+payBlock(c)+'<h2>היסטוריה</h2>'+(es.length?es.map(function(e){return row(e,'c')}).join(''):'<div class="empty">אין רישומים ללקוח הזה.</div>')}
 var CKIND='client';
 function rKind(){var k=$('ktabs');if(!k)return;k.hidden=!!CID;[].forEach.call(k.children,function(b){b.className=b.dataset.k===CKIND?'on':''});$('cnRoleW').hidden=CKIND!=='pro'}
 function rCli(){rKind();$('cliAdd').hidden=$('cliExp').hidden=$('cs').hidden=!!CID;var cc=CID&&S.clients.find(function(x){return x.id===CID});if(cc)return rDet(cc);CID=null;$('cliAdd').hidden=$('cliExp').hidden=$('cs').hidden=false;xfill();$('cliList').innerHTML=S.clients.length?S.clients.filter(csf).filter(function(c){return (c.kind||'client')===CKIND}).filter(function(c){return SHOWARC||!c.arch}).sort(function(a,b){return a.name.localeCompare(b.name,'he')}).map(function(c){

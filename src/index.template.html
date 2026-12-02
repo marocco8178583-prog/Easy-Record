@@ -174,7 +174,7 @@
   <div class="tabs" id="cvTabs"><button data-v="m">חודש</button><button data-v="d">יום</button></div>
   <div id="dayView" hidden></div>
   <div class="chead" id="chead"></div>
-  <div id="cgrid"></div>
+  <div id="cgrid"></div><div id="holList" hidden style="margin-top:6px"></div>
   <div id="cinfo"></div>
   <div class="card" id="offBox"></div>
   <div class="card">
@@ -250,6 +250,7 @@
     <p class="m">ברירת המחדל היא 122,833 ₪ (תקרת עוסק פטור ל-2026). זה מידע כללי בלבד ולא ייעוץ מס.</p>
     <label for="stx">כמה לשים בצד למס (בדשבורד)</label><select id="stx" style="width:100%"><option value="on">פעיל</option><option value="off">כבוי</option></select>
     <label for="stxp">נקודות זיכוי</label><input id="stxp" type="number" min="0" max="20" step="0.25" inputmode="decimal">
+    <button class="ghost" id="ptsBtn" type="button" style="margin-top:6px" onclick="ptsSheet()">חישוב לפי כמה שאלות</button>
     <p class="m">לרוב 2.25 לגבר ו-2.75 לאישה. ילדים, תואר או מגורים ביישוב מזכה מוסיפים נקודות. אם אינך בטוח, שאל את רואה החשבון.</p>
     <label for="svat">מע״מ (עוסק מורשה)</label><select id="svat" style="width:100%"><option value="off">כבוי</option><option value="on">פעיל</option></select>
     <div id="svatW" hidden><label for="svatR">שיעור מע״מ (%)</label><input id="svatR" type="number" min="0" max="50" step="0.5" inputmode="decimal">
