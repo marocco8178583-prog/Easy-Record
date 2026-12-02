@@ -111,7 +111,7 @@ function impSave(){var s=impSel(),e=$('imE');if(!s.length){e.textContent='סמן
 try{$('impF').onchange=function(){var f=this.files&&this.files[0];this.value='';impFile(f)}}catch(e){}
 
 /* ---------- settings ---------- */
-function plSetVals(){var g=$('sgoal');if(g&&document.activeElement!==g)g.value=goalAmt()||''}
+function plSetVals(){try{if(typeof v48SetVals==='function')v48SetVals()}catch(e){}var g=$('sgoal');if(g&&document.activeElement!==g)g.value=goalAmt()||''}
 try{$('sgoal').onchange=function(){var v=Math.round(parseFloat(this.value));S.incGoal=isFinite(v)&&v>0&&v<10000000?v:0;save();render()}}catch(e){}
 
 /* ---------- beta.39: days off — reserve duty (מילואים), sick, vacation. S.offD = {'YYYY-MM-DD': 'res' | 'sick' | 'vac'} (synced with the settings) ---------- */

@@ -58,6 +58,8 @@
 <div class="banner" id="rmb" hidden role="status"></div>
 <div class="banner" id="ddb" hidden role="status"></div>
 <div class="banner" id="arb" hidden role="button" tabindex="0" style="cursor:pointer"></div>
+<div class="banner" id="yeb" hidden role="button" tabindex="0" style="cursor:pointer"></div>
+<div class="banner" id="bkb" hidden role="button" tabindex="0" style="cursor:pointer"></div>
 <div class="banner" id="cfb" hidden role="button" tabindex="0" style="cursor:pointer" onclick="showConf()"></div>
 <section id="v-pay">
   <h1>שכר</h1>
@@ -227,6 +229,9 @@
     <small class="m">שעה בשבת שהיא גם שעה נוספת מחושבת לפי התעריף הגבוה מביניהם, בלי לחבר אותם.</small></div>
     <small class="m">חל על שעון עבודה בחישוב שעתי. עבודה בשכר יומי לא מושפעת. חישוב עזר בלבד: הכללים המדויקים תלויים בהסכם ובחוק, ואינם ייעוץ.</small>
     <label for="spayN">אפליקציית קבלות/שכר: שם</label><input id="spayN" autocomplete="off" maxlength="30"><label for="spayU">כתובת (חייבת להתחיל ב-https://)</label><input id="spayU" dir="ltr" inputmode="url" autocomplete="off">
+    <label for="spBit">מספר לביט / פייבוקס</label><input id="spBit" type="tel" dir="ltr" inputmode="tel" autocomplete="off" maxlength="20" placeholder="050-1234567">
+    <label for="spBank">פרטי חשבון להעברה בנקאית</label><textarea id="spBank" rows="2" maxlength="200" placeholder="בנק, סניף, מספר חשבון, שם בעל החשבון"></textarea>
+    <small class="m">מה שתכתוב כאן יתווסף לתזכורת התשלום ולפירוט החודשי שנשלחים ללקוח. אפשר להשאיר ריק.</small>
     </div>
   <div class="card"><b>שמע והתראות</b><div id="sndBox"></div></div>
   <div class="card"><label for="snav">מיקום סרגל הניווט</label><select id="snav" style="width:100%"><option value="bottom">למטה (לרוחב)</option><option value="right">בצד ימין (לאורך)</option><option value="left">בצד שמאל (לאורך)</option></select></div>

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Easy Record · יומן שכר</title>
-<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.47">
+<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.48">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Easy Record">
 <meta name="theme-color" content="#12302d">
 <script src="config.js" onerror="void 0"></script>
-<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.47">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.47">
+<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.48">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.48">
 <script>
 /*!
 
@@ -289,6 +289,8 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 <div class="banner" id="rmb" hidden role="status"></div>
 <div class="banner" id="ddb" hidden role="status"></div>
 <div class="banner" id="arb" hidden role="button" tabindex="0" style="cursor:pointer"></div>
+<div class="banner" id="yeb" hidden role="button" tabindex="0" style="cursor:pointer"></div>
+<div class="banner" id="bkb" hidden role="button" tabindex="0" style="cursor:pointer"></div>
 <div class="banner" id="cfb" hidden role="button" tabindex="0" style="cursor:pointer" onclick="showConf()"></div>
 <section id="v-pay">
   <h1>שכר</h1>
@@ -458,6 +460,9 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
     <small class="m">שעה בשבת שהיא גם שעה נוספת מחושבת לפי התעריף הגבוה מביניהם, בלי לחבר אותם.</small></div>
     <small class="m">חל על שעון עבודה בחישוב שעתי. עבודה בשכר יומי לא מושפעת. חישוב עזר בלבד: הכללים המדויקים תלויים בהסכם ובחוק, ואינם ייעוץ.</small>
     <label for="spayN">אפליקציית קבלות/שכר: שם</label><input id="spayN" autocomplete="off" maxlength="30"><label for="spayU">כתובת (חייבת להתחיל ב-https://)</label><input id="spayU" dir="ltr" inputmode="url" autocomplete="off">
+    <label for="spBit">מספר לביט / פייבוקס</label><input id="spBit" type="tel" dir="ltr" inputmode="tel" autocomplete="off" maxlength="20" placeholder="050-1234567">
+    <label for="spBank">פרטי חשבון להעברה בנקאית</label><textarea id="spBank" rows="2" maxlength="200" placeholder="בנק, סניף, מספר חשבון, שם בעל החשבון"></textarea>
+    <small class="m">מה שתכתוב כאן יתווסף לתזכורת התשלום ולפירוט החודשי שנשלחים ללקוח. אפשר להשאיר ריק.</small>
     </div>
   <div class="card"><b>שמע והתראות</b><div id="sndBox"></div></div>
   <div class="card"><label for="snav">מיקום סרגל הניווט</label><select id="snav" style="width:100%"><option value="bottom">למטה (לרוחב)</option><option value="right">בצד ימין (לאורך)</option><option value="left">בצד שמאל (לאורך)</option></select></div>
@@ -520,7 +525,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
     <b>מה חשוב לנו</b>
     <ul><li>פשוט וברור, בלי מונחים של רואי חשבון.</li><li>הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.</li><li>עברית מלאה, מימין לשמאל, ומותאם לטלפון.</li><li>ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.</li></ul>
     <small class="m" style="display:block">חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.</small>
-    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.47</bdi></small></div>
+    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.48</bdi></small></div>
   <div class="card"><b>פרטיות ותנאים</b><small class="m" style="display:block;margin:4px 0 8px">טיוטות לבדיקה משפטית. הן עדיין לא נבדקו על ידי עורך דין.</small><div class="acts"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות (טיוטה)</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">תנאי שימוש (טיוטה)</a></div></div>
   <div class="card"><a class="btn ghost" id="payLnk2" href="https://app.sumit.co.il" target="_blank" rel="noopener">פתיחת סאמיט</a>
     <div class="acts"><button class="ghost" onclick="wipe()">מחיקת כל הנתונים</button></div></div>
@@ -542,7 +547,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 </nav>
 <script>
 /* ===== module: 00-core.js ===== */
-var APP_VER='5.0.0-beta.47',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
+var APP_VER='5.0.0-beta.48',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entries){try{S=JSON.parse(localStorage.getItem(LEGACY_KEY))}catch(e){S=null}}
 if(!S||!S.entries)S={rate:600,entries:[],clients:[]};
@@ -567,7 +572,7 @@ function eh(e){return e.nh!=null?e.nh:hrs(e.t1,e.t2)}
 function hf(h){var H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0}return H+':'+String(M).padStart(2,'0')}
 function safe(t){return String(t).replace(/[\\\/:*?"<>|]+/g,'_').trim()||'file'}
 /* ===== data model v3: work days + payments + record metadata ===== */
-var META={cr:1,up:1,ver:1,bv:1,_h:1},SETK=['rate','hrate','od','cap','capOn','fy','cb','accent','tgt','dcc','lang','fs','rmOn','rmT','bg','bgDim','bgSec','bgTone','bgBlur','bgGlass','bgFav','cur','otOn','otAfter','otM1','otAfter2','otM2','payUrl','payName','hc','tpls','snd','sndKind','tts','mute','qhOn','qh1','qh2','brkMax','runMax','brPaid','nick','tap','fname','lname','dob','shOn','shM','shF','shT','sndMode','sndVol','txOn','txPts','navPos','txPaid','vatOn','vatR','vatInc','vatPer','pnOn','pnDep','kmR','ddOn','ddAdv','ddDays','incGoal','offD'],DEFSET={rate:600,hrate:0,od:14,cap:122833,capOn:true,fy:0,cb:'work',accent:'',tgt:8,dcc:'IL',lang:'he',fs:1,rmOn:false,rmT:'18:00',bg:'none',bgDim:35,bgSec:45,bgTone:'',bgBlur:0,bgGlass:25,bgFav:[],cur:'₪',otOn:false,otAfter:8,otM1:1.25,otAfter2:10,otM2:1.5,payUrl:'https://app.sumit.co.il',hc:0,tpls:[],snd:1,sndKind:'soft',tts:0,mute:{},qhOn:0,qh1:'22:00',qh2:'07:00',brkMax:30,runMax:12,brPaid:0,nick:'',tap:1,fname:'',lname:'',dob:'',shOn:false,shM:2,shF:'18:00',shT:'19:00',sndMode:'sound',sndVol:70,payName:'סאמיט',txOn:true,txPts:2.25,navPos:'bottom',txPaid:[],vatOn:false,vatR:18,vatInc:'exc',vatPer:2,pnOn:true,pnDep:[],kmR:0,ddOn:false,ddAdv:0,ddDays:2,incGoal:0,offD:{}};
+var META={cr:1,up:1,ver:1,bv:1,_h:1},SETK=['rate','hrate','od','cap','capOn','fy','cb','accent','tgt','dcc','lang','fs','rmOn','rmT','bg','bgDim','bgSec','bgTone','bgBlur','bgGlass','bgFav','cur','otOn','otAfter','otM1','otAfter2','otM2','payUrl','payName','hc','tpls','snd','sndKind','tts','mute','qhOn','qh1','qh2','brkMax','runMax','brPaid','nick','tap','fname','lname','dob','shOn','shM','shF','shT','sndMode','sndVol','txOn','txPts','navPos','txPaid','vatOn','vatR','vatInc','vatPer','pnOn','pnDep','kmR','ddOn','ddAdv','ddDays','incGoal','offD','pBit','pBank'],DEFSET={pBit:'',pBank:'',rate:600,hrate:0,od:14,cap:122833,capOn:true,fy:0,cb:'work',accent:'',tgt:8,dcc:'IL',lang:'he',fs:1,rmOn:false,rmT:'18:00',bg:'none',bgDim:35,bgSec:45,bgTone:'',bgBlur:0,bgGlass:25,bgFav:[],cur:'₪',otOn:false,otAfter:8,otM1:1.25,otAfter2:10,otM2:1.5,payUrl:'https://app.sumit.co.il',hc:0,tpls:[],snd:1,sndKind:'soft',tts:0,mute:{},qhOn:0,qh1:'22:00',qh2:'07:00',brkMax:30,runMax:12,brPaid:0,nick:'',tap:1,fname:'',lname:'',dob:'',shOn:false,shM:2,shF:'18:00',shT:'19:00',sndMode:'sound',sndVol:70,payName:'סאמיט',txOn:true,txPts:2.25,navPos:'bottom',txPaid:[],vatOn:false,vatR:18,vatInc:'exc',vatPer:2,pnOn:true,pnDep:[],kmR:0,ddOn:false,ddAdv:0,ddDays:2,incGoal:0,offD:{}};
 function c100(n){return Math.round(((+n||0)+Number.EPSILON)*100)}
 function r2(n){return c100(n)/100}
 function stab(o){if(Array.isArray(o))return '['+o.map(stab).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).sort().map(function(k){return JSON.stringify(k)+':'+stab(o[k])}).join(',')+'}';return JSON.stringify(o===undefined?null:o)}
@@ -951,7 +956,7 @@ async function profSwitch(to,keep){var from=owner();if(from===to)return true;if(
   var t=await stGet(to),j=t&&t.j?t.j:JSON.stringify(emptyState()),ts=Date.now();
   NOSAVE=true; /* freeze saves until the reload below */
   try{localStorage.setItem(KEY,j);localStorage.setItem('er4-ts',String(ts));if(t&&t.bak)localStorage.setItem('er4-bak',t.bak);else localStorage.removeItem('er4-bak');
-    ['er4-lastexp','er-sync-uid','er-rm-dismiss','er-rm-notif'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+    ['er4-lastexp','er-sync-uid','er-rm-dismiss','er-rm-notif','er-bk-later','er-ye-done'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
   try{await sput('main',{ts:ts,j:j})}catch(e){}
   await stPut(to,null);try{localStorage.setItem(OWNK,to)}catch(e){}
   location.reload();return true}
@@ -1129,7 +1134,7 @@ function bak(manual){try{if(!S.entries.length&&!S.clients.length)return;var l=ba
   for(;;){try{localStorage.setItem('er4-bak',JSON.stringify(l));break}catch(e){if(l.length<=1)break;l.pop()}}}catch(e){}}
 function rBak(){var l=bakList(),le='';try{le=localStorage.getItem('er4-lastexp')||''}catch(e){}
   $('bakInfo').textContent='הגיבוי כולל לקוחות, רישומים והגדרות. '+(le?'ייצוא קובץ אחרון: '+fmt(le)+'. ':'עדיין לא ייצאת קובץ גיבוי. ')+'הנתונים מסונכרנים גם בשרת. קבלות מצורפות לא נכללות.';
-  $('baks').innerHTML=l.length?l.map(function(x,i){var d=new Date(x.ts);return '<div class="top" style="margin-top:8px"><small class="m">'+fmt(x.d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(x.m?' · לפני שחזור':' · אוטומטי')+' · '+x.n+' רישומים</small><button class="ghost" style="padding:6px 12px;font-size:14px" onclick="rb('+i+')">שחזור</button></div>'}).join(''):'<small class="m">עדיין אין גיבויים. הם נוצרים אוטומטית כשיש נתונים.</small>'}
+  $('baks').innerHTML=l.length?l.map(function(x,i){var d=new Date(x.ts);return '<div class="top" style="margin-top:8px"><small class="m">'+fmt(x.d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+(x.m?' · לפני שחזור':' · אוטומטי')+' · '+x.n+' רישומים</small><button class="ghost" style="padding:6px 12px;font-size:14px" onclick="rb('+i+')">שחזור</button></div>'}).join(''):'<small class="m">עדיין אין גיבויים. הם נוצרים אוטומטית כשיש נתונים.</small>';try{if(typeof bkCheck==='function')bkCheck()}catch(e){}}
 
 function expV3(){return {app:'easy-record',version:3,schema:3,appVersion:APP_VER,exportedAt:new Date().toISOString(),device:devId(),settings:setCont(),clients:S.clients.map(strip),entries:S.entries.map(strip),payments:S.pays.map(strip),sessions:S.sessions.map(strip),debts:(S.debts||[]).map(strip),expenses:(S.expenses||[]).map(strip),projects:(S.projects||[]).map(strip),tasks:(S.tasks||[]).map(strip),counts:{tasks:(S.tasks||[]).length,projects:(S.projects||[]).length,expenses:(S.expenses||[]).length,clients:S.clients.length,entries:S.entries.length,payments:S.pays.length,sessions:S.sessions.length,debts:(S.debts||[]).length}}}
 function expObj(){return expV3()}
@@ -1182,7 +1187,7 @@ async function decBytes(u8,pw){if(u8.length<51||new TextDecoder().decode(u8.slic
 var PWD=null;
 function expEncAsk(){$('sheetBody').innerHTML='<b>גיבוי מוצפן בסיסמה</b><small class="m">הסיסמה לא נשמרת בשום מקום. אם תאבד אותה, אי אפשר לשחזר את הגיבוי. מינימום 8 תווים.</small><label for="ep1">סיסמה</label><input id="ep1" type="password" autocomplete="new-password"><label for="ep2">אימות סיסמה</label><input id="ep2" type="password" autocomplete="new-password"><div id="epe" class="owe"></div><button onclick="expEnc()">הורדת גיבוי מוצפן</button><button class="ghost" onclick="closeS()">ביטול</button>';$('sheet').hidden=false}
 async function expEnc(){var a=$('ep1').value,b=$('ep2').value;if(a.length<8){$('epe').textContent='הסיסמה קצרה מדי (מינימום 8 תווים)';return}if(a!==b){$('epe').textContent='הסיסמאות לא זהות';return}
-  try{var blob=await zipBlob(),out=await encBytes(await blob.arrayBuffer(),a);closeS();await dl('easy-record-backup-'+today()+'-encrypted.zip',new Blob([out],{type:'application/zip'}));info('נוצר גיבוי מוצפן. הקובץ נקרא encrypted.zip אך אי אפשר לפתוח אותו כ-ZIP רגיל. נדרשת הסיסמה כדי לשחזר אותו באפליקציה.')}catch(e){$('epe').textContent='ההצפנה נכשלה: '+e.message}}
+  try{var blob=await zipBlob(),out=await encBytes(await blob.arrayBuffer(),a);closeS();await dl('easy-record-backup-'+today()+'-encrypted.zip',new Blob([out],{type:'application/zip'}));try{localStorage.setItem('er4-lastexp',today())}catch(e){}try{rBak()}catch(e){}info('נוצר גיבוי מוצפן. הקובץ נקרא encrypted.zip אך אי אפשר לפתוח אותו כ-ZIP רגיל. נדרשת הסיסמה כדי לשחזר אותו באפליקציה.')}catch(e){$('epe').textContent='ההצפנה נכשלה: '+e.message}}
 async function openBackup(u8,name,pw){var hd=new TextDecoder().decode(u8.slice(0,6));
   if(hd==='ERENC1'){if(!pw){askPw(u8,name);return}u8=await decBytes(u8,pw)}
   if(u8[0]===0x50&&u8[1]===0x4b){if(!window.JSZip)throw new Error('רכיב ה-ZIP עוד לא נטען. נסה שוב בעוד רגע');var z=await JSZip.loadAsync(u8),df=z.file('data.json');if(!df)throw new Error('ב-ZIP אין קובץ data.json');impPrepare(normalizeImport(clean(JSON.parse(await df.async('string')))),'ייבוא גיבוי ZIP',z)}
@@ -2433,7 +2438,7 @@ function impSave(){var s=impSel(),e=$('imE');if(!s.length){e.textContent='סמן
 try{$('impF').onchange=function(){var f=this.files&&this.files[0];this.value='';impFile(f)}}catch(e){}
 
 /* ---------- settings ---------- */
-function plSetVals(){var g=$('sgoal');if(g&&document.activeElement!==g)g.value=goalAmt()||''}
+function plSetVals(){try{if(typeof v48SetVals==='function')v48SetVals()}catch(e){}var g=$('sgoal');if(g&&document.activeElement!==g)g.value=goalAmt()||''}
 try{$('sgoal').onchange=function(){var v=Math.round(parseFloat(this.value));S.incGoal=isFinite(v)&&v>0&&v<10000000?v:0;save();render()}}catch(e){}
 
 /* ---------- beta.39: days off — reserve duty (מילואים), sick, vacation. S.offD = {'YYYY-MM-DD': 'res' | 'sick' | 'vac'} (synced with the settings) ---------- */
@@ -2472,7 +2477,7 @@ function stmtText(c,ym){var es=S.entries.filter(function(e){return e.cid===c.id&
     return '• '+fmt(e.date)+' · '+w+' · '+nis(e.amount)+(e.paid?' · שולם':e.pa>0?' · שולם '+nis(e.pa)+', נשאר '+nis(e.bl):'')});
   var left=tot-pd;
   return 'שלום '+c.name+',\nפירוט העבודה לחודש '+mm+':\n'+lines.join('\n')+'\n\nסה״כ לחודש: '+nis(tot/100)+(pd?'\nשולם: '+nis(pd/100):'')+'\nנשאר לתשלום לחודש הזה: '+nis(Math.max(left,0)/100)+
-    (prev>0.4?'\nיתרה פתוחה מחודשים קודמים: '+nis(prev/100)+'\nסה״כ פתוח: '+nis((Math.max(left,0)+prev)/100):'')+'\n\nתודה רבה!'}
+    (prev>0.4?'\nיתרה פתוחה מחודשים קודמים: '+nis(prev/100)+'\nסה״כ פתוח: '+nis((Math.max(left,0)+prev)/100):'')+(typeof payInfoTxt==='function'&&payInfoTxt()?'\n\n'+payInfoTxt():'')+'\n\nתודה רבה!'}
 function stmtSheet(cid,ym){var c=cl(cid),ms=stmtMonths(cid);if(!ms.length)return info('אין ימי עבודה ללקוח הזה');if(ms.indexOf(ym)<0)ym=ms[0];
   var t=stmtText(c,ym),w=waNum(c.phone);CV=t;
   $('sheetBody').innerHTML='<b>פירוט חודשי ל'+esc(c.name)+'</b><label for="stM">חודש</label><select id="stM" style="width:100%" onchange="stmtSheet('+cid+',this.value)">'+
@@ -2505,6 +2510,63 @@ function arCheck(){var b=$('arb');if(!b)return;var y=arYear();if(!y||arDoneKey()
   b.hidden=false;b.innerHTML='🧾 הדוח השנתי לשנת '+y+': כדאי להעביר לרואה החשבון את הקובץ של '+y+' · <u onclick="event.stopPropagation();arGo()">הורדת הקובץ</u> · <u onclick="event.stopPropagation();arDone()">כבר טיפלתי</u>';b.onclick=function(){arGo()}}
 function arGo(){var y=arYear()||new Date().getFullYear()-1;tab='dash';render();try{accFill();var s=$('accY');if(s){if(![].some.call(s.options,function(o){return +o.value===y}))s.insertAdjacentHTML('afterbegin','<option value="'+y+'">'+y+'</option>');s.value=String(y)}var c=$('accCard');if(c)c.scrollIntoView({block:'center'})}catch(e){}}
 function arDone(){try{localStorage.setItem('er-ar-done',String(arYear()||new Date().getFullYear()-1))}catch(e){}var b=$('arb');if(b)b.hidden=true}
+
+/* ===== module: 67zz-v48.js ===== */
+/* ---- beta.48: payment details in reminders (S.pBit, S.pBank), a reminder to download a backup to the device, and a
+   December "before the end of the year" checklist. Banners #bkb and #yeb in index.template.html; checks run from render(). ---- */
+
+/* ---------- payment details: added to the WhatsApp payment reminder (remind) and the monthly statement (stmtText) ---------- */
+function pBitOk(v){var d=String(v||'').replace(/\D/g,'');return d.length>=9&&d.length<=15&&/^[\d\s+\-().]+$/.test(String(v||'').trim())}
+function payInfoTxt(){var b=String(S.pBit||'').trim(),k=String(S.pBank||'').trim(),l=[];
+  if(b&&pBitOk(b))l.push('• ביט / פייבוקס: '+b);
+  if(k)l.push('• העברה בנקאית: '+k.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean).join(', '));
+  return l.length?'אפשר לשלם:\n'+l.join('\n'):''}
+function v48SetVals(){try{var a=$('spBit'),k=$('spBank');if(a&&document.activeElement!==a)a.value=S.pBit||'';if(k&&document.activeElement!==k)k.value=S.pBank||''}catch(e){}}
+try{$('spBit').onchange=function(){var v=this.value.trim();if(v&&!pBitOk(v)){info('מספר הטלפון לביט / פייבוקס לא תקין (9 עד 15 ספרות)');this.value=S.pBit||'';return}S.pBit=v;save();okSave(v?'נשמר: יופיע בתזכורות לתשלום':'נמחק')}}catch(e){}
+try{$('spBank').onchange=function(){var v=this.value.trim().slice(0,200);this.value=v;S.pBank=v;save();okSave(v?'נשמר: יופיע בתזכורות לתשלום':'נמחק')}}catch(e){}
+
+/* ---------- backup reminder: a file downloaded to the device (er4-lastexp, set by expZip / expFile / expEnc) ----------
+   Shown when there is data and no file was downloaded for 30 days (or never, once the first work day is 14 days old).
+   "Later" hides it for 7 days on this device. */
+function bkDays(a,b){var p=function(s){var x=String(s).split('-');return new Date(+x[0],x[1]-1,+x[2])};return Math.round((p(b)-p(a))/864e5)}
+function bkState(){var t=today(),le='',sn='';try{le=localStorage.getItem('er4-lastexp')||'';sn=localStorage.getItem('er-bk-later')||''}catch(e){}
+  if(!S.entries.length&&!S.pays.length&&!(S.expenses||[]).length)return null;
+  if(sn&&bkDays(sn,t)<7)return null;
+  if(le){var d=bkDays(le,t);return d>=30?{last:le,days:d}:null}
+  var first=S.entries.map(function(e){return e.date}).filter(Boolean).sort()[0];
+  return first&&bkDays(first,t)>=14?{last:'',days:0}:null}
+function bkCheck(){var b=$('bkb');if(!b)return;var s=typeof RO!=='undefined'&&RO?null:bkState();if(!s){b.hidden=true;return}
+  b.hidden=false;b.innerHTML=''+(s.last?'הגיבוי האחרון שהורדת למכשיר: '+fmt(s.last)+' (לפני '+s.days+' ימים)':'עוד לא הורדת גיבוי למכשיר')+'. הנתונים בענן, אבל עותק אצלך הוא הגנה נוספת · <u onclick="event.stopPropagation();bkGo()">הורדת גיבוי</u> · <u onclick="event.stopPropagation();bkLater()">אחר כך</u>';
+  b.onclick=function(){bkGo()}}
+async function bkGo(){await expZip();bkCheck()}
+function bkLater(){try{localStorage.setItem('er-bk-later',today())}catch(e){}var b=$('bkb');if(b)b.hidden=true}
+
+/* ---------- December: what can still be done before 31.12 ---------- */
+function yeItems(now){now=now||new Date();var y=now.getFullYear(),p=String(y),o=[];
+  if(S.pnOn!==false&&typeof pnInfo==='function'){var i=pnInfo(),c=i.c,miss=Math.max(c.must-i.pn,0);
+    if(i.mustApply&&i.P>0)o.push(miss>0.5?{k:'pn',w:1,t:'פנסיה: חסר בערך '+nis(Math.round(miss))+' להשלמת ההפקדה שחובה לשנה (לפי הרווח). הפקדה עד 31.12 נספרת לשנה הזו.',go:'yeGo("pnCard")'}:{k:'pn',w:0,t:'פנסיה: ההפקדות השנה מכסות את החובה (בערך).'});
+    if(i.P>0&&c.khMaxDed>0){var kl=Math.max(c.khMaxDed-i.kh,0);o.push(kl>0.5?{k:'kh',w:1,t:'קרן השתלמות: אפשר להפקיד עוד עד '+nis(Math.round(kl))+' עם ניכוי ממס השנה.',go:'yeGo("pnCard")'}:{k:'kh',w:0,t:'קרן השתלמות: ניצלת את הניכוי לשנה.'})}}
+  if(S.txOn!==false&&typeof taxInfo==='function'){var t=taxInfo();
+    if(t.P>0)o.push(t.left>0.5?{k:'tx',w:1,t:'מס: לפי ההערכה, נשאר לשים בצד '+nis(Math.round(t.left))+'. אם שילמת מקדמות שלא רשמת, כדאי לרשום אותן.',go:'yeGo("taxCard")'}:{k:'tx',w:0,t:'מס: המקדמות שרשמת מכסות את ההערכה עד היום.'})}
+  var debt=0,dn={};S.entries.forEach(function(e){if(String(e.date).slice(0,4)===p&&e.bl>0.004){debt+=c100(e.bl);dn[e.cid]=1}});
+  o.push(debt>0?{k:'debt',w:1,t:'חובות: '+(Object.keys(dn).length===1?'לקוח אחד חייב':Object.keys(dn).length+' לקוחות חייבים')+' לך '+nis(debt/100)+' על עבודה מהשנה.',go:'yeGo("pay")'}:{k:'debt',w:0,t:'חובות: אין חובות פתוחים על עבודה מהשנה.'});
+  var nr=S.entries.filter(function(e){return String(e.date).slice(0,4)===p&&e.paid&&!e.receipt}).length;
+  if(nr)o.push({k:'rc',w:1,t:'קבלות: '+nr+' ימי עבודה ששולמו בלי סימון "הופקה קבלה".',go:'yeGo("pay")'});
+  var mi={},mx={};S.entries.forEach(function(e){var d=String(e.date);if(d.slice(0,4)===p)mi[d.slice(5,7)]=1});(S.expenses||[]).forEach(function(x){var d=String(x.date);if(d.slice(0,4)===p)mx[d.slice(5,7)]=1});
+  var gap=Object.keys(mi).filter(function(m){return !mx[m]}).sort();
+  o.push({k:'exp',w:gap.length?1:0,t:'הוצאות: הוצאה עסקית ששולמה עד 31.12 נכנסת לשנה הזו.'+(gap.length?' חודשים עם הכנסות ובלי אף הוצאה רשומה: '+gap.map(function(m){return typeof MN!=='undefined'&&MN[+m-1]?MN[+m-1]:+m}).join(', ')+'.':' כדאי לוודא שכל ההוצאות והקבלות של השנה רשומות.'),go:'yeGo("exp")'});
+  return o}
+function yeYear(now){now=now||new Date();if(now.getMonth()!==11)return 0;var p=String(now.getFullYear());return S.entries.some(function(e){return String(e.date).slice(0,4)===p})?now.getFullYear():0}
+function yeDoneKey(){try{return localStorage.getItem('er-ye-done')||''}catch(e){return ''}}
+function yeCheck(){var b=$('yeb');if(!b)return;var y=yeYear();if(!y||yeDoneKey()===String(y)){b.hidden=true;return}
+  var n=yeItems().filter(function(x){return x.w}).length;if(!n){b.hidden=true;return}
+  b.hidden=false;b.innerHTML='📋 לפני סוף השנה: '+(n===1?'דבר אחד':n+' דברים')+' שכדאי לבדוק עד 31.12 · <u onclick="event.stopPropagation();yeSheet()">לרשימה</u> · <u onclick="event.stopPropagation();yeDone()">כבר טיפלתי</u>';b.onclick=function(){yeSheet()}}
+function yeSheet(){var y=new Date().getFullYear(),l=yeItems();
+  $('sheetBody').innerHTML='<b>לפני סוף שנת '+y+'</b><small class="m">מה עוד אפשר לעשות עד 31.12. מידע כללי בלבד ולא ייעוץ מס.</small>'+
+    l.map(function(x){return '<div class="card yeI" data-k="'+x.k+'" style="margin:6px 0"><div class="top" style="gap:8px"><small style="line-height:1.5">'+(x.w?'⚠️ ':'✅ ')+esc(x.t)+'</small>'+(x.go?'<button class="ghost" style="width:auto;flex:none;padding:4px 12px" onclick=\''+x.go+'\'>פתיחה</button>':'')+'</div></div>'}).join('')+
+    '<button class="ghost" onclick="yeDone();closeS()">כבר טיפלתי (להסתיר עד השנה הבאה)</button><button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
+function yeGo(w){closeS();if(w==='exp')return qaExp();if(w==='pay')return qaPay();tab='dash';render();setTimeout(function(){var c=$(w);if(c)c.scrollIntoView({block:'center'})},50)}
+function yeDone(){try{localStorage.setItem('er-ye-done',String(new Date().getFullYear()))}catch(e){}var b=$('yeb');if(b)b.hidden=true}
 
 /* ===== module: 68-i18n.js ===== */
 /* i18n: Hebrew is the source language. TX maps exact Hebrew UI text -> translations. Coverage is PARTIAL (navigation, titles and common buttons); untranslated text stays Hebrew. */
@@ -2570,6 +2632,14 @@ function monthMap(lang,locale){if(MONTHS[lang])return MONTHS[lang];var m={};for(
 (function(){var X={"רכב ותחזוקה": {"en": "Car and maintenance", "ar": "السيارة والصيانة", "ru": "Авто и обслуживание", "fr": "Voiture et entretien", "es": "Coche y mantenimiento"}, "תוכנה ומנויים": {"en": "Software and subscriptions", "ar": "برامج واشتراكات", "ru": "Программы и подписки", "fr": "Logiciels et abonnements", "es": "Software y suscripciones"}, "פרסום ושיווק": {"en": "Advertising and marketing", "ar": "إعلان وتسويق", "ru": "Реклама и маркетинг", "fr": "Publicité et marketing", "es": "Publicidad y marketing"}, "חשמל, מים וארנונה": {"en": "Electricity, water and city tax", "ar": "كهرباء وماء وأرنونا", "ru": "Электричество, вода и арнона", "fr": "Électricité, eau et taxe municipale", "es": "Luz, agua e impuesto municipal"}, "שכירות ומשרד": {"en": "Rent and office", "ar": "إيجار ومكتب", "ru": "Аренда и офис", "fr": "Loyer et bureau", "es": "Alquiler y oficina"}, "עמלות בנק": {"en": "Bank fees", "ar": "عمولات البنك", "ru": "Банковские комиссии", "fr": "Frais bancaires", "es": "Comisiones bancarias"}, "שינוי קטגוריה לכמה הוצאות": {"en": "Change the category of several expenses", "ar": "تغيير فئة عدة مصاريف", "ru": "Сменить категорию у нескольких расходов", "fr": "Changer la catégorie de plusieurs dépenses", "es": "Cambiar la categoría de varios gastos"}, "לחיצה על קטגוריה מציגה רק אותה ברשימה.": {"en": "Tap a category to show only it in the list.", "ar": "اضغط على فئة لعرضها فقط في القائمة.", "ru": "Нажмите на категорию, чтобы показать только её.", "fr": "Touchez une catégorie pour n'afficher qu'elle.", "es": "Toca una categoría para ver solo esa en la lista."}, "לאיזו קטגוריה להעביר?": {"en": "Move to which category?", "ar": "إلى أي فئة النقل؟", "ru": "В какую категорию перенести?", "fr": "Vers quelle catégorie ?", "es": "¿A qué categoría mover?"}, "קטגוריה אוטומטית לפי בית העסק (מהפעם הקודמת, או לפי השם)": {"en": "Automatic category by merchant (from last time, or by the name)", "ar": "فئة تلقائية حسب المتجر (من المرة السابقة أو حسب الاسم)", "ru": "Автокатегория по магазину (как в прошлый раз или по названию)", "fr": "Catégorie automatique selon le commerçant (comme la dernière fois, ou d'après le nom)", "es": "Categoría automática según el comercio (como la última vez o por el nombre)"}};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
 (function(){var X={"אודות Easy Record": {"en": "About Easy Record", "ar": "حول Easy Record", "ru": "О приложении Easy Record", "fr": "À propos d'Easy Record", "es": "Acerca de Easy Record"}, "Easy Record היא אפליקציה בעברית לעצמאים בישראל. במקום אחד, בטלפון ובמחשב: ימי עבודה ושעות, לקוחות, תשלומים וחובות, הוצאות וקבלות, ומעקב אחרי מע״מ, מס הכנסה, ביטוח לאומי ופנסיה.": {"en": "Easy Record is a Hebrew app for self-employed people in Israel. In one place, on the phone and the computer: work days and hours, clients, payments and debts, expenses and receipts, and tracking of VAT, income tax, National Insurance and pension.", "ar": "Easy Record تطبيق بالعبرية للعاملين لحسابهم الخاص في إسرائيل. في مكان واحد، على الهاتف والحاسوب: أيام وساعات العمل، العملاء، المدفوعات والديون، المصاريف والإيصالات، ومتابعة ضريبة القيمة المضافة وضريبة الدخل والتأمين الوطني والتقاعد.", "ru": "Easy Record — приложение на иврите для самозанятых в Израиле. В одном месте, на телефоне и компьютере: рабочие дни и часы, клиенты, платежи и долги, расходы и квитанции, а также учёт НДС, подоходного налога, Битуах Леуми и пенсии.", "fr": "Easy Record est une application en hébreu pour les indépendants en Israël. En un seul endroit, sur le téléphone et l'ordinateur : jours et heures de travail, clients, paiements et dettes, dépenses et reçus, et suivi de la TVA, de l'impôt sur le revenu, du Bituah Leumi et de la retraite.", "es": "Easy Record es una app en hebreo para autónomos en Israel. En un solo lugar, en el móvil y el ordenador: días y horas de trabajo, clientes, pagos y deudas, gastos y recibos, y seguimiento del IVA, el impuesto sobre la renta, el Bituaj Leumí y la pensión."}, "את האפליקציה הקים דניאל מרוקו, עצמאי בישראל, מתוך הצורך שלו עצמו: לדעת בכל רגע כמה עבד, כמה מגיע לו, מי עוד חייב לו וכמה באמת נשאר בכיס אחרי ההוצאות והמס. כל שדרוג נולד משאלה אמיתית מהעבודה היומיומית.": {"en": "The app was founded by Daniel Marocco, a self-employed worker in Israel, out of his own need: to know at any moment how much he worked, how much he is owed, who still owes him and how much is really left after expenses and tax. Every upgrade comes from a real question from daily work.", "ar": "أسّس التطبيق دانيال مروكو، عامل مستقل في إسرائيل، انطلاقًا من حاجته: أن يعرف في كل لحظة كم عمل، وكم يستحق، ومن ما زال مدينًا له، وكم يبقى فعلًا بعد المصاريف والضرائب. كل تحديث وُلد من سؤال حقيقي من العمل اليومي.", "ru": "Приложение создал Даниэль Марокко, самозанятый в Израиле, исходя из собственной потребности: в любой момент знать, сколько он отработал, сколько ему причитается, кто ещё должен и сколько на самом деле остаётся после расходов и налогов. Каждое обновление родилось из реального вопроса из повседневной работы.", "fr": "L'application a été créée par Daniel Marocco, indépendant en Israël, pour son propre besoin : savoir à tout moment combien il a travaillé, ce qu'on lui doit, qui lui doit encore de l'argent et ce qui reste vraiment après les dépenses et les impôts. Chaque amélioration vient d'une vraie question du travail quotidien.", "es": "La app la creó Daniel Marocco, autónomo en Israel, a partir de su propia necesidad: saber en cada momento cuánto trabajó, cuánto se le debe, quién le debe todavía y cuánto queda de verdad después de los gastos y los impuestos. Cada mejora nace de una pregunta real del trabajo diario."}, "מה חשוב לנו": {"en": "What matters to us", "ar": "ما يهمّنا", "ru": "Что для нас важно", "fr": "Ce qui compte pour nous", "es": "Lo que nos importa"}, "פשוט וברור, בלי מונחים של רואי חשבון.": {"en": "Simple and clear, without accountant jargon.", "ar": "بسيط وواضح، بدون مصطلحات المحاسبين.", "ru": "Просто и понятно, без бухгалтерских терминов.", "fr": "Simple et clair, sans jargon comptable.", "es": "Sencillo y claro, sin jerga de contables."}, "הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.": {"en": "Your data belongs to you: it is saved on the device and synced to your account, and you can back it up and export it at any time.", "ar": "بياناتك ملكك: تُحفظ على الجهاز وتتزامن مع حسابك، ويمكنك نسخها احتياطيًا وتصديرها في أي وقت.", "ru": "Ваши данные принадлежат вам: они хранятся на устройстве и синхронизируются с вашим аккаунтом, их можно сохранить и выгрузить в любой момент.", "fr": "Vos données vous appartiennent : elles sont enregistrées sur l'appareil et synchronisées avec votre compte, et vous pouvez les sauvegarder et les exporter à tout moment.", "es": "Tus datos son tuyos: se guardan en el dispositivo y se sincronizan con tu cuenta, y puedes respaldarlos y exportarlos cuando quieras."}, "עברית מלאה, מימין לשמאל, ומותאם לטלפון.": {"en": "Full Hebrew, right to left, made for the phone.", "ar": "عبرية كاملة، من اليمين إلى اليسار، ومناسب للهاتف.", "ru": "Полностью на иврите, справа налево, удобно на телефоне.", "fr": "Entièrement en hébreu, de droite à gauche, adapté au téléphone.", "es": "Todo en hebreo, de derecha a izquierda, pensado para el móvil."}, "ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.": {"en": "We keep improving: new things are added every few days.", "ar": "نواصل التحسين: تُضاف أشياء جديدة كل بضعة أيام.", "ru": "Мы продолжаем улучшать: каждые несколько дней появляется что-то новое.", "fr": "Nous continuons d'améliorer : des nouveautés arrivent tous les quelques jours.", "es": "Seguimos mejorando: cada pocos días hay cosas nuevas."}, "חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.": {"en": "The tax, VAT and pension calculations are estimates for tracking only, and are not tax or accounting advice.", "ar": "حسابات الضريبة وضريبة القيمة المضافة والتقاعد تقديرات للمتابعة فقط، وليست استشارة ضريبية أو محاسبية.", "ru": "Расчёты налогов, НДС и пенсии — только оценка для учёта и не являются налоговой или бухгалтерской консультацией.", "fr": "Les calculs d'impôt, de TVA et de retraite sont des estimations pour le suivi uniquement, et ne constituent pas un conseil fiscal ou comptable.", "es": "Los cálculos de impuestos, IVA y pensión son estimaciones solo para seguimiento, y no son asesoramiento fiscal ni contable."}, "גרסה": {"en": "Version", "ar": "الإصدار", "ru": "Версия", "fr": "Version", "es": "Versión"}};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
 (function(){var X={"לפי הקצב הנוכחי המחזור צפוי לעבור את התקרה לפני סוף שנת המס.": {"en": "At the current pace, turnover is expected to pass the ceiling before the end of the tax year.", "ar": "بالوتيرة الحالية، من المتوقع أن يتجاوز حجم الأعمال السقف قبل نهاية السنة الضريبية.", "ru": "При текущем темпе оборот, вероятно, превысит потолок до конца налогового года.", "fr": "Au rythme actuel, le chiffre d'affaires devrait dépasser le plafond avant la fin de l'année fiscale.", "es": "Al ritmo actual, se prevé que la facturación supere el límite antes del fin del año fiscal."}};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
+
+/* ===== module: 69z-i18n-v48.js ===== */
+/* beta.48 translations: payment-details fields in settings (loaded after 69-i18n-data.js, which builds TX) */
+(function(){var X={
+"מספר לביט / פייבוקס":{en:"Number for Bit / PayBox",ar:"رقم لـ Bit / PayBox",ru:"Номер для Bit / PayBox",fr:"Numéro pour Bit / PayBox",es:"Número para Bit / PayBox"},
+"פרטי חשבון להעברה בנקאית":{en:"Bank account details for transfers",ar:"تفاصيل الحساب للتحويل البنكي",ru:"Реквизиты счёта для банковского перевода",fr:"Coordonnées bancaires pour virement",es:"Datos de la cuenta para transferencia bancaria"},
+"מה שתכתוב כאן יתווסף לתזכורת התשלום ולפירוט החודשי שנשלחים ללקוח. אפשר להשאיר ריק.":{en:"What you write here is added to the payment reminder and the monthly statement sent to the client. You can leave it empty.",ar:"ما تكتبه هنا يُضاف إلى تذكير الدفع والكشف الشهري المرسل إلى العميل. يمكن تركه فارغًا.",ru:"То, что вы напишете здесь, добавится к напоминанию об оплате и месячной выписке для клиента. Можно оставить пустым.",fr:"Ce que vous écrivez ici est ajouté au rappel de paiement et au relevé mensuel envoyés au client. Vous pouvez laisser vide.",es:"Lo que escribas aquí se añade al recordatorio de pago y al resumen mensual que se envían al cliente. Puedes dejarlo vacío."}
+};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
 
 /* ===== module: 70-ui.js ===== */
 var ACCENTS=[['','ברירת מחדל','#12302d'],['#1d4ed8','כחול','#1d4ed8'],['#6d28d9','סגול','#6d28d9'],['#15803d','ירוק','#15803d'],['#c2410c','כתום','#c2410c'],['#be123c','אדום','#be123c']];
@@ -2681,7 +2751,7 @@ function doEdt(id){var e=S.entries.find(function(x){return x.id===id});if(!e)ret
   var paid=e.pa||0;e.date=$('ed').value;e.amount=(c100(amt)+c100(tv))/100;if(tv)e.travel=tv;else delete e.travel;if(pj&&pj.cid===e.cid)e.pid=pj.id;else delete e.pid;e.t1=$('et1').value;e.t2=$('et2').value;e.note=$('edn').value.trim();
   closeS();save();render();okSave('נשמר: '+nis(e.amount)+(hr?' ('+nis(r)+' לשעה)':' ('+nis(r)+' ליום)'));if(paid>e.amount+0.004)setTimeout(function(){info('שים לב: על היום הזה כבר התקבל '+nis(paid)+', יותר מהסכום החדש ('+nis(e.amount)+'). התשלום לא שונה, וההפרש מופיע כיתרת זכות.')},400);return true}
 function remind(cid){var c=cl(cid),l=S.entries.filter(function(e){return e.cid===cid&&e.bl>0.004}).sort(function(a,b){return a.date.localeCompare(b.date)});if(!l.length)return info('אין חובות פתוחים ללקוח הזה');
-  var t='שלום '+c.name+', תזכורת ידידותית: נשאר לשלם '+nis(l.reduce(function(a,e){return a+e.bl},0))+' עבור ימי העבודה: '+l.map(function(e){return fmt(e.date)}).join(', ')+'. תודה רבה!';CV=t;
+  var t='שלום '+c.name+', תזכורת ידידותית: נשאר לשלם '+nis(l.reduce(function(a,e){return a+e.bl},0))+' עבור ימי העבודה: '+l.map(function(e){return fmt(e.date)}).join(', ')+'.'+(function(){var pi=typeof payInfoTxt==='function'?payInfoTxt():'';return pi?'\n\n'+pi+'\n\n':' '})()+'תודה רבה!';CV=t;
   var w=waNum(c.phone);
   $('sheetBody').innerHTML='<b>תזכורת תשלום</b><small class="m" style="white-space:pre-wrap;line-height:1.5">'+esc(t)+'</small>'+(w?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent(t)+'">שליחה בוואטסאפ</a>':'<small class="owe">אין טלפון ללקוח. אפשר להעתיק את ההודעה.</small>')+'<button class="ghost" onclick="cp(this)">העתקת ההודעה</button><button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
 function recent(){var seen={},o=[];S.entries.slice().sort(function(a,b){return b.date.localeCompare(a.date)}).forEach(function(e){if(!seen[e.cid]&&o.length<5&&!cl(e.cid).arch){seen[e.cid]=1;o.push(cl(e.cid))}});return o}
@@ -2769,7 +2839,7 @@ function wipe(){cf('למחוק את כל הנתונים? נוצר גיבוי א�
 $('ktabs').onclick=function(e){var b=e.target.closest('button');if(b&&b.dataset.k){CKIND=b.dataset.k;render()}};
 $('nav').onclick=function(e){var b=e.target.closest('button');if(b&&b.id==='pwrB'){pwrToggle();return}if(b){tab=b.dataset.t;if(tab==='cli')CID=null;render();window.scrollTo(0,0)}};
 $('ftabs').onclick=function(e){if(e.target.dataset.f){filt=e.target.dataset.f;render()}};
-function render(){try{if(!NOSAVE&&expRecur())setTimeout(save,0)}catch(e){}try{derive()}catch(e){}try{if(tab==='cal')setTimeout(rDayView,0)}catch(e){}try{remCheck()}catch(e){}try{if(typeof ddCheck==='function')ddCheck()}catch(e){}try{if(typeof arCheck==='function')arCheck()}catch(e){}try{rDebts()}catch(e){}$('roBan').hidden=!RO;renderCfb();renderStatus();['pay','dash','cal','clock','cli','set'].forEach(function(v){$('v-'+v).hidden=v!==tab});
+function render(){try{if(!NOSAVE&&expRecur())setTimeout(save,0)}catch(e){}try{derive()}catch(e){}try{if(tab==='cal')setTimeout(rDayView,0)}catch(e){}try{remCheck()}catch(e){}try{if(typeof ddCheck==='function')ddCheck()}catch(e){}try{if(typeof arCheck==='function')arCheck()}catch(e){}try{if(typeof yeCheck==='function')yeCheck()}catch(e){}try{if(typeof bkCheck==='function')bkCheck()}catch(e){}try{rDebts()}catch(e){}$('roBan').hidden=!RO;renderCfb();renderStatus();['pay','dash','cal','clock','cli','set'].forEach(function(v){$('v-'+v).hidden=v!==tab});
   [].forEach.call($('nav').children,function(b){if(b.id==='pwrB')return;b.className=b.dataset.t===tab?'on':''});try{pwrSync()}catch(e){}
   if(tab==='pay'){rPay();rMon();rOd();rCapB()}if(tab==='cal')rCal();if(tab==='cli')rCli();if(tab==='set')rSet();if(tab==='dash')rDash();if(tab==='clock')rClock();clkTick()}
 /* Keep what the user is typing. Background re-renders (cloud sync, polling, timers) rebuild screens from saved data; without this, a half-edited field

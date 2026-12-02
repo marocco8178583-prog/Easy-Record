@@ -1,0 +1,6 @@
+/* beta.48 translations: payment-details fields in settings (loaded after 69-i18n-data.js, which builds TX) */
+(function(){var X={
+"מספר לביט / פייבוקס":{en:"Number for Bit / PayBox",ar:"رقم لـ Bit / PayBox",ru:"Номер для Bit / PayBox",fr:"Numéro pour Bit / PayBox",es:"Número para Bit / PayBox"},
+"פרטי חשבון להעברה בנקאית":{en:"Bank account details for transfers",ar:"تفاصيل الحساب للتحويل البنكي",ru:"Реквизиты счёта для банковского перевода",fr:"Coordonnées bancaires pour virement",es:"Datos de la cuenta para transferencia bancaria"},
+"מה שתכתוב כאן יתווסף לתזכורת התשלום ולפירוט החודשי שנשלחים ללקוח. אפשר להשאיר ריק.":{en:"What you write here is added to the payment reminder and the monthly statement sent to the client. You can leave it empty.",ar:"ما تكتبه هنا يُضاف إلى تذكير الدفع والكشف الشهري المرسل إلى العميل. يمكن تركه فارغًا.",ru:"То, что вы напишете здесь, добавится к напоминанию об оплате и месячной выписке для клиента. Можно оставить пустым.",fr:"Ce que vous écrivez ici est ajouté au rappel de paiement et au relevé mensuel envoyés au client. Vous pouvez laisser vide.",es:"Lo que escribas aquí se añade al recordatorio de pago y al resumen mensual que se envían al cliente. Puedes dejarlo vacío."}
+};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();

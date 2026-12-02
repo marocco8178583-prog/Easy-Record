@@ -20,7 +20,7 @@ async function profSwitch(to,keep){var from=owner();if(from===to)return true;if(
   var t=await stGet(to),j=t&&t.j?t.j:JSON.stringify(emptyState()),ts=Date.now();
   NOSAVE=true; /* freeze saves until the reload below */
   try{localStorage.setItem(KEY,j);localStorage.setItem('er4-ts',String(ts));if(t&&t.bak)localStorage.setItem('er4-bak',t.bak);else localStorage.removeItem('er4-bak');
-    ['er4-lastexp','er-sync-uid','er-rm-dismiss','er-rm-notif'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+    ['er4-lastexp','er-sync-uid','er-rm-dismiss','er-rm-notif','er-bk-later','er-ye-done'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
   try{await sput('main',{ts:ts,j:j})}catch(e){}
   await stPut(to,null);try{localStorage.setItem(OWNK,to)}catch(e){}
   location.reload();return true}

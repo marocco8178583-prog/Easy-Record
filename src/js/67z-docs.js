@@ -11,7 +11,7 @@ function stmtText(c,ym){var es=S.entries.filter(function(e){return e.cid===c.id&
     return '• '+fmt(e.date)+' · '+w+' · '+nis(e.amount)+(e.paid?' · שולם':e.pa>0?' · שולם '+nis(e.pa)+', נשאר '+nis(e.bl):'')});
   var left=tot-pd;
   return 'שלום '+c.name+',\nפירוט העבודה לחודש '+mm+':\n'+lines.join('\n')+'\n\nסה״כ לחודש: '+nis(tot/100)+(pd?'\nשולם: '+nis(pd/100):'')+'\nנשאר לתשלום לחודש הזה: '+nis(Math.max(left,0)/100)+
-    (prev>0.4?'\nיתרה פתוחה מחודשים קודמים: '+nis(prev/100)+'\nסה״כ פתוח: '+nis((Math.max(left,0)+prev)/100):'')+'\n\nתודה רבה!'}
+    (prev>0.4?'\nיתרה פתוחה מחודשים קודמים: '+nis(prev/100)+'\nסה״כ פתוח: '+nis((Math.max(left,0)+prev)/100):'')+(typeof payInfoTxt==='function'&&payInfoTxt()?'\n\n'+payInfoTxt():'')+'\n\nתודה רבה!'}
 function stmtSheet(cid,ym){var c=cl(cid),ms=stmtMonths(cid);if(!ms.length)return info('אין ימי עבודה ללקוח הזה');if(ms.indexOf(ym)<0)ym=ms[0];
   var t=stmtText(c,ym),w=waNum(c.phone);CV=t;
   $('sheetBody').innerHTML='<b>פירוט חודשי ל'+esc(c.name)+'</b><label for="stM">חודש</label><select id="stM" style="width:100%" onchange="stmtSheet('+cid+',this.value)">'+
