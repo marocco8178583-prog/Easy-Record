@@ -84,6 +84,9 @@ function qtDel(){cf('למחוק את הצעת המחיר מס׳ '+QT.n+'?',funct
 /* approved quote -> one work day for the client: amount = quote total (with VAT only when income is entered including VAT),
    days = the "days" items (at least 1), note "הצעת מחיר מס׳ N". */
 function qtWork(){qtRead();var q=QT,m=qtSum(q),d=($('qtD')||{}).value||today();if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return info('בחר תאריך');
+  /* beta.50: no work day of 0 (the quote would not be saved, so it could be registered again); never twice */
+  if(q.eid&&S.entries.some(function(x){return x.id===q.eid}))return info('ההצעה כבר נרשמה כעבודה');
+  if(!(m.sub>0)){var er=$('qtErr');if(er)er.textContent='צריך לפחות פריט אחד עם מחיר';return}
   var amt=S.vatOn&&S.vatInc==='inc'?m.tot:m.sub,days=q.it.filter(function(x){return x.u==='day'}).reduce(function(a,x){return a+(+x.q||0)},0)||1;
   var e={id:Date.now(),cid:q.cid,date:d,days:r2(days),rate:Math.round(amt/days*100)/100,amount:amt,receipt:false,note:('הצעת מחיר מס׳ '+q.n+(q.t?': '+q.t:'')).slice(0,120)};
   S.entries.push(e);q.eid=e.id;q.st='ok';qtSave();closeS();render();okSave('נרשם כעבודה: '+nis(amt))}
