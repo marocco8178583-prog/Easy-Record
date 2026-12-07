@@ -2,7 +2,7 @@
    projected to the whole year and raised a false "you will pass the ceiling" banner), the "tax rates not updated yet" note is
    translated, and the security headers in netlify.toml allow Cloudflare Turnstile like site/_headers.
    The page runs with a fake clock (date given per case) so the checks do not depend on the day the tests run. */
-const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),fs=require('fs'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 (async()=>{const b=await chromium.launch();const R0=[];const ok=(n,c,d)=>R0.push([n,!!c,d]);const errs=[];
  const at=async(D)=>{const p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>errs.push(e.message));
    await p.addInitScript(D=>{const _R=Date,_T=new _R(D+'T10:00:00').getTime()-_R.now();class FD extends _R{constructor(...a){super(...(a.length?a:[_R.now()+_T]))}static now(){return _R.now()+_T}};window.Date=FD},D);

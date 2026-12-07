@@ -1,5 +1,5 @@
 /* beta.41: the category buttons have a visible frame (light and dark), "About" in the settings (src/styles/app.css, src/index.template.html). */
-const {chromium}=require('playwright'),path=require('path'),fs=require('fs'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),fs=require('fs'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 const VER=fs.readFileSync(path.join(__dirname,'..','VERSION'),'utf8').trim();
 (async()=>{const b=await chromium.launch();const R0=[];const ok=(n,c,d)=>R0.push([n,!!c,d]);const errs=[];
  for(const cs of ['light','dark']){const p=await b.newPage({viewport:{width:360,height:780},colorScheme:cs});p.on('pageerror',e=>errs.push(e.message));

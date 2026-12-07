@@ -1,5 +1,5 @@
 /* "Start work" asks who you work for and how much you charge, then starts the clock */
-const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const {chromium}=require('./pw'),path=require('path');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+path.join(__dirname,'..','dist','index.html'));await p.waitForTimeout(800);await p.evaluate(()=>{gLocal()});
 const R=[];const ok=(n,c,d)=>R.push([n,!!c,d]);const E=f=>p.evaluate(f);
 await p.click('#pwrB');await p.waitForTimeout(200);ok('כפתור ההפעלה פותח שאלה: מול מי ובכמה, ולא מתחיל מיד',await E(()=>!document.getElementById('sheet').hidden&&!!$('saC')&&!!$('saR')&&!activeSes()));

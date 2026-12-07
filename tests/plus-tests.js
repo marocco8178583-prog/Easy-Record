@@ -1,6 +1,6 @@
 /* beta.38: deadline of the 15th moves past Saturday / holidays, "done" also skips the phone notification, monthly income goal,
    import of expenses from a bank / credit-card file (src/js/65-money.js, 66-more.js, 67-plus.js). */
-const {chromium}=require('playwright'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 (async()=>{const b=await chromium.launch();const R0=[];const ok=(n,c,d)=>R0.push([n,!!c,d]);
  const ctx=await b.newContext({viewport:{width:360,height:780}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(URL);await p.waitForTimeout(700);

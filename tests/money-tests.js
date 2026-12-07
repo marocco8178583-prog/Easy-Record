@@ -1,5 +1,5 @@
 /* beta.35: VAT for a licensed dealer, pension + keren hishtalmut deposits, work days to a calendar file (src/js/65-money.js). */
-const {chromium}=require('playwright'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 (async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>R.push([n,!!c,d]);
  const ctx=await b.newContext({viewport:{width:360,height:780}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(URL);await p.waitForTimeout(700);await p.evaluate(()=>{gLocal();S.clients.push({id:1,name:'נוח, בע"מ',rate:1000});derive();save();render()});

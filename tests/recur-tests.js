@@ -1,6 +1,6 @@
 /* beta.34: monthly (recurring) expenses (src/js/53-expenses.js expRecur) and the tax card's calendar year, 2027 notice and
    advance payments (src/js/61-tax.js). */
-const {chromium}=require('playwright'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 (async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>R.push([n,!!c,d]);
  const ctx=await b.newContext({viewport:{width:360,height:780}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(URL);await p.waitForTimeout(700);await p.evaluate(()=>{gLocal();S.clients.push({id:1,name:'נוח',rate:1000});derive();save();render()});

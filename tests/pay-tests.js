@@ -1,5 +1,5 @@
 /* overtime tiers + Shabbat rate (hourly clock sessions only) */
-const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch();const p=await b.newPage();
+const {chromium}=require('./pw'),path=require('path');(async()=>{const b=await chromium.launch();const p=await b.newPage();
 await p.goto('file://'+path.join(__dirname,'..','dist','index.html'));await p.waitForTimeout(700);
 const r=await p.evaluate(()=>{const T=(y,m,d,h)=>new Date(y,m-1,d,h).getTime(),R=[];const ok=(n,c,d)=>R.push([n,!!c,d]);
  const pay=s=>sesPay(Object.assign({rate:100,br:[],bp:false},s)).pay;

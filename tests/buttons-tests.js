@@ -1,6 +1,6 @@
 /* Button audit: clicks EVERY visible button on every screen (and the buttons inside each dialog it opens), with mouse, touch and keyboard.
    Fails on any JavaScript error; reports buttons that produced no visible reaction so they can be reviewed. */
-const {chromium}=require('playwright'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 const seed=()=>{const T=Date.now(),d=new Date();const ds=x=>x.toISOString().slice(0,10);S.clients.push({id:1,name:'נוח',phone:'+972501234567',rate:600,hrate:60},{id:2,name:'דנה',phone:'',rate:500});
  for(let i=0;i<6;i++){const dd=new Date(d.getFullYear(),d.getMonth(),Math.max(1,d.getDate()-i));S.entries.push({id:100+i,cid:1+(i%2),date:ds(new Date(dd.getTime()-dd.getTimezoneOffset()*60000)),days:1,rate:600,amount:600,receipt:false,note:'בדיקה'})}
  S.pays.push({id:300,cid:1,date:ds(d),amount:300,method:'cash',alloc:[{eid:100,amt:300}]});(S.debts=S.debts||[]).push({id:400,name:'אבי',amount:1000,date:ds(d),pays:[]});(S.expenses=S.expenses||[]).push({id:500,date:ds(d),amount:120,cat:'דלק',note:''});

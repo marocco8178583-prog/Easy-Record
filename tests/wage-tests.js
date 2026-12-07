@@ -1,6 +1,6 @@
 /* editing the daily wage of an existing work day (bug: 600→300 did not stick).
    Dates are built from the current month (today()), so the monthly summary check works on any day. */
-const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const {chromium}=require('./pw'),path=require('path');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+path.join(__dirname,'..','dist','index.html'));await p.waitForTimeout(700);await p.evaluate(()=>gLocal());
 const R=[];const ok=(n,c,d)=>R.push([n,!!c,d]);
 await p.evaluate(()=>{const M=today().slice(0,7);S.clients.push({id:1,name:'נוח',phone:'',rate:600});[M+'-01',M+'-02',M+'-03'].forEach((d,i)=>S.entries.push({id:10+i,cid:1,date:d,days:1,rate:600,amount:600,receipt:false}));S.pays.push({id:50,cid:1,date:M+'-05',amount:600,method:'cash',alloc:[{eid:10,amt:600}]});save();render()});

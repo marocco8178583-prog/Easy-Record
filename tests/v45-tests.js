@@ -1,6 +1,6 @@
 /* beta.45: monthly statement for a client, receipt details for a payment (copy to Sumit), spring reminder for last year's annual
    report (src/js/67z-docs.js; hooks in 70-ui.js rDet/render, 50-payments.js payBlock, index.template.html #arb). */
-const {chromium}=require('playwright'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 (async()=>{const b=await chromium.launch();const R0=[];const ok=(n,c,d)=>R0.push([n,!!c,d]);
  const ctx=await b.newContext({viewport:{width:360,height:780},permissions:['clipboard-read','clipboard-write']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(URL);await p.waitForTimeout(700);

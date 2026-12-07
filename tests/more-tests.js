@@ -1,6 +1,6 @@
 /* beta.37: receipts on expenses, business trips by km, reminders before the 15th, and the extra parts of the accountant export
    (src/js/66-more.js, 45-receipts.js, 53-expenses.js, 63-accountant.js). */
-const {chromium}=require('playwright'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 const JSZipN=(()=>{for(const m of [process.env.JSZIP_MOD,'jszip','/opt/npm-tools/node_modules/jszip'])try{if(m)return require(m)}catch(e){}return null})();
 (async()=>{const b=await chromium.launch();const R0=[];const ok=(n,c,d)=>R0.push([n,!!c,d]);
  const ctx=await b.newContext({viewport:{width:360,height:780},acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));

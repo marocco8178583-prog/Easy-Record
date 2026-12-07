@@ -1,6 +1,6 @@
 /* beta.43: payments of income tax / National Insurance / VAT in a bank file are not expenses (no category, marked, not picked by
    "select all"); "מגה ספורט" is not food — the category part came in beta.42 (src/js/53x-cats.js xcTax/XCTAX, src/js/67-plus.js impRows/impAll). */
-const {chromium}=require('playwright'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 (async()=>{const b=await chromium.launch();const R0=[];const ok=(n,c,d)=>R0.push([n,!!c,d]);
  const ctx=await b.newContext({viewport:{width:360,height:780}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(URL);await p.waitForTimeout(700);

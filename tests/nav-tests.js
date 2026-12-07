@@ -1,5 +1,5 @@
 /* Navigation bar position setting (bottom / right side / left side): layout on phones, buttons still work, setting kept. */
-const {chromium}=require('playwright'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 (async()=>{const b=await chromium.launch();const R=[];const ok=(n,c,d)=>R.push([n,!!c,d]);const errs=[];
  for(const vp of [{width:360,height:740},{width:320,height:568},{width:740,height:360}]){
   const ctx=await b.newContext({viewport:vp});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));

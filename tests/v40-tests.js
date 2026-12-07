@@ -1,7 +1,7 @@
 /* beta.40: expense categories like a bank app — category buttons with colour and icon, coloured breakdown that filters the list,
    moving many expenses to another category, category guessed from the business name; import list no longer collapses on a phone
    (src/js/53x-cats.js, 53-expenses.js, 67-plus.js). */
-const {chromium}=require('playwright'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 (async()=>{const b=await chromium.launch();const R0=[];const ok=(n,c,d)=>R0.push([n,!!c,d]);
  const ctx=await b.newContext({viewport:{width:360,height:780}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(URL);await p.waitForTimeout(700);

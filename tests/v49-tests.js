@@ -1,6 +1,6 @@
 /* beta.49: credit-points calculator (ptsCalc / ptsSheet), quotes (S.qts, qtSheet, qtWork), holidays in the calendar (holOf,
    holList). src/js/67zzb-v49.js. Pages run with a fake clock. */
-const {chromium}=require('playwright'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
+const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__dirname,'..','dist','index.html');
 (async()=>{const b=await chromium.launch();const R0=[];const ok=(n,c,d)=>R0.push([n,!!c,d]);const errs=[];
  const at=async(D,w)=>{const ctx=await b.newContext({viewport:{width:w||390,height:844}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
    await p.addInitScript(D=>{const _R=Date,_T=new _R(D+'T10:00:00').getTime()-_R.now();class FD extends _R{constructor(...a){super(...(a.length?a:[_R.now()+_T]))}static now(){return _R.now()+_T}};window.Date=FD},D);

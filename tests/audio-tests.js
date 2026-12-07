@@ -1,5 +1,5 @@
 /* sound + haptics: modes, volume, per-event sounds, overlap, unlock, settings UI */
-const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const {chromium}=require('./pw'),path=require('path');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(()=>{window.__osc=[];window.__vib=[];window.__ctx=0;navigator.vibrate=function(x){__vib.push(x);return true};
  class P{constructor(v){this.value=v||0}setValueAtTime(v){this.value=v}linearRampToValueAtTime(v){}exponentialRampToValueAtTime(){}cancelScheduledValues(){}}
  class G{constructor(){this.gain=new P(1)}connect(){}}
