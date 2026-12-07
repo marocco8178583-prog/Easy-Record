@@ -30,7 +30,9 @@ function reconcile(t,id,rd,unconf){var k=kf(t,id);
 function applySettings(rd){SETK.forEach(function(k){if(rd.data&&rd.data[k]!==undefined)S[k]=rd.data[k]});S.sv={ver:rd.v,bv:rd.v,up:rd.u||0,_h:hsS(stab(setCont()))}}
 function reconcileSettings(rd){if(RO){applySettings(rd);return}if(!S.sv){if(rd.v>0)applySettings(rd);return}if(rd.v<=S.sv.bv)return;if(S.sv.ver===S.sv.bv||(rd.u||0)>S.sv.up)applySettings(rd)}
 function rebuildRO(){S.entries=[];S.pays=[];S.sessions=[];S.clients=[];S.debts=[];S.expenses=[];S.projects=[];S.tasks=[];S.tomb={};Object.keys(RM).forEach(function(k){var rd=RM[k];if(rd&&!rd.d)setRec(rd.t,rd.id,rd)});derive();persist();render()}
-function afterRemote(){clearTimeout(arT);arT=setTimeout(function(){derive();persist();setVals();render();if(!RO)syncSoon(400)},150)}
+/* Throttle, not debounce: polls that keep arriving (several collections, each on its own timer) must not push the refresh and the
+   sync after them back forever. A refresh that is already scheduled stays as it is; it runs after every change received so far. (beta.51) */
+function afterRemote(){if(arT)return;arT=setTimeout(function(){arT=null;derive();persist();setVals();render();if(!RO)syncSoon(400)},150)}
 function subscribe(){['e','p','c','t','d','x','j','k'].forEach(function(t){CDB.collection(CN[t]).onSnapshot(function(snap){var un=!!(snap.metadata&&(snap.metadata.fromCache||snap.metadata.hasPendingWrites));if(snap.metadata&&!snap.metadata.fromCache){CONF=true;clearTimeout(unreach)}
     var ch=snap.docChanges();ch.forEach(function(c){if(c.type==='removed')return;var rd=c.doc.data();if(!rd||!rd.t)return;RM[c.doc.id]=rd;reconcile(rd.t,rd.id,rd,un)});if(ch.length||CONF)afterRemote()},
     function(err){SYNC.st='err';SYNC.err=(err&&(err.message||err.code))||'שגיאת מנוי';renderStatus()})});
@@ -51,14 +53,17 @@ async function pushAll(){var items=[],fail=0,n=0,cf=S.conf;
       else{var nv=Math.max(S.sv.ver,srd?srd.v+1:1);S.sv.ver=nv;await sr.set({v:nv,u:S.sv.up,data:setCont()});S.sv.bv=nv;n++}}
     catch(e){fail++;SYNC.err=(e&&(e.message||e.code))||String(e)}}
   return {fail:fail,n:n}}
-function syncSoon(ms){if(!CDB||RO)return;clearTimeout(pt);pt=setTimeout(syncNow,ms==null?700:ms)}
+/* One sync timer (pt). A new request can bring it earlier but never later, so frequent calls (every poll) cannot postpone a
+   pending sync forever, and the retry timer after an error is replaced only by an earlier one. (beta.51) */
+var ptAt=0;function ptSet(ms){clearTimeout(pt);ptAt=Date.now()+ms;pt=setTimeout(function(){pt=null;ptAt=0;syncNow()},ms)}
+function syncSoon(ms){if(!CDB||RO)return;ms=ms==null?700:ms;if(pt&&ptAt&&ptAt<=Date.now()+ms)return;ptSet(ms)}
 async function syncNow(manual){if(!CDB){if(manual===true)info('הסנכרון לא זמין בסביבה הזו. הנתונים נשמרים מקומית בלבד.');return}
   if(RO){renderStatus();return}if(syncing){again=true;return}
   if(navigator.onLine===false){SYNC.st='off';renderStatus();if(manual===true)info('אין חיבור לאינטרנט. השינויים נשמרו מקומית וישודרו כשהחיבור יחזור.');return}
   syncing=true;SYNC.st='sync';renderStatus();var res;
   try{derive();stamp();res=await pushAll();SYNC.st=res.fail?'err':'ok';if(!res.fail){SYNC.last=Date.now();SYNC.retry=0;SYNC.err=''}}catch(e){SYNC.st='err';SYNC.err=(e&&(e.message||e.code))||String(e)}
   syncing=false;persist();render();
-  if(SYNC.st==='err'){SYNC.retry=Math.min(60000,(SYNC.retry||2000)*2);clearTimeout(pt);pt=setTimeout(syncNow,SYNC.retry);if(manual===true)info('הסנכרון נכשל: '+SYNC.err+'. השינויים נשמרו מקומית וינסו להישלח שוב אוטומטית.')}
+  if(SYNC.st==='err'){SYNC.retry=Math.min(60000,(SYNC.retry||2000)*2);ptSet(SYNC.retry);if(manual===true)info('הסנכרון נכשל: '+SYNC.err+'. השינויים נשמרו מקומית וינסו להישלח שוב אוטומטית.')}
   else if(again||pendCount()){again=false;syncSoon(300)}
   else if(manual===true&&!Object.keys(S.conf).length)info('הסנכרון הושלם.')}
 window.addEventListener('online',function(){syncSoon(300)});window.addEventListener('offline',renderStatus);
