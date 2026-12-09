@@ -43,4 +43,5 @@ async function rcEnsureAll(list){var miss=0;for(var i=0;i<list.length;i++){if(!l
 /* before deleting the account: remove the user's files from Storage (best effort; rows are removed by the account deletion itself) */
 async function rcPurgeCloud(){if(!SBDB)return;try{var uid=aGet().user.id,res=await SBDB.req('GET','/rest/v1/records?select=id&type=eq.receipt&limit=1000'),rows=await res.json(),px=rows.map(function(x){return uid+'/'+String(x.id).slice(1)});
     for(var i=0;i<px.length;i+=100)await SBDB.req('DELETE','/storage/v1/object/receipts',{prefixes:px.slice(i,i+100)})}catch(e){}}
-setInterval(function(){rcSoon(0)},60000);window.addEventListener('online',function(){rcSoon(500)});
+/* periodic receipts poll only while the app is visible; poll as soon as it becomes visible again */
+setInterval(function(){if(!document.hidden)rcSoon(0)},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)rcSoon(500)});window.addEventListener('online',function(){rcSoon(500)});
