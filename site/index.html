@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Easy Record · יומן שכר</title>
 <link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.53">
+<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.52">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Easy Record">
 <meta name="theme-color" content="#12302d">
 <script src="config.js" onerror="void 0"></script>
 <link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.53">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.53">
+<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.52">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.52">
 <script>
 /*!
 
@@ -249,6 +252,19 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 .saK{display:flex!important;gap:10px;align-items:center;margin:10px 0 4px;font-weight:500}.saK input{width:22px!important;height:22px;flex:0 0 22px;margin:0;accent-color:var(--brand)}
 
 .gTs{display:flex;justify-content:center;width:100%;margin:6px 0;min-height:65px}.gTs[hidden]{display:none!important}
+/* beta.52: sign-in screen (Tamar design review) */
+#gHint{display:block;text-align:center;font-size:14px;margin-top:-4px}#gHint[hidden]{display:none}
+#gToOtp{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:10px 14px;border:1.5px solid var(--mute);border-radius:12px;text-decoration:none;font-weight:700;text-align:center}#gToOtp[hidden]{display:none}
+#gate button.full:not(.ghost){background:#c2410c;color:#fff}
+
+/* beta.52 (design check by תמר): 44px touch targets on the sign-in screen and the header icon buttons. */
+#gLinks a,#gToOtp,#gLocal,#gLegal a{display:inline-flex;align-items:center;min-height:44px}
+#gLocal{margin-top:0}
+.gBot{min-height:44px}
+.gBot input{width:24px!important;height:24px}
+.iconbtn{min-height:44px!important;width:44px}
+#vcBtn{flex:none;min-width:44px}
+#syn{text-wrap:balance}
 </style>
 </head>
 <body>
@@ -274,6 +290,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
     <button class="full" id="gMf" onclick="gMfa()" hidden>אישור הקוד</button>
     <button class="full" id="gOt" onclick="gOtpSend()" hidden>שליחת קוד</button>
     <button class="full" id="gVf" onclick="gOtpVerify()" hidden>אישור הקוד וכניסה</button>
+    <small class="m" id="gHint" hidden aria-live="polite"></small>
     <div id="gVfL" hidden style="display:flex;justify-content:space-between;width:100%;gap:8px;font-size:15px"><a href="#" id="gRe" onclick="gOtpResend();return false">שליחה חוזרת</a><a href="#" onclick="gMode(OTP&&OTP.kind==='signup'?'up':'otp');return false">שינוי פרטים</a></div>
     <a href="#" id="gMfX" hidden onclick="gMode('in');return false">ביטול</a>
     <div id="gOA" hidden><button class="ghost full" id="gGoogle" onclick="gOAuth('google')" hidden>המשך עם Google</button><button class="ghost full" id="gApple" onclick="gOAuth('apple')" hidden>המשך עם Apple</button></div>
@@ -528,6 +545,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
     <ul><li>פשוט וברור, בלי מונחים של רואי חשבון.</li><li>הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.</li><li>עברית מלאה, מימין לשמאל, ומותאם לטלפון.</li><li>ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.</li></ul>
     <small class="m" style="display:block">חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.</small>
     <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.53</bdi></small></div>
+    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.52</bdi></small></div>
   <div class="card"><b>פרטיות ותנאים</b><small class="m" style="display:block;margin:4px 0 8px">טיוטות לבדיקה משפטית. הן עדיין לא נבדקו על ידי עורך דין.</small><div class="acts"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות (טיוטה)</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">תנאי שימוש (טיוטה)</a></div></div>
   <div class="card"><a class="btn ghost" id="payLnk2" href="https://app.sumit.co.il" target="_blank" rel="noopener">פתיחת סאמיט</a>
     <div class="acts"><button class="ghost" onclick="wipe()">מחיקת כל הנתונים</button></div></div>
@@ -550,6 +568,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 <script>
 /* ===== module: 00-core.js ===== */
 var APP_VER='5.0.0-beta.53',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
+var APP_VER='5.0.0-beta.52',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entries){try{S=JSON.parse(localStorage.getItem(LEGACY_KEY))}catch(e){S=null}}
 if(!S||!S.entries)S={rate:600,entries:[],clients:[]};
@@ -677,7 +696,8 @@ function renderStatus(){var s=$('syn');if(!S||!S.conf)return;var p=pendCount(),n
   if(NOSAVE)cl='⛔ המיגרציה נכשלה, לא נשמר דבר';else if(!CDB)cl='מקומי בלבד (ללא ענן)';else if(RO)cl='צפייה בלבד';else if(nc)cl='⚠️ '+nc+' התנגשויות';
   else if(navigator.onLine===false)cl='אין חיבור · '+p+' ממתינים';else if(SYNC.st==='err')cl='⚠️ הסנכרון נכשל · '+p+' ממתינים';else if(SYNC.st==='unreach'&&!CONF)cl='⚠️ אין תשובה מהשרת. הנתונים אולי לא עדכניים';
   else if(SYNC.st==='sync')cl='מסנכרן...';else if(p)cl='ממתין לסנכרון ('+p+')';else if(!CONF)cl='מתחבר לענן...';else cl='מסונכרן';
-  if(s)s.innerHTML=(loc?loc+'<br>':'')+cl;
+  /* beta.52: without a cloud, "saved locally" + "local only" said the same thing on 3 tiny lines: show one line */
+  if(s)s.innerHTML=(loc&&!(!CDB&&LOC==='ok'&&!NOSAVE)?loc+'<br>':'')+cl;
   var si=$('synInfo');if(si)si.innerHTML='מצב: <b>'+cl+'</b><br>'+(loc||'')+'<br>סנכרון מוצלח אחרון: '+(SYNC.last?new Date(SYNC.last).toLocaleString('he-IL'):'עדיין לא בוצע')+'<br>שינויים ממתינים: '+p+' · התנגשויות: '+nc+(SYNC.err?'<br>שגיאה אחרונה: '+esc(String(SYNC.err).slice(0,160)):'')+'<br>מזהה מכשיר: '+esc(devId())+(typeof rcStatus==='function'?'<br>'+rcStatus():'')+(DEBTOFF?'<br>החובות שלי: נשמרים במכשיר בלבד. לסנכרון יש להריץ ב-Supabase את 004_debts.sql.':'')+(EXPOFF?'<br>הוצאות: נשמרות במכשיר בלבד. לסנכרון יש להריץ ב-Supabase את 005_expenses.sql.':'')+(PROJOFF?'<br>פרויקטים: נשמרים במכשיר בלבד. לסנכרון יש להריץ ב-Supabase את 006_projects.sql.':'')+(TASKOFF?'<br>משימות ותזכורות: נשמרות במכשיר בלבד. לסנכרון יש להריץ ב-Supabase את 007_tasks_voice.sql.':'')}
 function renderCfb(){var n=Object.keys((S&&S.conf)||{}).length,b=$('cfb');if(!b)return;b.hidden=!n;b.textContent=n?'⚠️ '+n+' התנגשויות סנכרון. לחץ כדי לבחור איזו גרסה לשמור.':''}
 function setRec(t,id,rd){var arr=arrOf(t),i=arr.findIndex(function(x){return x.id===id}),r=Object.assign({},rd.data||{},{id:id,cr:rd.cr,up:rd.u,ver:rd.v,bv:rd.v});r._h=hs(r);if(i>=0)arr[i]=r;else arr.push(r);delete S.tomb[kf(t,id)]}
@@ -862,7 +882,9 @@ function gEye(){var p=$('gPw'),on=p.type==='password';p.type=on?'text':'password
 /* sign-in: the "I'm not a robot" box must be ticked before "sign in" works */
 function gBotUpd(){var b=$('gBot');if(!b)return;var ts=typeof tsOn==='function'&&tsOn(),vis=function(k){var x=$(k);return !!x&&!x.hidden};
   $('gBotW').hidden=ts||!(vis('gIn')||vis('gOt'));try{if(typeof tsSync==='function')tsSync()}catch(e){}var ok=ts?!!TS.tok:b.checked;
-  ['gIn','gOt'].concat(ts?['gUp','gFg']:[]).forEach(function(k){var x=$(k);if(x)x.disabled=!ok})}
+  ['gIn','gOt'].concat(ts?['gUp','gFg']:[]).forEach(function(k){var x=$(k);if(x)x.disabled=!ok});
+  /* beta.52: say why the main button is disabled (until the robot check passes) */
+  var h=$('gHint');if(h){var w=!ok&&(vis('gIn')||vis('gOt')||(ts&&(vis('gUp')||vis('gFg'))));h.hidden=!w;h.textContent=w?(ts?'רגע, בודקים שאתם לא רובוט…':'כדי להמשיך, סמנו "אני לא רובוט"'):''}}
 
 /* ===== OAuth (Google / Apple) via Supabase: buttons appear only for providers that are enabled in the project ===== */
 async function gProviders(){if(!authCfg())return;try{var r=await aFetch('/auth/v1/settings','GET');var x=(r.ok&&r.data&&r.data.external)||{};OAP={google:!!x.google,apple:!!x.apple};var m=$('gate').dataset.mode||'in';if(!$('gate').hidden&&(m==='in'||m==='up')){$('gOA').hidden=!(OAP.google||OAP.apple);$('gGoogle').hidden=!OAP.google;$('gApple').hidden=!OAP.apple}}catch(e){}}

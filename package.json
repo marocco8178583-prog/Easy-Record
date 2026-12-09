@@ -1,11 +1,13 @@
 {
   "name": "easy-record",
   "version": "5.0.0-beta.53",
+  "version": "5.0.0-beta.52",
   "private": true,
   "description": "Easy Record - work days, hours, clients and payments (PWA)",
   "scripts": {
     "build": "node build.js",
     "test": "node tests/run-tests.js dist/index.html && node tests/extra-tests.js dist/index.html && node tests/auth-tests.js dist/index.html && node tests/sb-sync-tests.js dist/index.html && node tests/wage-tests.js && node tests/pay-tests.js && node tests/audio-tests.js && node tests/buttons-tests.js && node tests/startask-tests.js && node tests/native-tests.js dist/index.html && node tests/pwa-tests.js deploy && node tests/fmlink-tests.js dist/index.html && node tests/otp-terms-tests.js dist/index.html && node --experimental-strip-types --no-warnings tests/fm-payment-tests.mjs && node tests/fmserver-tests.js && node tests/tax-tests.js && node tests/nav-tests.js && node tests/recur-tests.js && node tests/money-tests.js && node tests/more-tests.js && node tests/plus-tests.js && node tests/v39-tests.js && node tests/v40-tests.js && node tests/v41-tests.js && node tests/v43-tests.js && node tests/v44-tests.js && node tests/v45-tests.js && node tests/turnstile-tests.js dist/index.html && node tests/v47-tests.js && node tests/v48-tests.js && node tests/v49-tests.js && node tests/v50-tests.js && node tests/v51-tests.js && node tests/v53-quote-tests.js && node tests/v53-contrast-tests.js && node tests/v53-poll-tests.js && node tests/v53-rates-tests.js"
+    "test": "node tests/run-tests.js dist/index.html && node tests/extra-tests.js dist/index.html && node tests/auth-tests.js dist/index.html && node tests/sb-sync-tests.js dist/index.html && node tests/wage-tests.js && node tests/pay-tests.js && node tests/audio-tests.js && node tests/buttons-tests.js && node tests/startask-tests.js && node tests/native-tests.js dist/index.html && node tests/pwa-tests.js deploy && node tests/fmlink-tests.js dist/index.html && node tests/otp-terms-tests.js dist/index.html && node --experimental-strip-types --no-warnings tests/fm-payment-tests.mjs && node tests/fmserver-tests.js && node tests/tax-tests.js && node tests/nav-tests.js && node tests/recur-tests.js && node tests/money-tests.js && node tests/more-tests.js && node tests/plus-tests.js && node tests/v39-tests.js && node tests/v40-tests.js && node tests/v41-tests.js && node tests/v43-tests.js && node tests/v44-tests.js && node tests/v45-tests.js && node tests/turnstile-tests.js dist/index.html && node tests/v47-tests.js && node tests/v48-tests.js && node tests/v49-tests.js && node tests/v50-tests.js && node tests/v51-tests.js && node tests/v52-tests.js && node tests/v52b-tests.js"
   },
   "devDependencies": {
     "puppeteer": "^22.0.0",

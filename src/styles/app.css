@@ -219,3 +219,16 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 .saK{display:flex!important;gap:10px;align-items:center;margin:10px 0 4px;font-weight:500}.saK input{width:22px!important;height:22px;flex:0 0 22px;margin:0;accent-color:var(--brand)}
 
 .gTs{display:flex;justify-content:center;width:100%;margin:6px 0;min-height:65px}.gTs[hidden]{display:none!important}
+/* beta.52: sign-in screen (Tamar design review) */
+#gHint{display:block;text-align:center;font-size:14px;margin-top:-4px}#gHint[hidden]{display:none}
+#gToOtp{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:10px 14px;border:1.5px solid var(--mute);border-radius:12px;text-decoration:none;font-weight:700;text-align:center}#gToOtp[hidden]{display:none}
+#gate button.full:not(.ghost){background:#c2410c;color:#fff}
+
+/* beta.52 (design check by תמר): 44px touch targets on the sign-in screen and the header icon buttons. */
+#gLinks a,#gToOtp,#gLocal,#gLegal a{display:inline-flex;align-items:center;min-height:44px}
+#gLocal{margin-top:0}
+.gBot{min-height:44px}
+.gBot input{width:24px!important;height:24px}
+.iconbtn{min-height:44px!important;width:44px}
+#vcBtn{flex:none;min-width:44px}
+#syn{text-wrap:balance}
