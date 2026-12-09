@@ -1,7 +1,7 @@
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#eaf0ee;--card:#fff;--ink:#12302d;--mute:#5d716e;--line:#d3dedb;--owe:#d32f2f;--owebg:#fdecec;--ok:#17734a;--okbg:#e3f4ea;--brand:#12302d;--onbrand:#fff;--warn:#b45309;--onwarn:#fff;--onok:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1b19;--card:#172724;--ink:#e6efed;--mute:#93a8a4;--line:#2a3f3b;--owe:#ff6b6b;--owebg:#3a1c1c;--ok:#5fd39a;--okbg:#14332a;--brand:#e6efed;--onbrand:#0f1b19;--warn:#fbbf24;--onwarn:#1b1300;--onok:#0f1b19}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1b19;--card:#172724;--ink:#e6efed;--mute:#93a8a4;--line:#2a3f3b;--owe:#ff6b6b;--owebg:#3a1c1c;--ok:#5fd39a;--okbg:#14332a;--brand:#e6efed;--onbrand:#0f1b19;--warn:#fbbf24;--onwarn:#1b1300;--onok:#0f1b19}
+--bg:#eaf0ee;--card:#fff;--ink:#12302d;--mute:#586b68;--line:#d3dedb;--owe:#c62828;--owebg:#fdecec;--ok:#17734a;--okbg:#e3f4ea;--brand:#12302d;--onbrand:#fff;--warn:#b45309;--onwarn:#fff;--onok:#fff;--focus:#c06a20}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1b19;--card:#172724;--ink:#e6efed;--mute:#93a8a4;--line:#2a3f3b;--owe:#ff6b6b;--owebg:#3a1c1c;--ok:#5fd39a;--okbg:#14332a;--brand:#e6efed;--onbrand:#0f1b19;--warn:#fbbf24;--onwarn:#1b1300;--onok:#0f1b19;--focus:#db8c43}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1b19;--card:#172724;--ink:#e6efed;--mute:#93a8a4;--line:#2a3f3b;--owe:#ff6b6b;--owebg:#3a1c1c;--ok:#5fd39a;--okbg:#14332a;--brand:#e6efed;--onbrand:#0f1b19;--warn:#fbbf24;--onwarn:#1b1300;--onok:#0f1b19;--focus:#db8c43}
 :root[data-theme="light"]{color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -134,7 +134,7 @@ button:active,.btn:active{transform:translateY(1px)}
 button:disabled,.btn:disabled{opacity:.55;cursor:not-allowed}
 input,textarea,select{min-height:42px;border-radius:9px}
 input[type=checkbox],input[type=radio],input[type=range],input[type=file]{min-height:0}
-input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.btn:focus-visible{outline:2px solid #db8c43;outline-offset:3px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.btn:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 label{font-weight:600}
 .m{line-height:1.55}
 @media (min-width:760px){main{max-width:820px}.card{margin-bottom:14px}}
