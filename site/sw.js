@@ -1,4 +1,6 @@
 /* Easy Record service worker. Cache name carries the version; user data lives in IndexedDB/localStorage and is never touched here. */
+const V='5.0.0-beta.53',CACHE='er-shell-'+V;
+const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png?v=5.0.0-beta.53','./icons/icon-512.png?v=5.0.0-beta.53','./icons/icon-maskable-512.png?v=5.0.0-beta.53','./icons/apple-touch-icon.png?v=5.0.0-beta.53'];
 const V='5.0.0-beta.52',CACHE='er-shell-'+V;
 const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png?v=5.0.0-beta.52','./icons/icon-512.png?v=5.0.0-beta.52','./icons/icon-maskable-512.png?v=5.0.0-beta.52','./icons/apple-touch-icon.png?v=5.0.0-beta.52'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)))});
