@@ -5,12 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Easy Record · יומן שכר</title>
 <link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.53">
+<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.52">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Easy Record">
 <meta name="theme-color" content="#12302d">
 <script src="config.js" onerror="void 0"></script>
 <link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.53">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.53">
+<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.52">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.52">
 <script>
 /*!
 
@@ -29,9 +32,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Rubik:wght@500;600;700&display=swap">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#eaf0ee;--card:#fff;--ink:#12302d;--mute:#586b68;--line:#d3dedb;--owe:#c62828;--owebg:#fdecec;--ok:#17734a;--okbg:#e3f4ea;--brand:#12302d;--onbrand:#fff;--warn:#b45309;--onwarn:#fff;--onok:#fff;--focus:#c06a20}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1b19;--card:#172724;--ink:#e6efed;--mute:#93a8a4;--line:#2a3f3b;--owe:#ff6b6b;--owebg:#3a1c1c;--ok:#5fd39a;--okbg:#14332a;--brand:#e6efed;--onbrand:#0f1b19;--warn:#fbbf24;--onwarn:#1b1300;--onok:#0f1b19;--focus:#db8c43}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1b19;--card:#172724;--ink:#e6efed;--mute:#93a8a4;--line:#2a3f3b;--owe:#ff6b6b;--owebg:#3a1c1c;--ok:#5fd39a;--okbg:#14332a;--brand:#e6efed;--onbrand:#0f1b19;--warn:#fbbf24;--onwarn:#1b1300;--onok:#0f1b19;--focus:#db8c43}
+--bg:#eaf0ee;--card:#fff;--ink:#12302d;--mute:#5d716e;--line:#d3dedb;--owe:#d32f2f;--owebg:#fdecec;--ok:#17734a;--okbg:#e3f4ea;--brand:#12302d;--onbrand:#fff;--warn:#b45309;--onwarn:#fff;--onok:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1b19;--card:#172724;--ink:#e6efed;--mute:#93a8a4;--line:#2a3f3b;--owe:#ff6b6b;--owebg:#3a1c1c;--ok:#5fd39a;--okbg:#14332a;--brand:#e6efed;--onbrand:#0f1b19;--warn:#fbbf24;--onwarn:#1b1300;--onok:#0f1b19}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1b19;--card:#172724;--ink:#e6efed;--mute:#93a8a4;--line:#2a3f3b;--owe:#ff6b6b;--owebg:#3a1c1c;--ok:#5fd39a;--okbg:#14332a;--brand:#e6efed;--onbrand:#0f1b19;--warn:#fbbf24;--onwarn:#1b1300;--onok:#0f1b19}
 :root[data-theme="light"]{color-scheme:light}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -164,7 +167,7 @@ button:active,.btn:active{transform:translateY(1px)}
 button:disabled,.btn:disabled{opacity:.55;cursor:not-allowed}
 input,textarea,select{min-height:42px;border-radius:9px}
 input[type=checkbox],input[type=radio],input[type=range],input[type=file]{min-height:0}
-input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.btn:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.btn:focus-visible{outline:2px solid #db8c43;outline-offset:3px}
 label{font-weight:600}
 .m{line-height:1.55}
 @media (min-width:760px){main{max-width:820px}.card{margin-bottom:14px}}
@@ -465,7 +468,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
   <div id="setMain">
   <div class="card"><b>הפרטים שלי</b><div class="two"><div><label for="sfn">שם פרטי</label><input id="sfn" autocomplete="given-name" maxlength="30"></div><div><label for="sln">שם משפחה</label><input id="sln" autocomplete="family-name" maxlength="30"></div></div><label for="snick">כינוי (לא חובה)</label><input id="snick" autocomplete="nickname" maxlength="30" placeholder="למשל: אבי"><small class="m">הברכה במסך "היום שלי" משתמשת בכינוי, ואם אין כינוי בשם הפרטי.</small><label for="sdob">תאריך לידה</label><input id="sdob" type="date" autocomplete="bday"></div>
   <div class="card" id="acct"></div>
-  <div class="card"><label for="srate">שכר יומי (₪)</label><input id="srate" type="number" min="0" step="10"><label for="shr">שכר שעתי ברירת מחדל (₪)</label><input id="shr" type="number" min="0" step="1"><button class="ghost full" id="rtBtn" type="button" style="margin-top:8px;min-height:44px" onclick="rtSheet()">העלאת תעריף לכל הלקוחות</button><label for="stg">יעד שעות ליום (טבעת השעון)</label><input id="stg" type="number" min="1" max="24" step="0.5"><label for="scur">סימן מטבע לתצוגה (בלי המרת סכומים)</label><select id="scur" style="width:100%"><option value="₪">₪ שקל</option><option value="$">$ דולר</option><option value="€">€ אירו</option><option value="£">£ לירה שטרלינג</option><option value="₽">₽ רובל</option><option value="AED">AED דירהם</option><option value="JOD">JOD דינר</option></select>
+  <div class="card"><label for="srate">שכר יומי (₪)</label><input id="srate" type="number" min="0" step="10"><label for="shr">שכר שעתי ברירת מחדל (₪)</label><input id="shr" type="number" min="0" step="1"><label for="stg">יעד שעות ליום (טבעת השעון)</label><input id="stg" type="number" min="1" max="24" step="0.5"><label for="scur">סימן מטבע לתצוגה (בלי המרת סכומים)</label><select id="scur" style="width:100%"><option value="₪">₪ שקל</option><option value="$">$ דולר</option><option value="€">€ אירו</option><option value="£">£ לירה שטרלינג</option><option value="₽">₽ רובל</option><option value="AED">AED דירהם</option><option value="JOD">JOD דינר</option></select>
     <label for="sot">שעות נוספות (לעובדים שעתיים בלבד)</label><select id="sot" style="width:100%"><option value="off">כבוי</option><option value="on">פעיל</option></select>
     <div id="sotW" hidden><small class="m" style="display:block;margin-top:8px"><b>מדרגה ראשונה</b></small><div class="two"><div><label for="sotA">אחרי (שעות)</label><input id="sotA" type="number" min="1" max="24" step="0.5"></div><div><label for="sotM1">תעריף (%)</label><input id="sotM1" type="number" min="100" max="500" step="5"></div></div>
     <small class="m" style="display:block;margin-top:8px"><b>מדרגה שנייה</b></small><div class="two"><div><label for="sotA2">אחרי (שעות)</label><input id="sotA2" type="number" min="1" max="24" step="0.5"></div><div><label for="sotM2">תעריף (%)</label><input id="sotM2" type="number" min="100" max="500" step="5"></div></div></div>
@@ -542,6 +545,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
     <ul><li>פשוט וברור, בלי מונחים של רואי חשבון.</li><li>הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.</li><li>עברית מלאה, מימין לשמאל, ומותאם לטלפון.</li><li>ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.</li></ul>
     <small class="m" style="display:block">חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.</small>
     <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.53</bdi></small></div>
+    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.52</bdi></small></div>
   <div class="card"><b>פרטיות ותנאים</b><small class="m" style="display:block;margin:4px 0 8px">טיוטות לבדיקה משפטית. הן עדיין לא נבדקו על ידי עורך דין.</small><div class="acts"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות (טיוטה)</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">תנאי שימוש (טיוטה)</a></div></div>
   <div class="card"><a class="btn ghost" id="payLnk2" href="https://app.sumit.co.il" target="_blank" rel="noopener">פתיחת סאמיט</a>
     <div class="acts"><button class="ghost" onclick="wipe()">מחיקת כל הנתונים</button></div></div>
@@ -564,6 +568,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 <script>
 /* ===== module: 00-core.js ===== */
 var APP_VER='5.0.0-beta.53',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
+var APP_VER='5.0.0-beta.52',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entries){try{S=JSON.parse(localStorage.getItem(LEGACY_KEY))}catch(e){S=null}}
 if(!S||!S.entries)S={rate:600,entries:[],clients:[]};
@@ -1029,8 +1034,7 @@ function makeSbDb(){
   function split(path){var i=path.indexOf('/');return [path.slice(0,i),path.slice(i+1)]}
   function typeOf(c){return TY[c]||'setting'}
   function snapOf(list,first){return {metadata:{fromCache:false,hasPendingWrites:false},docChanges:function(){return list.map(function(x){return {type:'added',doc:{id:x.id,data:function(){return x.data}}}})}}}
-  /* the periodic poll is skipped while the app is hidden (background tab / minimised PWA); 'online' and becoming visible poll at once */
-  var stopped=false;function loop(fn){var busy=false,run=async function(){if(busy||stopped)return;busy=true;try{await fn()}catch(e){}busy=false};run();timers.push(setInterval(function(){if(!document.hidden)run()},pollMs));window.addEventListener('online',run);document.addEventListener('visibilitychange',function(){if(!document.hidden)run()})}
+  var stopped=false;function loop(fn){var busy=false,run=async function(){if(busy||stopped)return;busy=true;try{await fn()}catch(e){}busy=false};run();timers.push(setInterval(run,pollMs));window.addEventListener('online',run);document.addEventListener('visibilitychange',function(){if(!document.hidden)run()})}
   return {
     collection:function(name){return {
       get:async function(){var a=await rows('type=eq.'+typeOf(name));return {empty:!a.length,docs:a.map(function(x){return {id:x.id,data:function(){return x.data}}})}},
@@ -1096,8 +1100,7 @@ async function rcEnsureAll(list){var miss=0;for(var i=0;i<list.length;i++){if(!l
 /* before deleting the account: remove the user's files from Storage (best effort; rows are removed by the account deletion itself) */
 async function rcPurgeCloud(){if(!SBDB)return;try{var uid=aGet().user.id,res=await SBDB.req('GET','/rest/v1/records?select=id&type=eq.receipt&limit=1000'),rows=await res.json(),px=rows.map(function(x){return uid+'/'+String(x.id).slice(1)});
     for(var i=0;i<px.length;i+=100)await SBDB.req('DELETE','/storage/v1/object/receipts',{prefixes:px.slice(i,i+100)})}catch(e){}}
-/* periodic receipts poll only while the app is visible; poll as soon as it becomes visible again */
-setInterval(function(){if(!document.hidden)rcSoon(0)},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)rcSoon(500)});window.addEventListener('online',function(){rcSoon(500)});
+setInterval(function(){rcSoon(0)},60000);window.addEventListener('online',function(){rcSoon(500)});
 
 /* ===== module: 37-fmlink.js ===== */
 /* Connected apps (Find Medic). Server: cloud/supabase/functions/findmedic (+ migrations/009_findmedic.sql).
@@ -2639,11 +2642,9 @@ function ptsUse(){ptsRead();var c=ptsCalc(PTSQ);S.ptsQ=PTSQ;S.txPts=Math.min(20,
    Kept in the settings like txPaid (small list). With VAT on, the VAT is added on top of the items. */
 var QU={day:'ימים',hour:'שעות',unit:'יחידות',job:'פאושל'};
 function qtL(){return Array.isArray(S.qts)?S.qts:(S.qts=[])}
-/* beta.53: a flat item (פאושל) always counts as quantity 1 - its quantity box is hidden, so an old value (3, or 0) must not multiply the price */
-function qtQ(x){return x.u==='job'?1:(+x.q||0)}
-function qtSum(q){var s=0;(q.it||[]).forEach(function(x){s+=c100(qtQ(x)*(+x.p||0))});s/=100;var v=S.vatOn?Math.round(s*vatR()*100)/100:0;return {sub:s,vat:v,tot:Math.round((s+v)*100)/100}}
+function qtSum(q){var s=0;(q.it||[]).forEach(function(x){s+=c100((+x.q||0)*(+x.p||0))});s/=100;var v=S.vatOn?Math.round(s*vatR()*100)/100:0;return {sub:s,vat:v,tot:Math.round((s+v)*100)/100}}
 function qtText(q){var c=cl(q.cid),m=qtSum(q),me=[S.fname,S.lname].filter(Boolean).join(' ');
-  var lines=(q.it||[]).filter(function(x){return x.d||+x.p}).map(function(x){var n=qtQ(x);return '• '+(x.d||'עבודה')+(x.u==='job'?'':' – '+n+' '+QU[x.u||'day']+' × '+nis(+x.p||0))+' = '+nis(Math.round(n*(+x.p||0)*100)/100)});
+  var lines=(q.it||[]).filter(function(x){return x.d||+x.p}).map(function(x){var n=+x.q||0;return '• '+(x.d||'עבודה')+(x.u==='job'?'':' – '+n+' '+QU[x.u||'day']+' × '+nis(+x.p||0))+' = '+nis(Math.round(n*(+x.p||0)*100)/100)});
   return 'שלום '+(c.name||'')+',\nהצעת מחיר מס׳ '+q.n+(q.t?' – '+q.t:'')+'\nתאריך: '+fmt(q.d)+'\n\n'+lines.join('\n')+'\n\n'+
     (S.vatOn?'סה״כ לפני מע״מ: '+nis(m.sub)+'\nמע״מ '+Math.round(vatR()*100)+'%: '+nis(m.vat)+'\nסה״כ כולל מע״מ: '+nis(m.tot):'סה״כ: '+nis(m.sub))+
     (q.v?'\nההצעה בתוקף עד '+fmt(q.v)+'.':'')+(q.note?'\n\n'+q.note:'')+(me?'\n\n'+me:'')+'\nתודה!'}
@@ -2656,7 +2657,7 @@ function qtSheet(cid,qid){var q=qid&&qtL().find(function(x){return x.id===qid});
     QT={id:0,n:qtL().reduce(function(a,x){return Math.max(a,+x.n||0)},0)+1,cid:cid,d:t,t:'',it:[{d:'',q:1,u:'day',p:c.rate||S.rate||0}],v:ds(v),note:'',st:'open'}}
   qtDraw()}
 function qtRead(){var q=QT;try{q.t=$('qtT').value.trim().slice(0,80);q.v=$('qtV').value;q.note=$('qtN').value.trim().slice(0,300);
-  q.it=[].map.call(document.querySelectorAll('#qtIt .qtI'),function(r){var u=r.querySelector('.qu').value;return {d:r.querySelector('.qd').value.trim().slice(0,80),q:u==='job'?1:Math.max(0,+r.querySelector('.qq').value||0),u:u,p:Math.max(0,+r.querySelector('.qp').value||0)}})}catch(e){}}
+  q.it=[].map.call(document.querySelectorAll('#qtIt .qtI'),function(r){return {d:r.querySelector('.qd').value.trim().slice(0,80),q:Math.max(0,+r.querySelector('.qq').value||0),u:r.querySelector('.qu').value,p:Math.max(0,+r.querySelector('.qp').value||0)}})}catch(e){}}
 function qtDraw(){var q=QT,c=cl(q.cid),m=qtSum(q),w=waNum(c.phone),t=qtText(q),uo=function(s){return Object.keys(QU).map(function(k){return '<option value="'+k+'"'+(s===k?' selected':'')+'>'+QU[k]+'</option>'}).join('')};CV=t;
   $('sheetBody').innerHTML='<b>הצעת מחיר מס׳ '+q.n+' ל'+esc(c.name)+'</b>'+
     '<label for="qtT">על מה ההצעה</label><input id="qtT" maxlength="80" value="'+qa(q.t)+'" placeholder="למשל: צביעת דירה 4 חדרים" onchange="qtUpd()">'+
@@ -2713,87 +2714,6 @@ function holMark(s){var a=String(s).split('-'),h=holOf(new Date(+a[0],a[1]-1,+a[
 function holList(y,m){var b=$('holList');if(!b)return;var n=new Date(y,m+1,0).getDate(),g=[],last=null;
   for(var d=1;d<=n;d++){var h=holOf(new Date(y,m,d));if(h&&last&&last.k===h.k&&last.to===d-1){last.to=d}else if(h){last={k:h.k,r:h.r,from:d,to:d};g.push(last)}else last=null}
   b.hidden=!g.length;b.innerHTML=g.length?'<small class="m"><span>חגים החודש</span>: '+g.map(function(x){return '<span class="'+(x.r?'holrT':'')+'"><span>'+x.k+'</span> '+(x.from===x.to?x.from:x.from+'–'+x.to)+'</span>'}).join(' · ')+'</small>':''}
-
-/* ===== module: 67zzc-rates.js ===== */
-/* ---- Raise rates for all clients at once (העלאת תעריף לכל הלקוחות). Settings button #rtBtn (index.template.html).
-   Changes only the client rates (c.rate daily, c.hrate hourly) and, if chosen, the defaults (S.rate, S.hrate).
-   Not changed: project rates (p.rate / p.hrate), work days already recorded (e.rate / e.amount) and quotes (S.qts).
-   Sync: like saveC, the fields are set and save() runs; stamp() notices the changed hash, bumps ver/up and the record syncs.
-   Archived clients, professionals (kind 'pro') and clients without an own rate are not listed. Undo from the toast. ---- */
-
-/* pure: new rate. mode 'pct' (val = percent) or 'fix' (val = amount added). Rounded UP to whole shekels or to 10,
-   so a raise never rounds back down to the old rate. 0 / missing rate stays as it is. */
-function rateBump(v,mode,val,round){v=+v||0;val=+val||0;if(v<=0)return v;
-  var r=mode==='fix'?v+val:v*(1+val/100);r=Math.round(r*100)/100;var st=+round===10?10:1;return Math.round(Math.ceil(r/st-1e-9)*st*100)/100}
-/* Fixed amount = per day: hourly rates stay as they are (+50 ₪ on an hourly 70 would be +71%). */
-function rateBumpK(v,k,mode,val,round){return mode==='fix'&&k==='hrate'?v:rateBump(v,mode,val,round)}
-function rateErr(mode,val){var s=String(val==null?'':val).trim(),n=+s;
-  if(mode==='fix'){if(s===''||!isFinite(n)||n<1)return 'הזן סכום חיובי';if(n>100000)return 'הזן סכום עד 100,000';return ''}
-  if(s===''||!isFinite(n)||n<1||n>100)return 'הזן אחוז בין 1 ל-100';return ''}
-function rateClients(){return (S.clients||[]).filter(function(c){return c&&!c.arch&&c.kind!=='pro'&&((+c.rate||0)>0||(+c.hrate||0)>0)})}
-/* apply to the chosen rows; returns what is needed to undo. sel: {def:true, '<client id>':true} */
-function rateApply(mode,val,round,sel){var u={def:null,cl:[]};
-  if(sel.def&&((+S.rate||0)>0||(+S.hrate||0)>0)){u.def={rate:S.rate,hrate:S.hrate};
-    if((+S.rate||0)>0)S.rate=rateBumpK(S.rate,'rate',mode,val,round);if((+S.hrate||0)>0)S.hrate=rateBumpK(S.hrate,'hrate',mode,val,round);u.def.nr=S.rate;u.def.nh=S.hrate}
-  rateClients().forEach(function(c){if(!sel[c.id])return;var x={id:c.id,rate:c.rate,hrate:c.hrate};u.cl.push(x);
-    if((+c.rate||0)>0)c.rate=rateBumpK(c.rate,'rate',mode,val,round);if((+c.hrate||0)>0)c.hrate=rateBumpK(c.hrate,'hrate',mode,val,round);x.nr=c.rate;x.nh=c.hrate});
-  return u}
-/* Undo restores a rate only if it still holds the value this raise set, so an edit made since (here or synced from another device) is kept. */
-function rateUndoApply(u){if(!u)return;if(u.def){if(S.rate===u.def.nr)S.rate=u.def.rate;if(S.hrate===u.def.nh)S.hrate=u.def.hrate}
-  u.cl.forEach(function(x){var c=(S.clients||[]).find(function(y){return y.id===x.id});if(!c)return;
-    if(c.rate===x.nr){if(x.rate===undefined)delete c.rate;else c.rate=x.rate}if(c.hrate===x.nh){if(x.hrate===undefined)delete c.hrate;else c.hrate=x.hrate}})}
-
-/* ---------- UI ---------- */
-var RT=null,RTU=null;
-function rtCur(){return S.cur||'₪'}
-function rtSheet(){if(typeof RO!=='undefined'&&RO)return info('במצב צפייה בלבד אי אפשר לשנות תעריפים.');
-  var sel={def:true};rateClients().forEach(function(c){sel[c.id]=true});RT={mode:'pct',val:'5',round:1,sel:sel};rtDraw()}
-function rtSeg(id,on,t,fn){return '<button type="button" id="'+id+'" class="'+(on?'on':'')+'" aria-pressed="'+(on?'true':'false')+'" style="min-height:44px" onclick="'+fn+'">'+t+'</button>'}
-function rtDraw(){var r=RT,cu=rtCur();
-  $('sheetBody').innerHTML='<b>העלאת תעריף ללקוחות</b><small class="m">התעריף החדש יחול על ימי עבודה שתרשום מעכשיו.</small>'+
-    '<div class="tabs" role="group" aria-label="סוג ההעלאה" style="margin:0">'+rtSeg('rtPct',r.mode==='pct','באחוזים',"rtMode('pct')")+rtSeg('rtFix',r.mode==='fix','בסכום קבוע ('+esc(cu)+')',"rtMode('fix')")+'</div>'+
-    '<div><label for="rtV" style="margin-top:0">'+(r.mode==='fix'?'כמה '+esc(cu)+' להוסיף לכל תעריף יומי (תעריף שעתי לא משתנה)':'כמה אחוזים להוסיף')+'</label>'+
-    '<input id="rtV" type="number" inputmode="decimal" min="1" max="'+(r.mode==='fix'?100000:100)+'" step="any" value="'+esc(r.val)+'" aria-describedby="rtE" oninput="rtUpd()">'+
-    '<small id="rtE" class="owe" role="alert" style="display:block;margin-top:4px" hidden></small></div>'+
-    '<div><label id="rtRL" style="margin-top:0">עיגול כלפי מעלה</label><div class="tabs" role="group" aria-labelledby="rtRL" style="margin:0">'+rtSeg('rtR1',+r.round!==10,'לשקל',"rtRound(1)")+rtSeg('rtR10',+r.round===10,'ל-10 '+esc(cu),"rtRound(10)")+'</div></div>'+
-    '<div class="card" id="rtL" style="margin:0;padding:4px 12px"></div>'+
-    '<small class="m">ימי עבודה שכבר נרשמו והצעות מחיר לא משתנים. תעריפי פרויקטים לא משתנים.</small>'+
-    '<button class="full" id="rtGo" style="margin-top:0;min-height:44px" onclick="rtGo()"></button><button class="ghost" style="min-height:44px" onclick="closeS()">ביטול</button>';
-  /* #sheetBody is a flex column: with a long client list, children would shrink and clip the button text */
-  [].forEach.call($('sheetBody').children,function(x){x.style.flexShrink='0'});
-  $('sheet').hidden=false;rtUpd()}
-function rtMode(m){if(!RT||RT.mode===m)return;RT.mode=m;RT.val=m==='fix'?'50':'5';rtDraw();try{$('rtV').focus()}catch(e){}}
-function rtRound(n){if(!RT)return;RT.round=n;['rtR1','rtR10'].forEach(function(id){var b=$(id),on=(id==='rtR10')===(n===10);if(b){b.className=on?'on':'';b.setAttribute('aria-pressed',on?'true':'false')}});rtUpd()}
-function rtTog(el){if(!RT)return;RT.sel[el.dataset.k]=el.checked;rtBtn()}
-function rtLine(o,mode,val,round){var p=[],ok=!rateErr(mode,val);
-  [['rate','יומי'],['hrate','שעתי']].forEach(function(x){var v=+o[x[0]]||0;if(v>0)p.push(x[1]+' '+nis(v)+(ok?(mode==='fix'&&x[0]==='hrate'?' (ללא שינוי)':' ← '+nis(rateBumpK(v,x[0],mode,val,round))):''))});return p.join(' · ')}
-function rtRow(k,name,line,on,dis){return '<label style="display:flex;gap:10px;align-items:center;min-height:44px;margin:0;padding:6px 0;border-bottom:1px solid var(--line);color:var(--ink);cursor:pointer">'+
-  '<input type="checkbox" data-k="'+k+'" style="width:22px;height:22px;flex:none;margin:0;accent-color:var(--brand)"'+(on?' checked':'')+(dis?' disabled':'')+' onchange="rtTog(this)">'+
-  '<span style="min-width:0;flex:1;overflow-wrap:anywhere"><b>'+name+'</b><br><small class="m">'+line+'</small></span></label>'}
-function rtUpd(){var r=RT;if(!r)return;var v=$('rtV');if(v)r.val=v.value;var e=rateErr(r.mode,r.val),eb=$('rtE');
-  if(eb){eb.textContent=e;eb.hidden=!e}if(v)v.setAttribute('aria-invalid',e?'true':'false');
-  var L=rateClients(),hasDef=(+S.rate||0)>0||(+S.hrate||0)>0,h=rtRow('def','תעריף ברירת מחדל',hasDef?rtLine(S,r.mode,r.val,r.round):'לא הוגדר תעריף ברירת מחדל',hasDef&&r.sel.def,!hasDef);
-  if(!L.length)h+='<small class="m" id="rtNone" style="display:block;padding:8px 0">לאף לקוח אין תעריף משלו – הלקוחות משתמשים בתעריף ברירת המחדל</small>';
-  else h+=L.map(function(c){return rtRow(c.id,esc(c.name||''),rtLine(c,r.mode,r.val,r.round),!!r.sel[c.id],false)}).join('');
-  var l=$('rtL');if(l){l.innerHTML=h;var last=l.lastElementChild;if(last&&last.tagName==='LABEL')last.style.borderBottom='0'}rtBtn()}
-function rtCount(){var r=RT,n=rateClients().filter(function(c){return r.sel[c.id]}).length,d=!!r.sel.def&&((+S.rate||0)>0||(+S.hrate||0)>0);return {n:n,d:d}}
-function rtWho(k){var t=k.n===1?'ללקוח אחד':k.n?'ל-'+k.n+' לקוחות':'';return k.n&&k.d?t+' ולברירת המחדל':t}
-function rtBtn(){var b=$('rtGo');if(!b||!RT)return;var k=rtCount(),e=rateErr(RT.mode,RT.val);
-  b.textContent=!k.n&&!k.d?'סמן לפחות שורה אחת':k.n?'עדכון התעריף '+rtWho(k):'עדכון תעריף ברירת המחדל';b.disabled=!!e||(!k.n&&!k.d);b.style.opacity=b.disabled?'.5':''}
-function rtGo(){if(typeof RO!=='undefined'&&RO)return info('במצב צפייה בלבד אי אפשר לשנות תעריפים.');var r=RT;if(!r)return;rtUpd();
-  if(rateErr(r.mode,r.val))return;var k=rtCount();if(!k.n&&!k.d)return;
-  RTU=rateApply(r.mode,+r.val,r.round,r.sel);RT=null;save();closeS();try{setVals()}catch(e){}render();
-  rtToast(k.n?'התעריף עודכן '+rtWho(k):'תעריף ברירת המחדל עודכן')}
-function rtUndo(){var u=RTU;RTU=null;rtToastHide();if(!u)return;rateUndoApply(u);save();try{setVals()}catch(e){}render();toast('✓ התעריפים הקודמים שוחזרו')}
-/* own toast with an undo button: #toast is pointer-events:none and text only */
-function rtToastHide(){var t=$('rtToast');if(t){clearTimeout(t._h);t.remove()}}
-function rtToast(m){rtToastHide();try{sndPlay('save')}catch(e){}var t=document.createElement('div');t.id='rtToast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');
-  t.style.cssText='position:fixed;inset-inline:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:480px;z-index:9998;display:flex;align-items:center;gap:10px;background:var(--brand);color:var(--onbrand);padding:6px 6px 6px 6px;padding-inline-start:16px;border-radius:12px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.18)';
-  if(document.documentElement.hasAttribute('data-nav'))t.style.bottom='calc(20px + env(safe-area-inset-bottom,0px))';
-  t.innerHTML='<span id="rtToastM" style="flex:1;min-width:0">✓ '+esc(m)+'</span><button type="button" id="rtUndoB" style="flex:none;min-height:44px;padding:8px 16px;background:var(--card);color:var(--ink)" onclick="rtUndo()">ביטול</button>';
-  document.body.appendChild(t);t._h=setTimeout(function(){if(t.parentNode)t.remove();RTU=null},10000)}
-/* hidden in view-only mode, like the backup reminder */
-(function(){var r0=render;render=function(){var x=r0.apply(this,arguments);try{var b=$('rtBtn');if(b)b.hidden=typeof RO!=='undefined'&&!!RO}catch(e){}return x}})();
 
 /* ===== module: 68-i18n.js ===== */
 /* i18n: Hebrew is the source language. TX maps exact Hebrew UI text -> translations. Coverage is PARTIAL (navigation, titles and common buttons); untranslated text stays Hebrew. */
@@ -2859,12 +2779,6 @@ function monthMap(lang,locale){if(MONTHS[lang])return MONTHS[lang];var m={};for(
 (function(){var X={"רכב ותחזוקה": {"en": "Car and maintenance", "ar": "السيارة والصيانة", "ru": "Авто и обслуживание", "fr": "Voiture et entretien", "es": "Coche y mantenimiento"}, "תוכנה ומנויים": {"en": "Software and subscriptions", "ar": "برامج واشتراكات", "ru": "Программы и подписки", "fr": "Logiciels et abonnements", "es": "Software y suscripciones"}, "פרסום ושיווק": {"en": "Advertising and marketing", "ar": "إعلان وتسويق", "ru": "Реклама и маркетинг", "fr": "Publicité et marketing", "es": "Publicidad y marketing"}, "חשמל, מים וארנונה": {"en": "Electricity, water and city tax", "ar": "كهرباء وماء وأرنونا", "ru": "Электричество, вода и арнона", "fr": "Électricité, eau et taxe municipale", "es": "Luz, agua e impuesto municipal"}, "שכירות ומשרד": {"en": "Rent and office", "ar": "إيجار ومكتب", "ru": "Аренда и офис", "fr": "Loyer et bureau", "es": "Alquiler y oficina"}, "עמלות בנק": {"en": "Bank fees", "ar": "عمولات البنك", "ru": "Банковские комиссии", "fr": "Frais bancaires", "es": "Comisiones bancarias"}, "שינוי קטגוריה לכמה הוצאות": {"en": "Change the category of several expenses", "ar": "تغيير فئة عدة مصاريف", "ru": "Сменить категорию у нескольких расходов", "fr": "Changer la catégorie de plusieurs dépenses", "es": "Cambiar la categoría de varios gastos"}, "לחיצה על קטגוריה מציגה רק אותה ברשימה.": {"en": "Tap a category to show only it in the list.", "ar": "اضغط على فئة لعرضها فقط في القائمة.", "ru": "Нажмите на категорию, чтобы показать только её.", "fr": "Touchez une catégorie pour n'afficher qu'elle.", "es": "Toca una categoría para ver solo esa en la lista."}, "לאיזו קטגוריה להעביר?": {"en": "Move to which category?", "ar": "إلى أي فئة النقل؟", "ru": "В какую категорию перенести?", "fr": "Vers quelle catégorie ?", "es": "¿A qué categoría mover?"}, "קטגוריה אוטומטית לפי בית העסק (מהפעם הקודמת, או לפי השם)": {"en": "Automatic category by merchant (from last time, or by the name)", "ar": "فئة تلقائية حسب المتجر (من المرة السابقة أو حسب الاسم)", "ru": "Автокатегория по магазину (как в прошлый раз или по названию)", "fr": "Catégorie automatique selon le commerçant (comme la dernière fois, ou d'après le nom)", "es": "Categoría automática según el comercio (como la última vez o por el nombre)"}};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
 (function(){var X={"אודות Easy Record": {"en": "About Easy Record", "ar": "حول Easy Record", "ru": "О приложении Easy Record", "fr": "À propos d'Easy Record", "es": "Acerca de Easy Record"}, "Easy Record היא אפליקציה בעברית לעצמאים בישראל. במקום אחד, בטלפון ובמחשב: ימי עבודה ושעות, לקוחות, תשלומים וחובות, הוצאות וקבלות, ומעקב אחרי מע״מ, מס הכנסה, ביטוח לאומי ופנסיה.": {"en": "Easy Record is a Hebrew app for self-employed people in Israel. In one place, on the phone and the computer: work days and hours, clients, payments and debts, expenses and receipts, and tracking of VAT, income tax, National Insurance and pension.", "ar": "Easy Record تطبيق بالعبرية للعاملين لحسابهم الخاص في إسرائيل. في مكان واحد، على الهاتف والحاسوب: أيام وساعات العمل، العملاء، المدفوعات والديون، المصاريف والإيصالات، ومتابعة ضريبة القيمة المضافة وضريبة الدخل والتأمين الوطني والتقاعد.", "ru": "Easy Record — приложение на иврите для самозанятых в Израиле. В одном месте, на телефоне и компьютере: рабочие дни и часы, клиенты, платежи и долги, расходы и квитанции, а также учёт НДС, подоходного налога, Битуах Леуми и пенсии.", "fr": "Easy Record est une application en hébreu pour les indépendants en Israël. En un seul endroit, sur le téléphone et l'ordinateur : jours et heures de travail, clients, paiements et dettes, dépenses et reçus, et suivi de la TVA, de l'impôt sur le revenu, du Bituah Leumi et de la retraite.", "es": "Easy Record es una app en hebreo para autónomos en Israel. En un solo lugar, en el móvil y el ordenador: días y horas de trabajo, clientes, pagos y deudas, gastos y recibos, y seguimiento del IVA, el impuesto sobre la renta, el Bituaj Leumí y la pensión."}, "את האפליקציה הקים דניאל מרוקו, עצמאי בישראל, מתוך הצורך שלו עצמו: לדעת בכל רגע כמה עבד, כמה מגיע לו, מי עוד חייב לו וכמה באמת נשאר בכיס אחרי ההוצאות והמס. כל שדרוג נולד משאלה אמיתית מהעבודה היומיומית.": {"en": "The app was founded by Daniel Marocco, a self-employed worker in Israel, out of his own need: to know at any moment how much he worked, how much he is owed, who still owes him and how much is really left after expenses and tax. Every upgrade comes from a real question from daily work.", "ar": "أسّس التطبيق دانيال مروكو، عامل مستقل في إسرائيل، انطلاقًا من حاجته: أن يعرف في كل لحظة كم عمل، وكم يستحق، ومن ما زال مدينًا له، وكم يبقى فعلًا بعد المصاريف والضرائب. كل تحديث وُلد من سؤال حقيقي من العمل اليومي.", "ru": "Приложение создал Даниэль Марокко, самозанятый в Израиле, исходя из собственной потребности: в любой момент знать, сколько он отработал, сколько ему причитается, кто ещё должен и сколько на самом деле остаётся после расходов и налогов. Каждое обновление родилось из реального вопроса из повседневной работы.", "fr": "L'application a été créée par Daniel Marocco, indépendant en Israël, pour son propre besoin : savoir à tout moment combien il a travaillé, ce qu'on lui doit, qui lui doit encore de l'argent et ce qui reste vraiment après les dépenses et les impôts. Chaque amélioration vient d'une vraie question du travail quotidien.", "es": "La app la creó Daniel Marocco, autónomo en Israel, a partir de su propia necesidad: saber en cada momento cuánto trabajó, cuánto se le debe, quién le debe todavía y cuánto queda de verdad después de los gastos y los impuestos. Cada mejora nace de una pregunta real del trabajo diario."}, "מה חשוב לנו": {"en": "What matters to us", "ar": "ما يهمّنا", "ru": "Что для нас важно", "fr": "Ce qui compte pour nous", "es": "Lo que nos importa"}, "פשוט וברור, בלי מונחים של רואי חשבון.": {"en": "Simple and clear, without accountant jargon.", "ar": "بسيط وواضح، بدون مصطلحات المحاسبين.", "ru": "Просто и понятно, без бухгалтерских терминов.", "fr": "Simple et clair, sans jargon comptable.", "es": "Sencillo y claro, sin jerga de contables."}, "הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.": {"en": "Your data belongs to you: it is saved on the device and synced to your account, and you can back it up and export it at any time.", "ar": "بياناتك ملكك: تُحفظ على الجهاز وتتزامن مع حسابك، ويمكنك نسخها احتياطيًا وتصديرها في أي وقت.", "ru": "Ваши данные принадлежат вам: они хранятся на устройстве и синхронизируются с вашим аккаунтом, их можно сохранить и выгрузить в любой момент.", "fr": "Vos données vous appartiennent : elles sont enregistrées sur l'appareil et synchronisées avec votre compte, et vous pouvez les sauvegarder et les exporter à tout moment.", "es": "Tus datos son tuyos: se guardan en el dispositivo y se sincronizan con tu cuenta, y puedes respaldarlos y exportarlos cuando quieras."}, "עברית מלאה, מימין לשמאל, ומותאם לטלפון.": {"en": "Full Hebrew, right to left, made for the phone.", "ar": "عبرية كاملة، من اليمين إلى اليسار، ومناسب للهاتف.", "ru": "Полностью на иврите, справа налево, удобно на телефоне.", "fr": "Entièrement en hébreu, de droite à gauche, adapté au téléphone.", "es": "Todo en hebreo, de derecha a izquierda, pensado para el móvil."}, "ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.": {"en": "We keep improving: new things are added every few days.", "ar": "نواصل التحسين: تُضاف أشياء جديدة كل بضعة أيام.", "ru": "Мы продолжаем улучшать: каждые несколько дней появляется что-то новое.", "fr": "Nous continuons d'améliorer : des nouveautés arrivent tous les quelques jours.", "es": "Seguimos mejorando: cada pocos días hay cosas nuevas."}, "חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.": {"en": "The tax, VAT and pension calculations are estimates for tracking only, and are not tax or accounting advice.", "ar": "حسابات الضريبة وضريبة القيمة المضافة والتقاعد تقديرات للمتابعة فقط، وليست استشارة ضريبية أو محاسبية.", "ru": "Расчёты налогов, НДС и пенсии — только оценка для учёта и не являются налоговой или бухгалтерской консультацией.", "fr": "Les calculs d'impôt, de TVA et de retraite sont des estimations pour le suivi uniquement, et ne constituent pas un conseil fiscal ou comptable.", "es": "Los cálculos de impuestos, IVA y pensión son estimaciones solo para seguimiento, y no son asesoramiento fiscal ni contable."}, "גרסה": {"en": "Version", "ar": "الإصدار", "ru": "Версия", "fr": "Version", "es": "Versión"}};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
 (function(){var X={"לפי הקצב הנוכחי המחזור צפוי לעבור את התקרה לפני סוף שנת המס.": {"en": "At the current pace, turnover is expected to pass the ceiling before the end of the tax year.", "ar": "بالوتيرة الحالية، من المتوقع أن يتجاوز حجم الأعمال السقف قبل نهاية السنة الضريبية.", "ru": "При текущем темпе оборот, вероятно, превысит потолок до конца налогового года.", "fr": "Au rythme actuel, le chiffre d'affaires devrait dépasser le plafond avant la fin de l'année fiscale.", "es": "Al ritmo actual, se prevé que la facturación supere el límite antes del fin del año fiscal."}};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
-
-/* ===== module: 69z-i18n-rates.js ===== */
-/* translations: "raise rates for all clients" button in settings (src/js/67zzc-rates.js). The sheet itself is Hebrew, like ptsCalc. */
-(function(){var X={
-"העלאת תעריף לכל הלקוחות":{en:"Raise rates for all clients",ar:"رفع السعر لجميع العملاء",ru:"Повысить тариф для всех клиентов",fr:"Augmenter le tarif de tous les clients",es:"Subir la tarifa a todos los clientes"}
-};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
 
 /* ===== module: 69z-i18n-v48.js ===== */
 /* beta.48 translations: payment-details fields in settings (loaded after 69-i18n-data.js, which builds TX) */
