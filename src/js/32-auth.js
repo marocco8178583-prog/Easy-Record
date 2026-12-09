@@ -96,7 +96,9 @@ function gEye(){var p=$('gPw'),on=p.type==='password';p.type=on?'text':'password
 /* sign-in: the "I'm not a robot" box must be ticked before "sign in" works */
 function gBotUpd(){var b=$('gBot');if(!b)return;var ts=typeof tsOn==='function'&&tsOn(),vis=function(k){var x=$(k);return !!x&&!x.hidden};
   $('gBotW').hidden=ts||!(vis('gIn')||vis('gOt'));try{if(typeof tsSync==='function')tsSync()}catch(e){}var ok=ts?!!TS.tok:b.checked;
-  ['gIn','gOt'].concat(ts?['gUp','gFg']:[]).forEach(function(k){var x=$(k);if(x)x.disabled=!ok})}
+  ['gIn','gOt'].concat(ts?['gUp','gFg']:[]).forEach(function(k){var x=$(k);if(x)x.disabled=!ok});
+  /* beta.52: say why the main button is disabled (until the robot check passes) */
+  var h=$('gHint');if(h){var w=!ok&&(vis('gIn')||vis('gOt')||(ts&&(vis('gUp')||vis('gFg'))));h.hidden=!w;h.textContent=w?(ts?'רגע, בודקים שאתם לא רובוט…':'כדי להמשיך, סמנו "אני לא רובוט"'):''}}
 
 /* ===== OAuth (Google / Apple) via Supabase: buttons appear only for providers that are enabled in the project ===== */
 async function gProviders(){if(!authCfg())return;try{var r=await aFetch('/auth/v1/settings','GET');var x=(r.ok&&r.data&&r.data.external)||{};OAP={google:!!x.google,apple:!!x.apple};var m=$('gate').dataset.mode||'in';if(!$('gate').hidden&&(m==='in'||m==='up')){$('gOA').hidden=!(OAP.google||OAP.apple);$('gGoogle').hidden=!OAP.google;$('gApple').hidden=!OAP.apple}}catch(e){}}
