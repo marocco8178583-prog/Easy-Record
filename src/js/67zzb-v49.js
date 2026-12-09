@@ -42,11 +42,9 @@ function ptsUse(){ptsRead();var c=ptsCalc(PTSQ);S.ptsQ=PTSQ;S.txPts=Math.min(20,
    Kept in the settings like txPaid (small list). With VAT on, the VAT is added on top of the items. */
 var QU={day:'ימים',hour:'שעות',unit:'יחידות',job:'פאושל'};
 function qtL(){return Array.isArray(S.qts)?S.qts:(S.qts=[])}
-/* beta.53: a flat item (פאושל) always counts as quantity 1 - its quantity box is hidden, so an old value (3, or 0) must not multiply the price */
-function qtQ(x){return x.u==='job'?1:(+x.q||0)}
-function qtSum(q){var s=0;(q.it||[]).forEach(function(x){s+=c100(qtQ(x)*(+x.p||0))});s/=100;var v=S.vatOn?Math.round(s*vatR()*100)/100:0;return {sub:s,vat:v,tot:Math.round((s+v)*100)/100}}
+function qtSum(q){var s=0;(q.it||[]).forEach(function(x){s+=c100((+x.q||0)*(+x.p||0))});s/=100;var v=S.vatOn?Math.round(s*vatR()*100)/100:0;return {sub:s,vat:v,tot:Math.round((s+v)*100)/100}}
 function qtText(q){var c=cl(q.cid),m=qtSum(q),me=[S.fname,S.lname].filter(Boolean).join(' ');
-  var lines=(q.it||[]).filter(function(x){return x.d||+x.p}).map(function(x){var n=qtQ(x);return '• '+(x.d||'עבודה')+(x.u==='job'?'':' – '+n+' '+QU[x.u||'day']+' × '+nis(+x.p||0))+' = '+nis(Math.round(n*(+x.p||0)*100)/100)});
+  var lines=(q.it||[]).filter(function(x){return x.d||+x.p}).map(function(x){var n=+x.q||0;return '• '+(x.d||'עבודה')+(x.u==='job'?'':' – '+n+' '+QU[x.u||'day']+' × '+nis(+x.p||0))+' = '+nis(Math.round(n*(+x.p||0)*100)/100)});
   return 'שלום '+(c.name||'')+',\nהצעת מחיר מס׳ '+q.n+(q.t?' – '+q.t:'')+'\nתאריך: '+fmt(q.d)+'\n\n'+lines.join('\n')+'\n\n'+
     (S.vatOn?'סה״כ לפני מע״מ: '+nis(m.sub)+'\nמע״מ '+Math.round(vatR()*100)+'%: '+nis(m.vat)+'\nסה״כ כולל מע״מ: '+nis(m.tot):'סה״כ: '+nis(m.sub))+
     (q.v?'\nההצעה בתוקף עד '+fmt(q.v)+'.':'')+(q.note?'\n\n'+q.note:'')+(me?'\n\n'+me:'')+'\nתודה!'}
@@ -59,7 +57,7 @@ function qtSheet(cid,qid){var q=qid&&qtL().find(function(x){return x.id===qid});
     QT={id:0,n:qtL().reduce(function(a,x){return Math.max(a,+x.n||0)},0)+1,cid:cid,d:t,t:'',it:[{d:'',q:1,u:'day',p:c.rate||S.rate||0}],v:ds(v),note:'',st:'open'}}
   qtDraw()}
 function qtRead(){var q=QT;try{q.t=$('qtT').value.trim().slice(0,80);q.v=$('qtV').value;q.note=$('qtN').value.trim().slice(0,300);
-  q.it=[].map.call(document.querySelectorAll('#qtIt .qtI'),function(r){var u=r.querySelector('.qu').value;return {d:r.querySelector('.qd').value.trim().slice(0,80),q:u==='job'?1:Math.max(0,+r.querySelector('.qq').value||0),u:u,p:Math.max(0,+r.querySelector('.qp').value||0)}})}catch(e){}}
+  q.it=[].map.call(document.querySelectorAll('#qtIt .qtI'),function(r){return {d:r.querySelector('.qd').value.trim().slice(0,80),q:Math.max(0,+r.querySelector('.qq').value||0),u:r.querySelector('.qu').value,p:Math.max(0,+r.querySelector('.qp').value||0)}})}catch(e){}}
 function qtDraw(){var q=QT,c=cl(q.cid),m=qtSum(q),w=waNum(c.phone),t=qtText(q),uo=function(s){return Object.keys(QU).map(function(k){return '<option value="'+k+'"'+(s===k?' selected':'')+'>'+QU[k]+'</option>'}).join('')};CV=t;
   $('sheetBody').innerHTML='<b>הצעת מחיר מס׳ '+q.n+' ל'+esc(c.name)+'</b>'+
     '<label for="qtT">על מה ההצעה</label><input id="qtT" maxlength="80" value="'+qa(q.t)+'" placeholder="למשל: צביעת דירה 4 חדרים" onchange="qtUpd()">'+
