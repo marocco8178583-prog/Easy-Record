@@ -12,8 +12,7 @@ function makeSbDb(){
   function split(path){var i=path.indexOf('/');return [path.slice(0,i),path.slice(i+1)]}
   function typeOf(c){return TY[c]||'setting'}
   function snapOf(list,first){return {metadata:{fromCache:false,hasPendingWrites:false},docChanges:function(){return list.map(function(x){return {type:'added',doc:{id:x.id,data:function(){return x.data}}}})}}}
-  /* the periodic poll is skipped while the app is hidden (background tab / minimised PWA); 'online' and becoming visible poll at once */
-  var stopped=false;function loop(fn){var busy=false,run=async function(){if(busy||stopped)return;busy=true;try{await fn()}catch(e){}busy=false};run();timers.push(setInterval(function(){if(!document.hidden)run()},pollMs));window.addEventListener('online',run);document.addEventListener('visibilitychange',function(){if(!document.hidden)run()})}
+  var stopped=false;function loop(fn){var busy=false,run=async function(){if(busy||stopped)return;busy=true;try{await fn()}catch(e){}busy=false};run();timers.push(setInterval(run,pollMs));window.addEventListener('online',run);document.addEventListener('visibilitychange',function(){if(!document.hidden)run()})}
   return {
     collection:function(name){return {
       get:async function(){var a=await rows('type=eq.'+typeOf(name));return {empty:!a.length,docs:a.map(function(x){return {id:x.id,data:function(){return x.data}}})}},
