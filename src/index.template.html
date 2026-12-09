@@ -42,6 +42,7 @@
     <button class="full" id="gMf" onclick="gMfa()" hidden>אישור הקוד</button>
     <button class="full" id="gOt" onclick="gOtpSend()" hidden>שליחת קוד</button>
     <button class="full" id="gVf" onclick="gOtpVerify()" hidden>אישור הקוד וכניסה</button>
+    <small class="m" id="gHint" hidden aria-live="polite"></small>
     <div id="gVfL" hidden style="display:flex;justify-content:space-between;width:100%;gap:8px;font-size:15px"><a href="#" id="gRe" onclick="gOtpResend();return false">שליחה חוזרת</a><a href="#" onclick="gMode(OTP&&OTP.kind==='signup'?'up':'otp');return false">שינוי פרטים</a></div>
     <a href="#" id="gMfX" hidden onclick="gMode('in');return false">ביטול</a>
     <div id="gOA" hidden><button class="ghost full" id="gGoogle" onclick="gOAuth('google')" hidden>המשך עם Google</button><button class="ghost full" id="gApple" onclick="gOAuth('apple')" hidden>המשך עם Apple</button></div>
