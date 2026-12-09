@@ -62,6 +62,13 @@ const {chromium}=require('./pw'),path=require('path'),fs=require('fs'),URL='file
  ok('אין לקוחות עם תעריף משלהם: הודעה מתאימה, רק שורת ברירת המחדל, "עדכון תעריף ברירת המחדל"',r[0]===1&&r[1]==='לאף לקוח אין תעריף משלו – הלקוחות משתמשים בתעריף ברירת המחדל'&&r[2]==='עדכון תעריף ברירת המחדל'&&r[3]===578&&r[4]===400&&/ברירת המחדל עודכן/.test(r[5]||'')&&r[6]===550,JSON.stringify(r));
  r=await p.evaluate(()=>{RO=true;render();const h=$('rtBtn').hidden;rtSheet();const t=$('sheetBody').textContent,noForm=!$('rtV');closeS();RO=false;render();return [h,noForm,/צפייה בלבד/.test(t),$('rtBtn').hidden]});
  ok('במצב צפייה בלבד: הכפתור מוסתר והחלון לא נפתח',r[0]&&r[1]&&r[2]&&!r[3],JSON.stringify(r));
+ // QA follow-up: fixed amount is per day (hourly untouched); undo keeps an edit made after the raise
+ r=await p.evaluate(()=>{S.rate=550;S.hrate=70;S.clients=[{id:1,name:'א',rate:600,hrate:80},{id:2,name:'ב',rate:700},{id:3,name:'ג',hrate:100}];save();
+   rtSheet();$('rtFix').click();const v=$('rtV');v.value='50';v.oninput();const txt=$('rtL').textContent;$('rtGo').click();const c=id=>S.clients.find(x=>x.id===id);
+   const after=[c(1).rate,c(1).hrate,c(3).hrate,S.rate,S.hrate];c(2).rate=1000;S.rate=999;save();$('rtUndoB').click();
+   return {txt:/שעתי 80 ₪ \(ללא שינוי\)/.test(txt),after:after,undo:[c(1).rate,c(1).hrate,c(2).rate,S.rate,S.hrate,c(3).hrate,'rate' in c(3)]}});
+ ok('סכום קבוע: רק התעריף היומי עולה, השעתי לא משתנה (וכתוב "ללא שינוי")',r.txt&&JSON.stringify(r.after)==='[650,80,100,600,70]',JSON.stringify(r));
+ ok('ביטול לא מוחק שינוי שנעשה אחרי ההעלאה (1000 ו-999 נשארים), ולא מוסיף תעריף יומי ללקוח שעתי',JSON.stringify(r.undo)==='[600,80,1000,999,70,100,false]',JSON.stringify(r.undo));
  await p.close();
 
  // ===== 4. 360px, RTL =====

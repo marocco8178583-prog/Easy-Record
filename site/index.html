@@ -2708,6 +2708,8 @@ function holList(y,m){var b=$('holList');if(!b)return;var n=new Date(y,m+1,0).ge
    so a raise never rounds back down to the old rate. 0 / missing rate stays as it is. */
 function rateBump(v,mode,val,round){v=+v||0;val=+val||0;if(v<=0)return v;
   var r=mode==='fix'?v+val:v*(1+val/100);r=Math.round(r*100)/100;var st=+round===10?10:1;return Math.round(Math.ceil(r/st-1e-9)*st*100)/100}
+/* Fixed amount = per day: hourly rates stay as they are (+50 ₪ on an hourly 70 would be +71%). */
+function rateBumpK(v,k,mode,val,round){return mode==='fix'&&k==='hrate'?v:rateBump(v,mode,val,round)}
 function rateErr(mode,val){var s=String(val==null?'':val).trim(),n=+s;
   if(mode==='fix'){if(s===''||!isFinite(n)||n<1)return 'הזן סכום חיובי';if(n>100000)return 'הזן סכום עד 100,000';return ''}
   if(s===''||!isFinite(n)||n<1||n>100)return 'הזן אחוז בין 1 ל-100';return ''}
@@ -2715,12 +2717,14 @@ function rateClients(){return (S.clients||[]).filter(function(c){return c&&!c.ar
 /* apply to the chosen rows; returns what is needed to undo. sel: {def:true, '<client id>':true} */
 function rateApply(mode,val,round,sel){var u={def:null,cl:[]};
   if(sel.def&&((+S.rate||0)>0||(+S.hrate||0)>0)){u.def={rate:S.rate,hrate:S.hrate};
-    if((+S.rate||0)>0)S.rate=rateBump(S.rate,mode,val,round);if((+S.hrate||0)>0)S.hrate=rateBump(S.hrate,mode,val,round)}
-  rateClients().forEach(function(c){if(!sel[c.id])return;u.cl.push({id:c.id,rate:c.rate,hrate:c.hrate});
-    if((+c.rate||0)>0)c.rate=rateBump(c.rate,mode,val,round);if((+c.hrate||0)>0)c.hrate=rateBump(c.hrate,mode,val,round)});
+    if((+S.rate||0)>0)S.rate=rateBumpK(S.rate,'rate',mode,val,round);if((+S.hrate||0)>0)S.hrate=rateBumpK(S.hrate,'hrate',mode,val,round);u.def.nr=S.rate;u.def.nh=S.hrate}
+  rateClients().forEach(function(c){if(!sel[c.id])return;var x={id:c.id,rate:c.rate,hrate:c.hrate};u.cl.push(x);
+    if((+c.rate||0)>0)c.rate=rateBumpK(c.rate,'rate',mode,val,round);if((+c.hrate||0)>0)c.hrate=rateBumpK(c.hrate,'hrate',mode,val,round);x.nr=c.rate;x.nh=c.hrate});
   return u}
-function rateUndoApply(u){if(!u)return;if(u.def){S.rate=u.def.rate;S.hrate=u.def.hrate}
-  u.cl.forEach(function(x){var c=(S.clients||[]).find(function(y){return y.id===x.id});if(!c)return;c.rate=x.rate;if(x.hrate===undefined)delete c.hrate;else c.hrate=x.hrate})}
+/* Undo restores a rate only if it still holds the value this raise set, so an edit made since (here or synced from another device) is kept. */
+function rateUndoApply(u){if(!u)return;if(u.def){if(S.rate===u.def.nr)S.rate=u.def.rate;if(S.hrate===u.def.nh)S.hrate=u.def.hrate}
+  u.cl.forEach(function(x){var c=(S.clients||[]).find(function(y){return y.id===x.id});if(!c)return;
+    if(c.rate===x.nr){if(x.rate===undefined)delete c.rate;else c.rate=x.rate}if(c.hrate===x.nh){if(x.hrate===undefined)delete c.hrate;else c.hrate=x.hrate}})}
 
 /* ---------- UI ---------- */
 var RT=null,RTU=null;
@@ -2731,7 +2735,7 @@ function rtSeg(id,on,t,fn){return '<button type="button" id="'+id+'" class="'+(o
 function rtDraw(){var r=RT,cu=rtCur();
   $('sheetBody').innerHTML='<b>העלאת תעריף ללקוחות</b><small class="m">התעריף החדש יחול על ימי עבודה שתרשום מעכשיו.</small>'+
     '<div class="tabs" role="group" aria-label="סוג ההעלאה" style="margin:0">'+rtSeg('rtPct',r.mode==='pct','באחוזים',"rtMode('pct')")+rtSeg('rtFix',r.mode==='fix','בסכום קבוע ('+esc(cu)+')',"rtMode('fix')")+'</div>'+
-    '<div><label for="rtV" style="margin-top:0">'+(r.mode==='fix'?'כמה '+esc(cu)+' להוסיף לכל תעריף':'כמה אחוזים להוסיף')+'</label>'+
+    '<div><label for="rtV" style="margin-top:0">'+(r.mode==='fix'?'כמה '+esc(cu)+' להוסיף לכל תעריף יומי (תעריף שעתי לא משתנה)':'כמה אחוזים להוסיף')+'</label>'+
     '<input id="rtV" type="number" inputmode="decimal" min="1" max="'+(r.mode==='fix'?100000:100)+'" step="any" value="'+esc(r.val)+'" aria-describedby="rtE" oninput="rtUpd()">'+
     '<small id="rtE" class="owe" role="alert" style="display:block;margin-top:4px" hidden></small></div>'+
     '<div><label id="rtRL" style="margin-top:0">עיגול כלפי מעלה</label><div class="tabs" role="group" aria-labelledby="rtRL" style="margin:0">'+rtSeg('rtR1',+r.round!==10,'לשקל',"rtRound(1)")+rtSeg('rtR10',+r.round===10,'ל-10 '+esc(cu),"rtRound(10)")+'</div></div>'+
@@ -2745,9 +2749,9 @@ function rtMode(m){if(!RT||RT.mode===m)return;RT.mode=m;RT.val=m==='fix'?'50':'5
 function rtRound(n){if(!RT)return;RT.round=n;['rtR1','rtR10'].forEach(function(id){var b=$(id),on=(id==='rtR10')===(n===10);if(b){b.className=on?'on':'';b.setAttribute('aria-pressed',on?'true':'false')}});rtUpd()}
 function rtTog(el){if(!RT)return;RT.sel[el.dataset.k]=el.checked;rtBtn()}
 function rtLine(o,mode,val,round){var p=[],ok=!rateErr(mode,val);
-  [['rate','יומי'],['hrate','שעתי']].forEach(function(x){var v=+o[x[0]]||0;if(v>0)p.push(x[1]+' '+nis(v)+(ok?' ← '+nis(rateBump(v,mode,val,round)):''))});return p.join(' · ')}
+  [['rate','יומי'],['hrate','שעתי']].forEach(function(x){var v=+o[x[0]]||0;if(v>0)p.push(x[1]+' '+nis(v)+(ok?(mode==='fix'&&x[0]==='hrate'?' (ללא שינוי)':' ← '+nis(rateBumpK(v,x[0],mode,val,round))):''))});return p.join(' · ')}
 function rtRow(k,name,line,on,dis){return '<label style="display:flex;gap:10px;align-items:center;min-height:44px;margin:0;padding:6px 0;border-bottom:1px solid var(--line);color:var(--ink);cursor:pointer">'+
-  '<input type="checkbox" data-k="'+k+'" style="width:22px;height:22px;flex:none;margin:0"'+(on?' checked':'')+(dis?' disabled':'')+' onchange="rtTog(this)">'+
+  '<input type="checkbox" data-k="'+k+'" style="width:22px;height:22px;flex:none;margin:0;accent-color:var(--brand)"'+(on?' checked':'')+(dis?' disabled':'')+' onchange="rtTog(this)">'+
   '<span style="min-width:0;flex:1;overflow-wrap:anywhere"><b>'+name+'</b><br><small class="m">'+line+'</small></span></label>'}
 function rtUpd(){var r=RT;if(!r)return;var v=$('rtV');if(v)r.val=v.value;var e=rateErr(r.mode,r.val),eb=$('rtE');
   if(eb){eb.textContent=e;eb.hidden=!e}if(v)v.setAttribute('aria-invalid',e?'true':'false');
