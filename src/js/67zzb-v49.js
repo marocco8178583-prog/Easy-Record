@@ -89,9 +89,26 @@ function qtWork(){qtRead();var q=QT,m=qtSum(q),d=($('qtD')||{}).value||today();i
   /* beta.50: no work day of 0 (the quote would not be saved, so it could be registered again); never twice */
   if(q.eid&&S.entries.some(function(x){return x.id===q.eid}))return info('ההצעה כבר נרשמה כעבודה');
   if(!(m.sub>0)){var er=$('qtErr');if(er)er.textContent='צריך לפחות פריט אחד עם מחיר';return}
-  var amt=S.vatOn&&S.vatInc==='inc'?m.tot:m.sub,days=q.it.filter(function(x){return x.u==='day'}).reduce(function(a,x){return a+(+x.q||0)},0)||1;
+  var amt=qtAmt(q),days=q.it.filter(function(x){return x.u==='day'}).reduce(function(a,x){return a+(+x.q||0)},0)||1;
   var e={id:Date.now(),cid:q.cid,date:d,days:r2(days),rate:Math.round(amt/days*100)/100,amount:amt,receipt:false,note:('הצעת מחיר מס׳ '+q.n+(q.t?': '+q.t:'')).slice(0,120)};
   S.entries.push(e);q.eid=e.id;q.st='ok';qtSave();closeS();render();okSave('נרשם כעבודה: '+nis(amt))}
+
+/* the amount a quote is worth as work: what qtWork records (with VAT only when income is entered including VAT) */
+function qtAmt(q){var m=qtSum(q);return S.vatOn&&S.vatInc==='inc'?m.tot:m.sub}
+/* beta.55: open quotes on the pay screen. ok = approved and not yet recorded as work; open = waiting for an answer.
+   Skips rejected, recorded (eid) and quotes whose client was deleted (archived clients still count). Newest first. */
+function qtPipe(){var ok=[],open=[],okSum=0,openSum=0,ids={};(S.clients||[]).forEach(function(c){ids[c.id]=1});
+  qtL().forEach(function(q){if(!q||!ids[q.cid]||q.eid)return;var st=q.st||'open';if(st==='ok'){ok.push(q);okSum+=c100(qtAmt(q))}else if(st==='open'){open.push(q);openSum+=c100(qtAmt(q))}});
+  var by=function(a,b){return (+b.n||0)-(+a.n||0)||(+b.id||0)-(+a.id||0)};ok.sort(by);open.sort(by);
+  return {ok:ok,open:open,okSum:okSum/100,openSum:openSum/100}}
+var QTPX={};
+function rQtPipe(){var b=$('qtPipe');if(!b)return;var p=qtPipe(),t=today();if(!p.ok.length&&!p.open.length){b.hidden=true;b.innerHTML='';return}
+  var row=function(q,w){var c=cl(q.cid),x=w&&q.v&&q.v<t;return '<div class="top qtPRow" style="margin:6px 0;gap:8px"><small style="min-width:0;overflow-wrap:anywhere">'+esc(c.name)+' · מס׳ '+(+q.n||0)+(q.t?' · '+esc(q.t):'')+' · <b style="white-space:nowrap">'+nis(qtAmt(q))+'</b>'+(x?' · <span class="owe" style="white-space:nowrap">פג תוקף</span>':'')+'</small>'+
+    '<button class="ghost" style="width:auto;flex:none;padding:4px 12px;min-height:44px" onclick="qtSheet('+(+q.cid)+','+(+q.id)+')">פתיחה</button></div>'};
+  var grp=function(k,l,label,sum,hint){if(!l.length)return '';var all=QTPX[k]||l.length<=5,sh=all?l:l.slice(0,5);
+    return '<div id="qtP_'+k+'" style="margin:4px 0 10px"><b><span>'+label+'</span>: '+l.length+' · <span style="white-space:nowrap"><span>סה״כ</span> '+nis(sum)+'</span></b>'+(hint?'<small class="m" style="display:block">'+hint+'</small>':'')+
+      sh.map(function(q){return row(q,k==='open')}).join('')+(all?'':'<button class="ghost full" style="margin-top:4px" onclick="QTPX.'+k+'=1;rQtPipe()"><span>ועוד</span> '+(l.length-5)+'</button>')+'</div>'};
+  b.hidden=false;b.innerHTML='<h2>הצעות מחיר פתוחות</h2><div class="card">'+grp('ok',p.ok,'אושרו – עוד לא נרשמו כעבודה',p.okSum,'אחרי שהעבודה בוצעה, פותחים את ההצעה ולוחצים "רישום כעבודה".')+grp('open',p.open,'ממתינות לתשובה',p.openSum,'')+'</div>'}
 
 /* ---------- 3. holidays in the calendar (Israel) ---------- */
 function hebP(d){try{var p=new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'long',day:'numeric'}).formatToParts(d),mo='',n=0;p.forEach(function(x){if(x.type==='month')mo=x.value;if(x.type==='day')n=parseInt(x.value,10)});return {m:mo,n:n}}catch(e){return null}}
