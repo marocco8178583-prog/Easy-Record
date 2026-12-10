@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Easy Record · יומן שכר</title>
-<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.55">
+<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.56">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Easy Record">
 <meta name="theme-color" content="#12302d">
 <script src="config.js" onerror="void 0"></script>
-<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.55">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.55">
+<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.56">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.56">
 <script>
 /*!
 
@@ -553,7 +553,7 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
     <b>מה חשוב לנו</b>
     <ul><li>פשוט וברור, בלי מונחים של רואי חשבון.</li><li>הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.</li><li>עברית מלאה, מימין לשמאל, ומותאם לטלפון.</li><li>ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.</li></ul>
     <small class="m" style="display:block">חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.</small>
-    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.55</bdi></small></div>
+    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.56</bdi></small></div>
   <div class="card"><b>פרטיות ותנאים</b><small class="m" style="display:block;margin:4px 0 8px">טיוטות לבדיקה משפטית. הן עדיין לא נבדקו על ידי עורך דין.</small><div class="acts"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות (טיוטה)</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">תנאי שימוש (טיוטה)</a></div></div>
   <div class="card"><a class="btn ghost" id="payLnk2" href="https://app.sumit.co.il" target="_blank" rel="noopener">פתיחת סאמיט</a>
     <div class="acts"><button class="ghost" onclick="wipe()">מחיקת כל הנתונים</button></div></div>
@@ -575,7 +575,7 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 </nav>
 <script>
 /* ===== module: 00-core.js ===== */
-var APP_VER='5.0.0-beta.55',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
+var APP_VER='5.0.0-beta.56',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entries){try{S=JSON.parse(localStorage.getItem(LEGACY_KEY))}catch(e){S=null}}
 if(!S||!S.entries)S={rate:600,entries:[],clients:[]};
@@ -807,8 +807,11 @@ async function aFetch(path,method,body,token){var r,ct=typeof tsNeeds==='functio
 var AREF=null;
 function aRefresh(oldTok){var cur=aGet();if(cur&&cur.access_token&&oldTok&&cur.access_token!==oldTok)return Promise.resolve(cur);if(AREF)return AREF;
   AREF=(async function(){try{var s=aGet();if(!s||!s.refresh_token)return null;var r=await aFetch('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:s.refresh_token});
-    var ns=r.ok&&aSess(r.data);if(!ns){var now=aGet();return now&&now.access_token!==s.access_token?now:null}if(!ns.user||!ns.user.id)ns.user=s.user;aSet(ns);return ns}
+    var ns=r.ok&&aSess(r.data);if(!ns){var now=aGet();if(now&&now.access_token!==s.access_token)return now;if(!r.net&&r.status>=400&&r.status<500&&r.status!==429)aDead();return null}if(!ns.user||!ns.user.id)ns.user=s.user;aSet(ns);return ns}
     finally{setTimeout(function(){AREF=null},0)}})();return AREF}
+/* The server ended this sign-in (e.g. signed out on another device) and renewal got a definite 4xx: stop syncing and ask to sign in again.
+   Unlike aOut, local data, pending changes and the device owner stay as they are; after signing in to the same account they sync as usual. (beta.56) */
+function aDead(){if(!aGet())return;aSet(null);try{stopSb()}catch(e){}try{renderAcct()}catch(e){}gShow(true);gErr('החיבור לחשבון הסתיים (למשל אחרי יציאה במכשיר אחר). צריך להתחבר שוב. הנתונים במכשיר נשמרו ויסתנכרנו אחרי הכניסה.')}
 function aErr(r){if(r.net)return navigator.onLine===false?'אין חיבור לאינטרנט. נסה שוב כשיש חיבור.':'שרת החשבונות לא זמין כרגע. אפשר להמשיך לעבוד במכשיר, והנתונים יסתנכרנו כשהשרת יחזור. אם זה נמשך, פנה למנהל האפליקציה.';if(r.status>=500||r.status===503||r.status===540)return 'שרת החשבונות לא זמין כרגע (שגיאה '+r.status+'). נסה שוב בעוד כמה דקות.';var c=(r.data.error_code||r.data.code||'')+'',m=(r.data.msg||r.data.message||r.data.error_description||'')+'';
   if(/captcha/i.test(c+m))return 'בדיקת האבטחה ("אני לא רובוט") נכשלה או שפג תוקפה. השלם אותה שוב ונסה שוב.';
   if(r.status===429||/rate|too many/i.test(c+m))return 'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.';
