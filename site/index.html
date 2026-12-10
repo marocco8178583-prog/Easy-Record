@@ -271,6 +271,8 @@ html[lang=he]:not([data-nav]) nav{gap:0;padding:6px 4px;left:6px;right:6px}
 html[lang=he]:not([data-nav]) nav button{font-size:11px;letter-spacing:-.2px}
 html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52px;margin:-18px 2px 0}
 }
+/* ≤340px: a bit smaller so "לוח שנה" fits a 40px button with wider fallback fonts too (Arial/DejaVu when Rubik isn't loaded) */
+@media (max-width:340px){html[lang=he]:not([data-nav]) nav button{font-size:10.5px;letter-spacing:-.3px}}
 </style>
 </head>
 <body>
