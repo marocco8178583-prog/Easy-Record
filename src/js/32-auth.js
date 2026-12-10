@@ -13,8 +13,11 @@ async function aFetch(path,method,body,token){var r,ct=typeof tsNeeds==='functio
 var AREF=null;
 function aRefresh(oldTok){var cur=aGet();if(cur&&cur.access_token&&oldTok&&cur.access_token!==oldTok)return Promise.resolve(cur);if(AREF)return AREF;
   AREF=(async function(){try{var s=aGet();if(!s||!s.refresh_token)return null;var r=await aFetch('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:s.refresh_token});
-    var ns=r.ok&&aSess(r.data);if(!ns){var now=aGet();return now&&now.access_token!==s.access_token?now:null}if(!ns.user||!ns.user.id)ns.user=s.user;aSet(ns);return ns}
+    var ns=r.ok&&aSess(r.data);if(!ns){var now=aGet();if(now&&now.access_token!==s.access_token)return now;if(!r.net&&r.status>=400&&r.status<500&&r.status!==429)aDead();return null}if(!ns.user||!ns.user.id)ns.user=s.user;aSet(ns);return ns}
     finally{setTimeout(function(){AREF=null},0)}})();return AREF}
+/* The server ended this sign-in (e.g. signed out on another device) and renewal got a definite 4xx: stop syncing and ask to sign in again.
+   Unlike aOut, local data, pending changes and the device owner stay as they are; after signing in to the same account they sync as usual. (beta.56) */
+function aDead(){if(!aGet())return;aSet(null);try{stopSb()}catch(e){}try{renderAcct()}catch(e){}gShow(true);gErr('החיבור לחשבון הסתיים (למשל אחרי יציאה במכשיר אחר). צריך להתחבר שוב. הנתונים במכשיר נשמרו ויסתנכרנו אחרי הכניסה.')}
 function aErr(r){if(r.net)return navigator.onLine===false?'אין חיבור לאינטרנט. נסה שוב כשיש חיבור.':'שרת החשבונות לא זמין כרגע. אפשר להמשיך לעבוד במכשיר, והנתונים יסתנכרנו כשהשרת יחזור. אם זה נמשך, פנה למנהל האפליקציה.';if(r.status>=500||r.status===503||r.status===540)return 'שרת החשבונות לא זמין כרגע (שגיאה '+r.status+'). נסה שוב בעוד כמה דקות.';var c=(r.data.error_code||r.data.code||'')+'',m=(r.data.msg||r.data.message||r.data.error_description||'')+'';
   if(/captcha/i.test(c+m))return 'בדיקת האבטחה ("אני לא רובוט") נכשלה או שפג תוקפה. השלם אותה שוב ונסה שוב.';
   if(r.status===429||/rate|too many/i.test(c+m))return 'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.';
