@@ -23,7 +23,7 @@ function stmtSheet(cid,ym){var c=cl(cid),ms=stmtMonths(cid);if(!ms.length)return
 /* ---------- receipt details for one payment (copy field by field into Sumit or another receipts app) ---------- */
 function rcpFields(p){var c=cl(p.cid),ds=(p.alloc||[]).map(function(a){return S.entries.find(function(e){return e.id===a.eid})}).filter(Boolean).sort(function(a,b){return a.date.localeCompare(b.date)});
   var f=[['שם הלקוח',c.name||'']];if(c.phone)f.push(['טלפון',c.phone]);if(c.email)f.push(['אימייל',c.email]);
-  f.push(['סכום',String(Math.round(p.amount*100)/100)],['תאריך התשלום',fmt(p.date)],['אמצעי תשלום',p.method||'כללי'],
+  f.push(['סכום',String(Math.round(p.amount*100)/100)]);if(+p.wh>0)f.push(['ניכוי מס במקור',nis(p.wh)],['התקבל בפועל',nis(r2(p.amount-p.wh))]);f.push(['תאריך התשלום',fmt(p.date)],['אמצעי תשלום',p.method||'כללי'],
     ['תיאור',ds.length?'עבודה '+(ds.length===1?'בתאריך ':'בתאריכים ')+ds.map(function(e){return fmt(e.date)}).join(', '):'תשלום עבור עבודה']);return {f:f,ds:ds}}
 var RCPF=[];
 function rcpSheet(pid){var p=S.pays.find(function(x){return x.id===pid});if(!p)return;var r=rcpFields(p),u=/^https:\/\/[^\s"'<>]+$/.test(S.payUrl||'')?S.payUrl:'https://app.sumit.co.il',n=(S.payName||'סאמיט').slice(0,30),

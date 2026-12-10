@@ -1,6 +1,6 @@
 /* Easy Record service worker. Cache name carries the version; user data lives in IndexedDB/localStorage and is never touched here. */
-const V='5.0.0-beta.56',CACHE='er-shell-'+V;
-const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png?v=5.0.0-beta.56','./icons/icon-512.png?v=5.0.0-beta.56','./icons/icon-maskable-512.png?v=5.0.0-beta.56','./icons/apple-touch-icon.png?v=5.0.0-beta.56'];
+const V='5.0.0-beta.57',CACHE='er-shell-'+V;
+const SHELL=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png?v=5.0.0-beta.57','./icons/icon-512.png?v=5.0.0-beta.57','./icons/icon-maskable-512.png?v=5.0.0-beta.57','./icons/apple-touch-icon.png?v=5.0.0-beta.57'];
 /* Network-first with a timeout: on a stalled connection (weak signal, captive wifi) a fetch may never fail, so after TO ms we serve the cached copy if there is one.
    The network response still updates the cache in the background. No cached copy (first visit) -> keep waiting for the network. Network error -> cache, as before.
    Once a request has timed out, the next ones (config.js right after the page) don't wait again for 15s, so the app shows in ~3s instead of 3s per file. */
