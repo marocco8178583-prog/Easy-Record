@@ -27,7 +27,7 @@ function accData(y){var r=accRange(y),c2=function(n){return Math.round((+n||0)*1
     ['ימי עבודה',c2(D)],['רישומי עבודה',es.length],['תשלומים',ps.length],['הוצאות',xs.length],['קבלות מצורפות',rc.length],[],
     ['סיכום פנימי מתוך האפליקציה. זה לא דוח חשבונאי ולא ייעוץ מס.']]);
   var inc=[['תאריך','לקוח','ימים','שעות','סכום','שולם','יתרה','הערה']].concat(es.map(function(e){var h=eh(e);return [e.date,cl(e.cid).name,+e.days||0,h?+h.toFixed(2):'',c2(e.amount),c2(e.pa),c2(e.bl),e.note||'']}),[[],['סה״כ','','',  '',T/100,'',B/100,'']]);
-  var pay=[['תאריך','לקוח','סכום','אופן תשלום','הערה']].concat(ps.map(function(p){return [p.date,cl(p.cid).name,c2(p.amount),p.method||'',p.note||'']}),[[],['סה״כ','',P/100,'','']]);
+  var W=ps.reduce(function(s,p){return s+c100(p.wh)},0),pay=[['תאריך','לקוח','סכום','אופן תשלום','הערה','ניכוי מס במקור']].concat(ps.map(function(p){return [p.date,cl(p.cid).name,c2(p.amount),p.method||'',p.note||'',+p.wh>0?c2(p.wh):'']}),[[],['סה״כ','',P/100,'','',W?W/100:'']]);
   var exp=[['תאריך','קטגוריה','סכום','לקוח','הערה','קבלה']].concat(xs.map(function(x){return [x.date,x.cat||'אחר',c2(x.amount),x.cid?cl(x.cid).name:'',x.note||'',xr[x.id]?'כן'+(xr[x.id]>1?' ('+xr[x.id]+')':''):'']}),[[],['סה״כ','',X/100,'','','']]);
   var ck=Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]}),byCat=[['קטגוריה','סכום','אחוז']].concat(ck.map(function(k){return [k,cat[k]/100,X?Math.round(cat[k]/X*1000)/10:0]}),[[],['סה״כ',X/100,X?100:0]]);
   var lk=Object.keys(cli).sort(function(a,b){return cli[b].t-cli[a].t}),byCli=[['לקוח','ימי עבודה','הכנסות לפי עבודה','תקבולים']].concat(lk.map(function(k){var o=cli[k];return [cl(+k).name,c2(o.d),o.t/100,o.p/100]}));

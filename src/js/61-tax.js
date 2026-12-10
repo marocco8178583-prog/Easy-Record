@@ -34,13 +34,13 @@ function taxInfo(){var now=new Date(),y=now.getFullYear(),r={s:new Date(y,0,1),e
   if(S.cb==='paid')S.pays.forEach(function(p){if(inR(p.date))inc+=nI(p.amount)});else S.entries.forEach(function(e){if(inR(e.date))inc+=nI(e.amount)});
   (S.expenses||[]).forEach(function(x){if(inR(x.date))exp+=nX(x)});
   var prof=Math.max(inc-exp,0),mo=Math.min(Math.max((now-r.s)/(864e5*30.44),1),12),  // at least one month, so early-year numbers don't explode
-      P=prof/mo*12,c=taxCalc(P,taxPts(),tr.R),sofar=c.total*mo/12,paid=taxPaidY(y);
-  return {inc:inc,exp:exp,prof:prof,P:P,c:c,sofar:sofar,month:c.total/12,rate:P?c.total/P*100:0,r:r,tr:tr,paid:paid,left:Math.max(sofar-paid,0)}}
+      P=prof/mo*12,c=taxCalc(P,taxPts(),tr.R),sofar=c.total*mo/12,wh=typeof whY==='function'?whY(y):0,paid=taxPaidY(y)+wh;
+  return {inc:inc,exp:exp,prof:prof,P:P,c:c,sofar:sofar,month:c.total/12,rate:P?c.total/P*100:0,r:r,tr:tr,paid:paid,wh:wh,left:Math.max(sofar-paid,0)}}
 function taxCard(){if(S.txOn===false)return '';var t=taxInfo(),y=t.r.s.getFullYear(),c=t.c;
   var row=function(l,v,cls){return '<div class="top" style="margin:4px 0"><small class="m">'+l+'</small><b'+(cls?' class="'+cls+'"':'')+'>'+nis(v)+'</b></div>'};
   return '<h2>כמה לשים בצד למס</h2><div class="card" id="taxCard"><div class="top"><div><small class="m">שנת מס '+y+' · עד היום</small><div class="amt" style="font-size:26px">'+nis(Math.round(t.sofar))+'</div></div><div class="l"><b style="font-size:22px">'+nis(Math.round(t.month))+'</b><br><small class="m">בערך לחודש</small></div></div>'+
     (t.tr.stale?'<p id="taxStale" class="owe" style="margin:6px 0"><small>'+taxStaleMsg(y,t.tr.y)+'</small></p>':'')+
-    (t.paid?'<div id="taxPaidBox">'+row('מקדמות ששולמו השנה',Math.round(t.paid))+row('נשאר לשים בצד עד היום',Math.round(t.left),'owe')+'</div>':'')+
+    (t.paid?'<div id="taxPaidBox">'+row('מקדמות ששולמו השנה',Math.round(t.paid))+(t.wh?'<small class="m" id="taxWh" style="display:block;margin:-2px 0 4px">מתוכן ניכוי מס במקור מלקוחות: '+nis(Math.round(t.wh))+'</small>':'')+row('נשאר לשים בצד עד היום',Math.round(t.left),'owe')+'</div>':'')+
     (t.prof?row('רווח עד היום (הכנסות פחות הוצאות)',Math.round(t.prof))+row('צפי רווח לשנה בקצב הנוכחי',Math.round(t.P))+
       '<div style="border-top:1px solid var(--bg);margin:8px 0"></div><small class="m">פירוט לשנה שלמה:</small>'+
       row('מס הכנסה',Math.round(c.it))+row('ביטוח לאומי',Math.round(c.ni))+row('מס בריאות',Math.round(c.hi))+
