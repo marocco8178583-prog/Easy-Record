@@ -41,7 +41,28 @@ function mergeInto(n,opt){opt=opt||{};n.debts=n.debts||[];n.expenses=n.expenses|
     else if((r.up||0)>(l.up||0)){arr[arr.indexOf(l)]=Object.assign({},cont(r),{cr:l.cr,up:l.up,ver:l.ver,bv:l.bv,_h:l._h});st.upd++}
     else st.keep++})});
   if(n.settings&&!S.sv)SETK.forEach(function(k){if(n.settings[k]!==undefined)S[k]=n.settings[k]});
+  else if(n.settings)st.setAdd=mergeSetLists(n.settings);
   if(n.idmap&&Object.keys(n.idmap).length)remapReceipts(n.idmap);return st}
+/* beta.54: when this device already has settings (S.sv), a merge restore keeps the simple settings (rate, theme...) as they are,
+   but the lists kept inside the settings are merged: items missing here are added, nothing here is overwritten or removed.
+   txPaid / pnDep [{id,d,a,k}]: same id, or same date+amount+kind (re-entered by hand) = already here.
+   qts [{id,n,...}]: same id = already here; a restored quote whose number is taken gets the next free number.
+   offD {date: kind}: dates missing here are added; a date already marked keeps its local kind. Returns how many items were added. */
+function mergeSetLists(ns){var add=0;
+  ['txPaid','pnDep'].forEach(function(k){var src=ns[k];if(!Array.isArray(src))return;var cur=Array.isArray(S[k])?S[k].slice():[],ch=false;
+    src.forEach(function(x){if(!x||typeof x!=='object')return;
+      if(cur.some(function(y){return y&&((x.id!=null&&y.id===x.id)||(y.d===x.d&&+y.a===+x.a&&(y.k||'')===(x.k||'')))}))return;
+      cur.push(Object.assign({},x));ch=true;add++});
+    if(ch)S[k]=cur});
+  if(Array.isArray(ns.qts)){var q=Array.isArray(S.qts)?S.qts.slice():[],qc=false;
+    ns.qts.forEach(function(x){if(!x||typeof x!=='object'||q.some(function(y){return y&&y.id===x.id}))return;var o=JSON.parse(JSON.stringify(x));
+      if(q.some(function(y){return y&&+y.n===+o.n}))o.n=q.reduce(function(a,y){return Math.max(a,+(y&&y.n)||0)},0)+1;
+      q.push(o);qc=true;add++});
+    if(qc)S.qts=q}
+  if(ns.offD&&typeof ns.offD==='object'&&!Array.isArray(ns.offD)){var od=Object.assign({},(S.offD&&typeof S.offD==='object'&&!Array.isArray(S.offD))?S.offD:{}),oc=false;
+    Object.keys(ns.offD).forEach(function(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||od[d]!==undefined||!ns.offD[d])return;od[d]=ns.offD[d];oc=true;add++});
+    if(oc)S.offD=od}
+  return add}
 function replaceWith(n){n.debts=n.debts||[];n.expenses=n.expenses||[];n.projects=n.projects||[];n.tasks=n.tasks||[];var st={add:0,upd:0,same:0,del:0};
   [['c','clients'],['e','entries'],['p','pays'],['t','sessions'],['d','debts'],['x','expenses'],['j','projects'],['k','tasks']].forEach(function(x){var t=x[0],ids={},arr=arrOf(t);n[x[1]].forEach(function(r){ids[r.id]=1});
     arr.slice().forEach(function(l){if(!ids[l.id]){tombAdd(t,l);arr.splice(arr.indexOf(l),1);st.del++}});
@@ -83,7 +104,7 @@ function impPrepare(n,label,zip){IMPD={n:n,zip:zip||null};var d=diffImport(n),L=
 function impGo(mode){var D=IMPD;if(!D)return;if(mode==='replace'){cf('החלפה מלאה תמחק את כל הנתונים הקיימים ('+S.entries.length+' ימי עבודה, '+S.clients.length+' לקוחות) ותחליף אותם בגיבוי. המחיקה תסונכרן גם למכשירים אחרים. להמשיך?',function(){impRun(D,'replace')});return}impRun(D,'merge')}
 async function impRun(D,mode){var snap=JSON.stringify(S),added=[];
   try{bak(true);var st=mode==='replace'?replaceWith(D.n):mergeInto(D.n),rs=await restoreReceipts(D.n,D.zip,mode,added);derive();save();render();setVals();applyTheme();var iss=integrity();
-    info((mode==='replace'?'ההחלפה הושלמה. ':'המיזוג הושלם. ')+'נוספו '+st.add+' רשומות, עודכנו '+st.upd+', זהות '+st.same+(st.del?', נמחקו '+st.del:'')+'.'+(rs.add||rs.missing?' קבלות: נוספו '+rs.add+(rs.missing?', חסרות '+rs.missing:'')+'.':'')+(rs.keptLocal?' '+rs.keptLocal+' קבלות מקומיות שאינן בגיבוי נשמרו.':'')+(iss.length?' ⚠️ '+iss.length+' אזהרות תקינות.':''))}
+    info((mode==='replace'?'ההחלפה הושלמה. ':'המיזוג הושלם. ')+'נוספו '+st.add+' רשומות, עודכנו '+st.upd+', זהות '+st.same+(st.del?', נמחקו '+st.del:'')+'.'+(st.setAdd?' חזרו '+st.setAdd+' פריטים מההגדרות (מקדמות, הפקדות, הצעות מחיר, ימי חופש).':'')+(rs.add||rs.missing?' קבלות: נוספו '+rs.add+(rs.missing?', חסרות '+rs.missing:'')+'.':'')+(rs.keptLocal?' '+rs.keptLocal+' קבלות מקומיות שאינן בגיבוי נשמרו.':'')+(iss.length?' ⚠️ '+iss.length+' אזהרות תקינות.':''))}
   catch(e){try{var o=JSON.parse(snap);o.pays=o.pays||[];o.tomb=o.tomb||{};o.conf=o.conf||{};S=o;added.forEach(function(id){tx('readwrite',function(s){return s.delete(id)});R=R.filter(function(r){return r.id!==id})});derive();persist();render();setVals();applyTheme()}catch(e2){}
     info('הייבוא נכשל והנתונים הקודמים שוחזרו ללא שינוי: '+e.message)}IMPD=null}
 function applyImp(t){try{impPrepare(normalizeImport(clean(JSON.parse(t))),'ייבוא מהדבקה')}catch(e){info('הגיבוי לא תקין: '+e.message)}}
