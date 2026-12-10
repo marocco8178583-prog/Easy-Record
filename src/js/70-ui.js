@@ -197,7 +197,7 @@ $('nav').onclick=function(e){var b=e.target.closest('button');if(b&&b.id==='pwrB
 $('ftabs').onclick=function(e){if(e.target.dataset.f){filt=e.target.dataset.f;render()}};
 function render(){try{if(!NOSAVE&&expRecur())setTimeout(save,0)}catch(e){}try{derive()}catch(e){}try{if(tab==='cal')setTimeout(rDayView,0)}catch(e){}try{remCheck()}catch(e){}try{if(typeof ddCheck==='function')ddCheck()}catch(e){}try{if(typeof arCheck==='function')arCheck()}catch(e){}try{if(typeof yeCheck==='function')yeCheck()}catch(e){}try{if(typeof bkCheck==='function')bkCheck()}catch(e){}try{rDebts()}catch(e){}$('roBan').hidden=!RO;renderCfb();renderStatus();['pay','dash','cal','clock','cli','set'].forEach(function(v){$('v-'+v).hidden=v!==tab});
   [].forEach.call($('nav').children,function(b){if(b.id==='pwrB')return;b.className=b.dataset.t===tab?'on':''});try{pwrSync()}catch(e){}
-  if(tab==='pay'){rPay();rMon();rOd();rCapB()}if(tab==='cal')rCal();if(tab==='cli')rCli();if(tab==='set')rSet();if(tab==='dash')rDash();if(tab==='clock')rClock();clkTick()}
+  if(tab==='pay'){rPay();rMon();rOd();rCapB();try{rQtPipe()}catch(e){}}if(tab==='cal')rCal();if(tab==='cli')rCli();if(tab==='set')rSet();if(tab==='dash')rDash();if(tab==='clock')rClock();clkTick()}
 /* Keep what the user is typing. Background re-renders (cloud sync, polling, timers) rebuild screens from saved data; without this, a half-edited field
    (e.g. a client's rate changed from 600 to 300 but not yet saved) jumped back to the saved value and the client form reset.
    Fields the user changed are remembered until the user presses any button (the button's own handler reads them first) or switches screen. */

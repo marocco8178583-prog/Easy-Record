@@ -232,3 +232,14 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 .iconbtn{min-height:44px!important;width:44px}
 #vcBtn{flex:none;min-width:44px}
 #syn{text-wrap:balance}
+/* beta.55: Hebrew bottom nav on narrow phones — keep each label on one line ("לוח שנה" wrapped at 360px and grew the bar),
+   give all buttons equal widths (min-width:0 beats flex's min-width:auto) and tighten spacing below 375px.
+   Hebrew + bottom bar only: other languages have longer labels and keep the old wrapping behavior. */
+html[lang=he]:not([data-nav]) nav button{white-space:nowrap;min-width:0}
+@media (max-width:374px){
+html[lang=he]:not([data-nav]) nav{gap:0;padding:6px 4px;left:6px;right:6px}
+html[lang=he]:not([data-nav]) nav button{font-size:11px;letter-spacing:-.2px}
+html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52px;margin:-18px 2px 0}
+}
+/* ≤340px: a bit smaller so "לוח שנה" fits a 40px button with wider fallback fonts too (Arial/DejaVu when Rubik isn't loaded) */
+@media (max-width:340px){html[lang=he]:not([data-nav]) nav button{font-size:10.5px;letter-spacing:-.3px}}

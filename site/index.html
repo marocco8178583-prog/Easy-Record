@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Easy Record · יומן שכר</title>
-<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.54">
+<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.55">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Easy Record">
 <meta name="theme-color" content="#12302d">
 <script src="config.js" onerror="void 0"></script>
-<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.54">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.54">
+<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.55">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.55">
 <script>
 /*!
 
@@ -262,6 +262,17 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 .iconbtn{min-height:44px!important;width:44px}
 #vcBtn{flex:none;min-width:44px}
 #syn{text-wrap:balance}
+/* beta.55: Hebrew bottom nav on narrow phones — keep each label on one line ("לוח שנה" wrapped at 360px and grew the bar),
+   give all buttons equal widths (min-width:0 beats flex's min-width:auto) and tighten spacing below 375px.
+   Hebrew + bottom bar only: other languages have longer labels and keep the old wrapping behavior. */
+html[lang=he]:not([data-nav]) nav button{white-space:nowrap;min-width:0}
+@media (max-width:374px){
+html[lang=he]:not([data-nav]) nav{gap:0;padding:6px 4px;left:6px;right:6px}
+html[lang=he]:not([data-nav]) nav button{font-size:11px;letter-spacing:-.2px}
+html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52px;margin:-18px 2px 0}
+}
+/* ≤340px: a bit smaller so "לוח שנה" fits a 40px button with wider fallback fonts too (Arial/DejaVu when Rubik isn't loaded) */
+@media (max-width:340px){html[lang=he]:not([data-nav]) nav button{font-size:10.5px;letter-spacing:-.3px}}
 </style>
 </head>
 <body>
@@ -319,6 +330,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
   <h2>החודש</h2>
   <div id="mcur"></div>
   <div class="card" id="ytot"></div>
+  <div id="qtPipe" hidden></div>
   
   <h2>לפי לקוחות</h2>
   <div class="tabs" id="ftabs"><button data-f="unpaid">לא שולם</button><button data-f="paid">שולם</button><button data-f="all">הכל</button></div>
@@ -541,7 +553,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
     <b>מה חשוב לנו</b>
     <ul><li>פשוט וברור, בלי מונחים של רואי חשבון.</li><li>הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.</li><li>עברית מלאה, מימין לשמאל, ומותאם לטלפון.</li><li>ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.</li></ul>
     <small class="m" style="display:block">חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.</small>
-    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.54</bdi></small></div>
+    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.55</bdi></small></div>
   <div class="card"><b>פרטיות ותנאים</b><small class="m" style="display:block;margin:4px 0 8px">טיוטות לבדיקה משפטית. הן עדיין לא נבדקו על ידי עורך דין.</small><div class="acts"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות (טיוטה)</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">תנאי שימוש (טיוטה)</a></div></div>
   <div class="card"><a class="btn ghost" id="payLnk2" href="https://app.sumit.co.il" target="_blank" rel="noopener">פתיחת סאמיט</a>
     <div class="acts"><button class="ghost" onclick="wipe()">מחיקת כל הנתונים</button></div></div>
@@ -563,7 +575,7 @@ button.xcRow.on{border-color:var(--brand);background:color-mix(in srgb,var(--bra
 </nav>
 <script>
 /* ===== module: 00-core.js ===== */
-var APP_VER='5.0.0-beta.54',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
+var APP_VER='5.0.0-beta.55',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entries){try{S=JSON.parse(localStorage.getItem(LEGACY_KEY))}catch(e){S=null}}
 if(!S||!S.entries)S={rate:600,entries:[],clients:[]};
@@ -730,7 +742,8 @@ async function pushAll(){var items=[],fail=0,n=0,cf=S.conf;
         if(rd.v>it.r.bv){if((it.d&&rd.d)||(!it.d&&!rd.d&&hs(rd.data)===it.r._h)){it.r.bv=it.r.ver=rd.v;continue}
           mkConf(k,it.t,it.id,{d:it.d,data:it.d?null:cont(it.r),ver:it.r.ver},rd);continue}}
       var doc=it.d?{t:it.t,id:it.id,v:it.r.ver,u:it.r.up||Date.now(),d:true}:{t:it.t,id:it.id,v:it.r.ver,u:it.r.up,cr:it.r.cr||0,d:false,data:cont(it.r)};
-      await ref.set(doc);it.r.bv=it.r.ver;RM[k]=doc;n++}
+      /* beta.55: bv = the version actually sent (doc.v), not it.r.ver: an edit made during the write bumps ver and must stay pending */
+      await ref.set(doc);it.r.bv=Math.max(it.r.bv||0,doc.v);RM[k]=doc;n++}
     catch(e){var em=(e&&(e.message||e.code))||String(e);if((it.t==='d'||it.t==='x'||it.t==='j'||it.t==='k')&&/records_type_check|check constraint|23514/i.test(em)){if(it.t==='d')DEBTOFF=true;else if(it.t==='x')EXPOFF=true;else if(it.t==='j')PROJOFF=true;else TASKOFF=true;continue}fail++;SYNC.err=em}}
   if(S.sv&&S.sv.ver>S.sv.bv){try{var sr=CDB.doc('ws_s/main'),sc=await sr.get(),srd=sc.exists?sc.data():null;
       if(srd&&srd.v>S.sv.bv&&(srd.u||0)>S.sv.up)applySettings(srd);
@@ -2707,9 +2720,26 @@ function qtWork(){qtRead();var q=QT,m=qtSum(q),d=($('qtD')||{}).value||today();i
   /* beta.50: no work day of 0 (the quote would not be saved, so it could be registered again); never twice */
   if(q.eid&&S.entries.some(function(x){return x.id===q.eid}))return info('ההצעה כבר נרשמה כעבודה');
   if(!(m.sub>0)){var er=$('qtErr');if(er)er.textContent='צריך לפחות פריט אחד עם מחיר';return}
-  var amt=S.vatOn&&S.vatInc==='inc'?m.tot:m.sub,days=q.it.filter(function(x){return x.u==='day'}).reduce(function(a,x){return a+(+x.q||0)},0)||1;
+  var amt=qtAmt(q),days=q.it.filter(function(x){return x.u==='day'}).reduce(function(a,x){return a+(+x.q||0)},0)||1;
   var e={id:Date.now(),cid:q.cid,date:d,days:r2(days),rate:Math.round(amt/days*100)/100,amount:amt,receipt:false,note:('הצעת מחיר מס׳ '+q.n+(q.t?': '+q.t:'')).slice(0,120)};
   S.entries.push(e);q.eid=e.id;q.st='ok';qtSave();closeS();render();okSave('נרשם כעבודה: '+nis(amt))}
+
+/* the amount a quote is worth as work: what qtWork records (with VAT only when income is entered including VAT) */
+function qtAmt(q){var m=qtSum(q);return S.vatOn&&S.vatInc==='inc'?m.tot:m.sub}
+/* beta.55: open quotes on the pay screen. ok = approved and not yet recorded as work; open = waiting for an answer.
+   Skips rejected, recorded (eid) and quotes whose client was deleted (archived clients still count). Newest first. */
+function qtPipe(){var ok=[],open=[],okSum=0,openSum=0,ids={};(S.clients||[]).forEach(function(c){ids[c.id]=1});
+  qtL().forEach(function(q){if(!q||!ids[q.cid]||q.eid)return;var st=q.st||'open';if(st==='ok'){ok.push(q);okSum+=c100(qtAmt(q))}else if(st==='open'){open.push(q);openSum+=c100(qtAmt(q))}});
+  var by=function(a,b){return (+b.n||0)-(+a.n||0)||(+b.id||0)-(+a.id||0)};ok.sort(by);open.sort(by);
+  return {ok:ok,open:open,okSum:okSum/100,openSum:openSum/100}}
+var QTPX={};
+function rQtPipe(){var b=$('qtPipe');if(!b)return;var p=qtPipe(),t=today();if(!p.ok.length&&!p.open.length){b.hidden=true;b.innerHTML='';return}
+  var row=function(q,w){var c=cl(q.cid),x=w&&q.v&&q.v<t;return '<div class="top qtPRow" style="margin:6px 0;gap:8px"><small style="min-width:0;overflow-wrap:anywhere">'+esc(c.name)+' · מס׳ '+(+q.n||0)+(q.t?' · '+esc(q.t):'')+' · <b style="white-space:nowrap">'+nis(qtAmt(q))+'</b>'+(x?' · <span class="owe" style="white-space:nowrap">פג תוקף</span>':'')+'</small>'+
+    '<button class="ghost" style="width:auto;flex:none;padding:4px 12px;min-height:44px" onclick="qtSheet('+(+q.cid)+','+(+q.id)+')">פתיחה</button></div>'};
+  var grp=function(k,l,label,sum,hint){if(!l.length)return '';var all=QTPX[k]||l.length<=5,sh=all?l:l.slice(0,5);
+    return '<div id="qtP_'+k+'" style="margin:4px 0 10px"><b><span>'+label+'</span>: '+l.length+' · <span style="white-space:nowrap"><span>סה״כ</span> '+nis(sum)+'</span></b>'+(hint?'<small class="m" style="display:block">'+hint+'</small>':'')+
+      sh.map(function(q){return row(q,k==='open')}).join('')+(all?'':'<button class="ghost full" style="margin-top:4px" onclick="QTPX.'+k+'=1;rQtPipe()"><span>ועוד</span> '+(l.length-5)+'</button>')+'</div>'};
+  b.hidden=false;b.innerHTML='<h2>הצעות מחיר פתוחות</h2><div class="card">'+grp('ok',p.ok,'אושרו – עוד לא נרשמו כעבודה',p.okSum,'אחרי שהעבודה בוצעה, פותחים את ההצעה ולוחצים "רישום כעבודה".')+grp('open',p.open,'ממתינות לתשובה',p.openSum,'')+'</div>'}
 
 /* ---------- 3. holidays in the calendar (Israel) ---------- */
 function hebP(d){try{var p=new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'long',day:'numeric'}).formatToParts(d),mo='',n=0;p.forEach(function(x){if(x.type==='month')mo=x.value;if(x.type==='day')n=parseInt(x.value,10)});return {m:mo,n:n}}catch(e){return null}}
@@ -2931,6 +2961,18 @@ function monthMap(lang,locale){if(MONTHS[lang])return MONTHS[lang];var m={};for(
 "תשעה באב":{en:"Tisha B'Av",ar:"التاسع من آب",ru:"Девятое ава",fr:"Ticha Beav",es:"Tishá BeAv"}
 };Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
 
+/* ===== module: 69z-i18n-v55.js ===== */
+/* beta.55 translations: "open quotes" card on the pay screen (rQtPipe in src/js/67zzb-v49.js). Item lines (client, title, amount) stay as typed. */
+(function(){var X={
+"הצעות מחיר פתוחות":{en:"Open quotes",ar:"عروض أسعار مفتوحة",ru:"Открытые сметы",fr:"Devis en cours",es:"Presupuestos abiertos"},
+"אושרו – עוד לא נרשמו כעבודה":{en:"Approved – not yet recorded as work",ar:"تمت الموافقة – لم تُسجَّل كعمل بعد",ru:"Одобрены – ещё не записаны как работа",fr:"Acceptés – pas encore enregistrés comme travail",es:"Aprobados – aún no registrados como trabajo"},
+"אחרי שהעבודה בוצעה, פותחים את ההצעה ולוחצים \"רישום כעבודה\".":{en:"Once the work is done, open the quote and tap \"Record as work\".",ar:"بعد تنفيذ العمل، افتح العرض واضغط \"تسجيل كعمل\".",ru:"Когда работа сделана, откройте смету и нажмите «Записать как работу».",fr:"Une fois le travail fait, ouvrez le devis et appuyez sur « Enregistrer comme travail ».",es:"Cuando termines el trabajo, abre el presupuesto y pulsa \"Registrar como trabajo\"."},
+"ממתינות לתשובה":{en:"Waiting for an answer",ar:"بانتظار الرد",ru:"Ждут ответа",fr:"En attente de réponse",es:"Esperando respuesta"},
+"פג תוקף":{en:"expired",ar:"منتهي الصلاحية",ru:"срок истёк",fr:"expiré",es:"vencido"},
+"פתיחה":{en:"Open",ar:"فتح",ru:"Открыть",fr:"Ouvrir",es:"Abrir"},
+"ועוד":{en:"More:",ar:"المزيد:",ru:"Ещё:",fr:"Plus :",es:"Más:"}
+};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
+
 /* ===== module: 70-ui.js ===== */
 var ACCENTS=[['','ברירת מחדל','#12302d'],['#1d4ed8','כחול','#1d4ed8'],['#6d28d9','סגול','#6d28d9'],['#15803d','ירוק','#15803d'],['#c2410c','כתום','#c2410c'],['#be123c','אדום','#be123c']];
 function applyAccent(){var r=document.documentElement,a=S.accent||'';if(a){r.style.setProperty('--brand',a);r.style.setProperty('--onbrand','#fff')}else{r.style.removeProperty('--brand');r.style.removeProperty('--onbrand')}
@@ -3131,7 +3173,7 @@ $('nav').onclick=function(e){var b=e.target.closest('button');if(b&&b.id==='pwrB
 $('ftabs').onclick=function(e){if(e.target.dataset.f){filt=e.target.dataset.f;render()}};
 function render(){try{if(!NOSAVE&&expRecur())setTimeout(save,0)}catch(e){}try{derive()}catch(e){}try{if(tab==='cal')setTimeout(rDayView,0)}catch(e){}try{remCheck()}catch(e){}try{if(typeof ddCheck==='function')ddCheck()}catch(e){}try{if(typeof arCheck==='function')arCheck()}catch(e){}try{if(typeof yeCheck==='function')yeCheck()}catch(e){}try{if(typeof bkCheck==='function')bkCheck()}catch(e){}try{rDebts()}catch(e){}$('roBan').hidden=!RO;renderCfb();renderStatus();['pay','dash','cal','clock','cli','set'].forEach(function(v){$('v-'+v).hidden=v!==tab});
   [].forEach.call($('nav').children,function(b){if(b.id==='pwrB')return;b.className=b.dataset.t===tab?'on':''});try{pwrSync()}catch(e){}
-  if(tab==='pay'){rPay();rMon();rOd();rCapB()}if(tab==='cal')rCal();if(tab==='cli')rCli();if(tab==='set')rSet();if(tab==='dash')rDash();if(tab==='clock')rClock();clkTick()}
+  if(tab==='pay'){rPay();rMon();rOd();rCapB();try{rQtPipe()}catch(e){}}if(tab==='cal')rCal();if(tab==='cli')rCli();if(tab==='set')rSet();if(tab==='dash')rDash();if(tab==='clock')rClock();clkTick()}
 /* Keep what the user is typing. Background re-renders (cloud sync, polling, timers) rebuild screens from saved data; without this, a half-edited field
    (e.g. a client's rate changed from 600 to 300 but not yet saved) jumped back to the saved value and the client form reset.
    Fields the user changed are remembered until the user presses any button (the button's own handler reads them first) or switches screen. */

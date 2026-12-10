@@ -47,7 +47,8 @@ async function pushAll(){var items=[],fail=0,n=0,cf=S.conf;
         if(rd.v>it.r.bv){if((it.d&&rd.d)||(!it.d&&!rd.d&&hs(rd.data)===it.r._h)){it.r.bv=it.r.ver=rd.v;continue}
           mkConf(k,it.t,it.id,{d:it.d,data:it.d?null:cont(it.r),ver:it.r.ver},rd);continue}}
       var doc=it.d?{t:it.t,id:it.id,v:it.r.ver,u:it.r.up||Date.now(),d:true}:{t:it.t,id:it.id,v:it.r.ver,u:it.r.up,cr:it.r.cr||0,d:false,data:cont(it.r)};
-      await ref.set(doc);it.r.bv=it.r.ver;RM[k]=doc;n++}
+      /* beta.55: bv = the version actually sent (doc.v), not it.r.ver: an edit made during the write bumps ver and must stay pending */
+      await ref.set(doc);it.r.bv=Math.max(it.r.bv||0,doc.v);RM[k]=doc;n++}
     catch(e){var em=(e&&(e.message||e.code))||String(e);if((it.t==='d'||it.t==='x'||it.t==='j'||it.t==='k')&&/records_type_check|check constraint|23514/i.test(em)){if(it.t==='d')DEBTOFF=true;else if(it.t==='x')EXPOFF=true;else if(it.t==='j')PROJOFF=true;else TASKOFF=true;continue}fail++;SYNC.err=em}}
   if(S.sv&&S.sv.ver>S.sv.bv){try{var sr=CDB.doc('ws_s/main'),sc=await sr.get(),srd=sc.exists?sc.data():null;
       if(srd&&srd.v>S.sv.bv&&(srd.u||0)>S.sv.up)applySettings(srd);
