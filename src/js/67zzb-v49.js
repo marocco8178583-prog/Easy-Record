@@ -38,7 +38,8 @@ function ptsUpd(){ptsRead();var c=ptsCalc(PTSQ),r=$('ptRes2'),b=$('ptUse');if(r)
 function ptsUse(){ptsRead();var c=ptsCalc(PTSQ);S.ptsQ=PTSQ;S.txPts=Math.min(20,c.t);save();closeS();try{var i=$('stxp');if(i)i.value=S.txPts}catch(e){}render();okSave('נקודות זיכוי: '+S.txPts)}
 
 /* ---------- 2. quotes (הצעות מחיר) ----------
-   S.qts = [{id, n, cid, d, t (title), it:[{d,q,u,p}], v (valid until), note, st: open|ok|no, eid (work day made from it)}].
+   S.qts = [{id, n, cid, d, t (title), it:[{d,q,u,p}], v (valid until), note, st: open|ok|no, eid (work day made from it),
+   rm (beta.59, optional: date of the last follow-up reminder, YYYY-MM-DD)}].
    Kept in the settings like txPaid (small list). With VAT on, the VAT is added on top of the items. */
 var QU={day:'ימים',hour:'שעות',unit:'יחידות',job:'פאושל'};
 function qtL(){return Array.isArray(S.qts)?S.qts:(S.qts=[])}
@@ -73,6 +74,7 @@ function qtDraw(){var q=QT,c=cl(q.cid),m=qtSum(q),w=waNum(c.phone),t=qtText(q),u
     '<small class="owe" id="qtErr"></small>'+
     (w?'<a class="btn" id="qtWa" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent(t)+'" onclick="return qtSave(true)">💬 שמירה ושליחה בוואטסאפ</a>':'<small class="owe">אין טלפון ללקוח. אפשר להעתיק את ההצעה.</small>')+
     '<button class="ghost" onclick="if(qtSave(true))cp(this)">שמירה והעתקה</button><button class="ghost" id="qtSaveB" onclick="if(qtSave())closeS()">שמירה</button>'+
+    (q.id&&qtOpen(q)&&!qtRO()?'<button class="ghost" id="qtFu" onclick="qtFuDraw('+(+q.id)+')">💬 תזכורת ללקוח</button>'+(qtDM(q.rm)?'<small class="m" style="display:block"><span>תזכורת נשלחה ב-</span>'+qtDM(q.rm)+'</small>':''):'')+
     (q.id?'<div class="acts" style="margin-top:6px"><button class="ghost" id="qtOk" onclick="qtSt(\'ok\')">'+(q.st==='ok'?'✓ ':'')+'אושרה</button><button class="ghost" id="qtNo" onclick="qtSt(\'no\')">'+(q.st==='no'?'✓ ':'')+'לא אושרה</button></div>'+
       (q.st==='ok'&&!q.eid?'<label for="qtD">תאריך העבודה</label><input id="qtD" type="date" value="'+today()+'"><button class="full" id="qtWork" onclick="qtWork()">רישום כעבודה (נכנס לחובות של הלקוח)</button>':'')+
       '<button class="ghost" id="qtDel" onclick="qtDel()">מחיקת ההצעה</button>':'')+
@@ -104,11 +106,44 @@ function qtPipe(){var ok=[],open=[],okSum=0,openSum=0,ids={};(S.clients||[]).for
 var QTPX={};
 function rQtPipe(){var b=$('qtPipe');if(!b)return;var p=qtPipe(),t=today();if(!p.ok.length&&!p.open.length){b.hidden=true;b.innerHTML='';return}
   var row=function(q,w){var c=cl(q.cid),x=w&&q.v&&q.v<t;return '<div class="top qtPRow" style="margin:6px 0;gap:8px"><small style="min-width:0;overflow-wrap:anywhere">'+esc(c.name)+' · מס׳ '+(+q.n||0)+(q.t?' · '+esc(q.t):'')+' · <b style="white-space:nowrap">'+nis(qtAmt(q))+'</b>'+(x?' · <span class="owe" style="white-space:nowrap">פג תוקף</span>':'')+'</small>'+
-    '<button class="ghost" style="width:auto;flex:none;padding:4px 12px;min-height:44px" onclick="qtSheet('+(+q.cid)+','+(+q.id)+')">פתיחה</button></div>'};
+    '<button class="ghost" style="width:auto;flex:none;padding:4px 12px;min-height:44px" onclick="qtSheet('+(+q.cid)+','+(+q.id)+')">פתיחה</button></div>'+(w?qtFuRow(q):'')};
   var grp=function(k,l,label,sum,hint){if(!l.length)return '';var all=QTPX[k]||l.length<=5,sh=all?l:l.slice(0,5);
     return '<div id="qtP_'+k+'" style="margin:4px 0 10px"><b><span>'+label+'</span>: '+l.length+' · <span style="white-space:nowrap"><span>סה״כ</span> '+nis(sum)+'</span></b>'+(hint?'<small class="m" style="display:block">'+hint+'</small>':'')+
       sh.map(function(q){return row(q,k==='open')}).join('')+(all?'':'<button class="ghost full" style="margin-top:4px" onclick="QTPX.'+k+'=1;rQtPipe()"><span>ועוד</span> '+(l.length-5)+'</button>')+'</div>'};
-  b.hidden=false;b.innerHTML='<h2>הצעות מחיר פתוחות</h2><div class="card">'+grp('ok',p.ok,'אושרו – עוד לא נרשמו כעבודה',p.okSum,'אחרי שהעבודה בוצעה, פותחים את ההצעה ולוחצים "רישום כעבודה".')+grp('open',p.open,'ממתינות לתשובה',p.openSum,'')+'</div>'}
+  b.hidden=false;b.innerHTML='<h2>הצעות מחיר פתוחות</h2><div class="card">'+grp('ok',p.ok,'אושרו – עוד לא נרשמו כעבודה',p.okSum,'אחרי שהעבודה בוצעה, פותחים את ההצעה ולוחצים "רישום כעבודה".')+grp('open',p.open,'ממתינות לתשובה',p.openSum,qtFuHint(p.open))+'</div>'}
+
+/* beta.59: follow-up reminder for a quote waiting QT_FU+ days for an answer (backlog #29). No new list: the date of the last
+   reminder is kept on the quote itself (q.rm), so it syncs and restores with S.qts. Waiting since = q.rm || q.d. */
+var QT_FU=7;
+function qtRO(){return typeof RO!=='undefined'&&!!RO}
+function qtOpen(q){return !!q&&!q.eid&&(q.st||'open')==='open'}
+function qtDays(a,b){var p=function(s){var x=String(s||'').split('-');return Date.UTC(+x[0],x[1]-1,+x[2])},n=Math.round((p(b)-p(a))/864e5);return isNaN(n)?0:n}
+function qtDM(s){s=String(s||'');return /^\d{4}-\d{2}-\d{2}$/.test(s)?s.slice(8,10)+'/'+s.slice(5,7):''}
+function qtWait(q){return q?qtDays(q.rm||q.d,today()):0}
+function qtDue(q){return qtOpen(q)&&/^\d{4}-\d{2}-\d{2}$/.test((q.rm||q.d)||'')&&qtWait(q)>=QT_FU}
+/* the message: Hebrew only, like qtText. Amount = what the client saw in the quote (with VAT on: the total incl. VAT) */
+function qtFollowTxt(q){var c=cl(q.cid),m=qtSum(q),me=[S.fname,S.lname].filter(Boolean).join(' ');
+  return 'שלום '+(c.name||'')+',\nרציתי לבדוק אם יצא לך לעבור על הצעת המחיר מס׳ '+q.n+(q.t?' – '+q.t:'')+' מ-'+fmt(q.d)+', על סך '+nis(S.vatOn?m.tot:m.sub)+'.\n'+
+    (q.v?(q.v>=today()?'ההצעה בתוקף עד '+fmt(q.v)+'.\n':'תוקף ההצעה הסתיים ב-'+fmt(q.v)+', ואשמח לעדכן אותה אם צריך.\n'):'')+'אשמח לענות על כל שאלה.'+(me?'\n'+me:'')+'\nתודה!'}
+function qtFuHint(l){if(qtRO())return '';var n=l.filter(qtDue).length;return !n?'':n===1?'הצעה אחת מחכה יותר משבוע – כדאי להזכיר ללקוח':n+' <span>הצעות מחכות יותר משבוע – כדאי להזכיר ללקוח</span>'}
+/* under a row of the "waiting" group: due -> "sent N days ago" + reminder button; reminded lately -> the reminder date */
+function qtFuRow(q){var due=qtDue(q),ro=qtRO();if(!due&&!qtDM(q.rm))return '';
+  var s=due?'<span>נשלחה לפני</span> '+qtDays(q.d,today())+' ימים':'<span>תזכורת נשלחה ב-</span>'+qtDM(q.rm);
+  return '<div class="top qtFu" style="margin:-2px 0 8px;gap:8px"><small class="m" style="min-width:0">'+s+'</small>'+
+    (due&&!ro?'<button class="ghost qtFuB" style="width:auto;flex:none;padding:4px 12px;min-height:44px" onclick="qtFollow('+(+q.id)+')">💬 תזכורת</button>':'')+'</div>'}
+/* the reminder sheet. Works on the S.qts item (not on QT), so unsaved edits in an open quote are never saved by it */
+function qtFollow(qid){var q=qtL().find(function(x){return x&&x.id===qid});if(!q)return;if(qtRO())return info('במצב צפייה בלבד אי אפשר לשלוח תזכורת.');
+  var c=cl(q.cid),t=qtFollowTxt(q),w=waNum(c.phone);CV=t;
+  $('sheetBody').innerHTML='<b>תזכורת על הצעת מחיר</b><small class="m" id="qfTxt" style="display:block;white-space:pre-wrap;line-height:1.5;margin:8px 0">'+esc(t)+'</small>'+
+    (w?'<a class="btn" id="qfWa" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent(t)+'" onclick="qtFollowMark('+(+q.id)+')">💬 שליחה בוואטסאפ</a>':'<small class="owe" id="qfNoPh">אין טלפון ללקוח. אפשר להעתיק את ההודעה.</small>')+
+    '<button class="ghost" id="qfCp" onclick="qtFuCp(this,'+(+q.id)+')">העתקת ההודעה</button><button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
+/* QA 13.12: from inside an open quote – save unsaved edits first, so opening the reminder never drops them */
+function qtFuDraw(qid){try{qtRead()}catch(e){}var o=qtL().find(function(x){return x&&x.id===qid});if(o&&JSON.stringify(o)!==JSON.stringify(QT)&&!qtSave())return;qtFollow(qid)}
+/* copy, and stamp the reminder only when the copy worked */
+function qtFuCp(b,qid){try{navigator.clipboard.writeText(CV).then(function(){b.textContent='הועתק';qtFollowMark(qid)},function(){b.textContent='ההעתקה נכשלה'})}catch(e){b.textContent='ההעתקה נכשלה'}}
+/* stamps the reminder date (today); the link still opens (no return false) */
+function qtFollowMark(qid){if(qtRO())return false;var q=qtL().find(function(x){return x&&x.id===qid});if(!q)return false;
+  q.rm=today();if(QT&&QT.id===q.id)QT.rm=q.rm;save();render();okSave('התזכורת נרשמה');return true}
 
 /* ---------- 3. holidays in the calendar (Israel) ---------- */
 function hebP(d){try{var p=new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'long',day:'numeric'}).formatToParts(d),mo='',n=0;p.forEach(function(x){if(x.type==='month')mo=x.value;if(x.type==='day')n=parseInt(x.value,10)});return {m:mo,n:n}}catch(e){return null}}

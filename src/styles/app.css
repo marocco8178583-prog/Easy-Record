@@ -243,3 +243,6 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 }
 /* ≤340px: a bit smaller so "לוח שנה" fits a 40px button with wider fallback fonts too (Arial/DejaVu when Rubik isn't loaded) */
 @media (max-width:340px){html[lang=he]:not([data-nav]) nav button{font-size:10.5px;letter-spacing:-.3px}}
+
+/* beta.59 (QA): a line between quotes in the open-quotes card, so the reminder row clearly belongs to the quote above it */
+#qtPipe .qtFu+.qtPRow,#qtPipe .qtPRow+.qtPRow{border-top:1px solid var(--line);padding-top:6px}
