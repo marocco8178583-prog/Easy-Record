@@ -65,9 +65,9 @@ try{$('sdd').onchange=function(){S.ddOn=this.value==='on';save();if(S.ddOn&&wind
 /* ---------- accountant export: extra summary rows and sheets for year y ---------- */
 function accExtra(y,xs){var c2=function(n){return Math.round((+n||0)*100)/100},sum=[],sheets=[],yy=function(s){return +String(s||'').slice(0,4)===y};
   var tp=taxPaidL().filter(function(x){return yy(x.d)}).sort(function(a,b){return a.d.localeCompare(b.d)});
-  if(tp.length){var ti=0,tn=0;tp.forEach(function(x){if(x.k==='ni')tn+=c100(x.a);else ti+=c100(x.a)});
+  if(tp.length){var ti=0,tn=0,wh=typeof whY==='function'?whY(y):0;tp.forEach(function(x){if(x.k==='ni')tn+=c100(x.a);else ti+=c100(x.a)});
     sum.push(['מקדמות מס הכנסה ששולמו',ti/100],['מקדמות ביטוח לאומי ובריאות ששולמו',tn/100]);
-    sheets.push({name:'מקדמות',rows:[['תאריך','למי','סכום']].concat(tp.map(function(x){return [x.d,x.k==='ni'?'ביטוח לאומי ובריאות':'מס הכנסה',c2(x.a)]}),[[],['סה״כ מס הכנסה','',ti/100],['סה״כ ביטוח לאומי ובריאות','',tn/100]]),widths:[2,3,2]})}
+    sheets.push({name:'מקדמות',rows:[['תאריך','למי','סכום']].concat(tp.map(function(x){return [x.d,x.k==='ni'?'ביטוח לאומי ובריאות':'מס הכנסה',c2(x.a)]}),[[],['סה״כ מס הכנסה','',ti/100],['סה״כ ביטוח לאומי ובריאות','',tn/100]],wh>0?[['ניכוי מס במקור מלקוחות (פירוט בגיליון תקבולים, לא כלול בסה״כ)','',wh]]:[]),widths:[2,3,2]})}
   var pd=pnDepL().filter(function(x){return yy(x.d)}).sort(function(a,b){return a.d.localeCompare(b.d)});
   if(pd.length){var pp=0,pk=0;pd.forEach(function(x){if(x.k==='kh')pk+=c100(x.a);else pp+=c100(x.a)});
     sum.push(['הפקדות לפנסיה',pp/100],['הפקדות לקרן השתלמות',pk/100]);
