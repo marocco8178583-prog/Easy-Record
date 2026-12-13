@@ -74,7 +74,7 @@ function qtDraw(){var q=QT,c=cl(q.cid),m=qtSum(q),w=waNum(c.phone),t=qtText(q),u
     '<small class="owe" id="qtErr"></small>'+
     (w?'<a class="btn" id="qtWa" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent(t)+'" onclick="return qtSave(true)">💬 שמירה ושליחה בוואטסאפ</a>':'<small class="owe">אין טלפון ללקוח. אפשר להעתיק את ההצעה.</small>')+
     '<button class="ghost" onclick="if(qtSave(true))cp(this)">שמירה והעתקה</button><button class="ghost" id="qtSaveB" onclick="if(qtSave())closeS()">שמירה</button>'+
-    (q.id&&qtOpen(q)&&!qtRO()?'<button class="ghost" id="qtFu" onclick="qtFollow('+(+q.id)+')">💬 תזכורת ללקוח</button>'+(q.rm?'<small class="m" style="display:block"><span>תזכורת נשלחה ב-</span>'+qtDM(q.rm)+'</small>':''):'')+
+    (q.id&&qtOpen(q)&&!qtRO()?'<button class="ghost" id="qtFu" onclick="qtFuDraw('+(+q.id)+')">💬 תזכורת ללקוח</button>'+(qtDM(q.rm)?'<small class="m" style="display:block"><span>תזכורת נשלחה ב-</span>'+qtDM(q.rm)+'</small>':''):'')+
     (q.id?'<div class="acts" style="margin-top:6px"><button class="ghost" id="qtOk" onclick="qtSt(\'ok\')">'+(q.st==='ok'?'✓ ':'')+'אושרה</button><button class="ghost" id="qtNo" onclick="qtSt(\'no\')">'+(q.st==='no'?'✓ ':'')+'לא אושרה</button></div>'+
       (q.st==='ok'&&!q.eid?'<label for="qtD">תאריך העבודה</label><input id="qtD" type="date" value="'+today()+'"><button class="full" id="qtWork" onclick="qtWork()">רישום כעבודה (נכנס לחובות של הלקוח)</button>':'')+
       '<button class="ghost" id="qtDel" onclick="qtDel()">מחיקת ההצעה</button>':'')+
@@ -118,16 +118,16 @@ var QT_FU=7;
 function qtRO(){return typeof RO!=='undefined'&&!!RO}
 function qtOpen(q){return !!q&&!q.eid&&(q.st||'open')==='open'}
 function qtDays(a,b){var p=function(s){var x=String(s||'').split('-');return Date.UTC(+x[0],x[1]-1,+x[2])},n=Math.round((p(b)-p(a))/864e5);return isNaN(n)?0:n}
-function qtDM(s){var p=String(s||'').split('-');return p[2]+'/'+p[1]}
+function qtDM(s){s=String(s||'');return /^\d{4}-\d{2}-\d{2}$/.test(s)?s.slice(8,10)+'/'+s.slice(5,7):''}
 function qtWait(q){return q?qtDays(q.rm||q.d,today()):0}
 function qtDue(q){return qtOpen(q)&&/^\d{4}-\d{2}-\d{2}$/.test((q.rm||q.d)||'')&&qtWait(q)>=QT_FU}
 /* the message: Hebrew only, like qtText. Amount = what the client saw in the quote (with VAT on: the total incl. VAT) */
 function qtFollowTxt(q){var c=cl(q.cid),m=qtSum(q),me=[S.fname,S.lname].filter(Boolean).join(' ');
   return 'שלום '+(c.name||'')+',\nרציתי לבדוק אם יצא לך לעבור על הצעת המחיר מס׳ '+q.n+(q.t?' – '+q.t:'')+' מ-'+fmt(q.d)+', על סך '+nis(S.vatOn?m.tot:m.sub)+'.\n'+
-    (q.v&&q.v>=today()?'ההצעה בתוקף עד '+fmt(q.v)+'.\n':'')+'אשמח לענות על כל שאלה.'+(me?'\n'+me:'')+'\nתודה!'}
+    (q.v?(q.v>=today()?'ההצעה בתוקף עד '+fmt(q.v)+'.\n':'תוקף ההצעה הסתיים ב-'+fmt(q.v)+', ואשמח לעדכן אותה אם צריך.\n'):'')+'אשמח לענות על כל שאלה.'+(me?'\n'+me:'')+'\nתודה!'}
 function qtFuHint(l){if(qtRO())return '';var n=l.filter(qtDue).length;return !n?'':n===1?'הצעה אחת מחכה יותר משבוע – כדאי להזכיר ללקוח':n+' <span>הצעות מחכות יותר משבוע – כדאי להזכיר ללקוח</span>'}
 /* under a row of the "waiting" group: due -> "sent N days ago" + reminder button; reminded lately -> the reminder date */
-function qtFuRow(q){var due=qtDue(q),ro=qtRO();if(!due&&!q.rm)return '';
+function qtFuRow(q){var due=qtDue(q),ro=qtRO();if(!due&&!qtDM(q.rm))return '';
   var s=due?'<span>נשלחה לפני</span> '+qtDays(q.d,today())+' ימים':'<span>תזכורת נשלחה ב-</span>'+qtDM(q.rm);
   return '<div class="top qtFu" style="margin:-2px 0 8px;gap:8px"><small class="m" style="min-width:0">'+s+'</small>'+
     (due&&!ro?'<button class="ghost qtFuB" style="width:auto;flex:none;padding:4px 12px;min-height:44px" onclick="qtFollow('+(+q.id)+')">💬 תזכורת</button>':'')+'</div>'}
@@ -136,7 +136,11 @@ function qtFollow(qid){var q=qtL().find(function(x){return x&&x.id===qid});if(!q
   var c=cl(q.cid),t=qtFollowTxt(q),w=waNum(c.phone);CV=t;
   $('sheetBody').innerHTML='<b>תזכורת על הצעת מחיר</b><small class="m" id="qfTxt" style="display:block;white-space:pre-wrap;line-height:1.5;margin:8px 0">'+esc(t)+'</small>'+
     (w?'<a class="btn" id="qfWa" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent(t)+'" onclick="qtFollowMark('+(+q.id)+')">💬 שליחה בוואטסאפ</a>':'<small class="owe" id="qfNoPh">אין טלפון ללקוח. אפשר להעתיק את ההודעה.</small>')+
-    '<button class="ghost" id="qfCp" onclick="cp(this);qtFollowMark('+(+q.id)+')">העתקת ההודעה</button><button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
+    '<button class="ghost" id="qfCp" onclick="qtFuCp(this,'+(+q.id)+')">העתקת ההודעה</button><button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
+/* QA 13.12: from inside an open quote – save unsaved edits first, so opening the reminder never drops them */
+function qtFuDraw(qid){try{qtRead()}catch(e){}var o=qtL().find(function(x){return x&&x.id===qid});if(o&&JSON.stringify(o)!==JSON.stringify(QT)&&!qtSave())return;qtFollow(qid)}
+/* copy, and stamp the reminder only when the copy worked */
+function qtFuCp(b,qid){try{navigator.clipboard.writeText(CV).then(function(){b.textContent='הועתק';qtFollowMark(qid)},function(){b.textContent='ההעתקה נכשלה'})}catch(e){b.textContent='ההעתקה נכשלה'}}
 /* stamps the reminder date (today); the link still opens (no return false) */
 function qtFollowMark(qid){if(qtRO())return false;var q=qtL().find(function(x){return x&&x.id===qid});if(!q)return false;
   q.rm=today();if(QT&&QT.id===q.id)QT.rm=q.rm;save();render();okSave('התזכורת נרשמה');return true}

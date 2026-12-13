@@ -53,7 +53,7 @@ const SHOT=process.env.SHOT||'';
  ok('מע״מ פעיל, הכנסה לפני מע״מ: הסכום כולל מע״מ ('+vt[0]+') ולא qtAmt'+T,tx.indexOf('על סך '+vt[0]+'.')>=0&&vt[0]!==vt[1],tx);
  r=await set([base],{vat:true,inc:'inc'});tx=await p.evaluate(()=>qtFollowTxt(S.qts[0]));
  ok('מע״מ פעיל, הכנסה כוללת מע״מ: הסכום כולל מע״מ'+T,tx.indexOf('על סך '+vt[0]+'.')>=0,tx);
- r=await p.evaluate(()=>{const q=S.qts[0],o=[];q.v='2026-12-13';o.push(/בתוקף עד 13\/12\/2026/.test(qtFollowTxt(q)));q.v='2026-12-12';o.push(/בתוקף/.test(qtFollowTxt(q)));delete q.v;o.push(/בתוקף/.test(qtFollowTxt(q)));
+ r=await p.evaluate(()=>{const q=S.qts[0],o=[];q.v='2026-12-13';o.push(/בתוקף עד 13\/12\/2026/.test(qtFollowTxt(q)));q.v='2026-12-12';o.push(/בתוקף עד/.test(qtFollowTxt(q)));delete q.v;o.push(/בתוקף/.test(qtFollowTxt(q)));
    delete q.t;o.push(/מס׳ 12 מ-01\/12\/2026/.test(qtFollowTxt(q)));S.payInfo='בנק 12';o.push(/בנק/.test(qtFollowTxt(q)));return o});
  ok('שורת תוקף רק אם v>=היום; בלי כותרת אין מקף; בלי פרטי תשלום'+T,JSON.stringify(r)==='[true,false,false,true,false]',JSON.stringify(r));
 
@@ -68,7 +68,14 @@ const SHOT=process.env.SHOT||'';
  ok('גיליון: העתקה + סגירה, CV מוכן'+T,r.cp&&r.close&&r.cv,JSON.stringify(r).slice(0,80));
  r=await p.evaluate(()=>{qtFollow(42);const sb=$('sheetBody');return {wa:!!$('qfWa'),txt:sb.textContent,cp:!!$('qfCp')}});
  ok('בלי טלפון: אין קישור, "אין טלפון ללקוח. אפשר להעתיק את ההודעה."'+T,!r.wa&&r.cp&&r.txt.indexOf('אין טלפון ללקוח. אפשר להעתיק את ההודעה.')>=0,r.txt);
- r=await p.evaluate(()=>{window.__cp=0;const o=window.cp;window.cp=function(b){window.__cp++;b.textContent='הועתק'};$('qfCp').click();window.cp=o;const q=S.qts.find(x=>x.id===42);return {cp:window.__cp,rm:q.rm,toast:($('toast')||{}).textContent}});
+ r=await p.evaluate(async()=>{window.__cp=0;const cb=navigator.clipboard,o=cb&&cb.writeText;
+   /* QA 13.12: the reminder is stamped only after the copy worked. First a failed copy: nothing stamped */
+   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('x'))}});
+   $('qfCp').click();await new Promise(r=>setTimeout(r,30));const rm0=S.qts.find(x=>x.id===42).rm||'',f0=$('qfCp').textContent;
+   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:t=>{window.__cp++;return Promise.resolve()}}});
+   $('qfCp').click();await new Promise(r=>setTimeout(r,30));const q=S.qts.find(x=>x.id===42);
+   return {rm0,f0,cp:window.__cp,rm:q.rm,toast:($('toast')||{}).textContent}});
+ ok('העתקה שנכשלה לא רושמת תזכורת'+T,r.rm0===''&&/נכשלה/.test(r.f0),JSON.stringify(r));
  ok('העתקה בלי טלפון: מעתיקה ורושמת תזכורת'+T,r.cp===1&&r.rm==='2026-12-13'&&/התזכורת נרשמה/.test(r.toast||''),JSON.stringify(r));
 
  // send via WhatsApp: stamps rm, the row changes, others don't
