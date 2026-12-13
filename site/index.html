@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Easy Record · יומן שכר</title>
-<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.57">
+<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.58">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Easy Record">
 <meta name="theme-color" content="#12302d">
 <script src="config.js" onerror="void 0"></script>
-<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.57">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.57">
+<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.58">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.58">
 <script>
 /*!
 
@@ -317,6 +317,7 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 <div class="banner" id="arb" hidden role="button" tabindex="0" style="cursor:pointer"></div>
 <div class="banner" id="yeb" hidden role="button" tabindex="0" style="cursor:pointer"></div>
 <div class="banner" id="bkb" hidden role="button" tabindex="0" style="cursor:pointer"></div>
+<div class="banner" id="whb" hidden role="button" tabindex="0" style="cursor:pointer"></div>
 <div class="banner" id="cfb" hidden role="button" tabindex="0" style="cursor:pointer" onclick="showConf()"></div>
 <section id="v-pay">
   <h1>שכר</h1>
@@ -553,7 +554,7 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
     <b>מה חשוב לנו</b>
     <ul><li>פשוט וברור, בלי מונחים של רואי חשבון.</li><li>הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.</li><li>עברית מלאה, מימין לשמאל, ומותאם לטלפון.</li><li>ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.</li></ul>
     <small class="m" style="display:block">חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.</small>
-    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.57</bdi></small></div>
+    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.58</bdi></small></div>
   <div class="card"><b>פרטיות ותנאים</b><small class="m" style="display:block;margin:4px 0 8px">טיוטות לבדיקה משפטית. הן עדיין לא נבדקו על ידי עורך דין.</small><div class="acts"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות (טיוטה)</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">תנאי שימוש (טיוטה)</a></div></div>
   <div class="card"><a class="btn ghost" id="payLnk2" href="https://app.sumit.co.il" target="_blank" rel="noopener">פתיחת סאמיט</a>
     <div class="acts"><button class="ghost" onclick="wipe()">מחיקת כל הנתונים</button></div></div>
@@ -575,7 +576,7 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 </nav>
 <script>
 /* ===== module: 00-core.js ===== */
-var APP_VER='5.0.0-beta.57',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
+var APP_VER='5.0.0-beta.58',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entries){try{S=JSON.parse(localStorage.getItem(LEGACY_KEY))}catch(e){S=null}}
 if(!S||!S.entries)S={rate:600,entries:[],clients:[]};
@@ -996,7 +997,7 @@ async function profSwitch(to,keep){var from=owner();if(from===to)return true;if(
   var t=await stGet(to),j=t&&t.j?t.j:JSON.stringify(emptyState()),ts=Date.now();
   NOSAVE=true; /* freeze saves until the reload below */
   try{localStorage.setItem(KEY,j);localStorage.setItem('er4-ts',String(ts));if(t&&t.bak)localStorage.setItem('er4-bak',t.bak);else localStorage.removeItem('er4-bak');
-    ['er4-lastexp','er-sync-uid','er-rm-dismiss','er-rm-notif','er-bk-later','er-ye-done'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+    ['er4-lastexp','er-sync-uid','er-rm-dismiss','er-rm-notif','er-bk-later','er-ye-done','er-wh-done'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
   try{await sput('main',{ts:ts,j:j})}catch(e){}
   await stPut(to,null);try{localStorage.setItem(OWNK,to)}catch(e){}
   location.reload();return true}
@@ -2863,7 +2864,7 @@ function whTxt(p){return +p.wh>0?' · ניכוי במקור '+nis(p.wh)+' · ה�
 /* form block inside a payment sheet. pre = id prefix, cid = client, amtId = id of the payment-amount input */
 function whField(pre,cid,amtId){var c=cl(cid)||{},r=+c.whR>0?c.whR:'';
   return '<label class="whChk" style="display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink)"><input type="checkbox" id="'+pre+'Wo" style="width:22px;height:22px;flex:0 0 22px;margin:0" onchange="whTog(\''+pre+'\',\''+amtId+'\')"> הלקוח ניכה מס במקור</label>'+
-    '<div id="'+pre+'Wb" hidden><label for="'+pre+'Wr">שיעור הניכוי (%) – לפי האישור של הלקוח</label><input id="'+pre+'Wr" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="'+r+'" oninput="whCalc(\''+pre+'\',\''+amtId+'\')">'+
+    '<div id="'+pre+'Wb" hidden>'+whExpNote(cid)+'<label for="'+pre+'Wr">שיעור הניכוי (%) – לפי האישור של הלקוח</label><input id="'+pre+'Wr" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="'+r+'" oninput="whCalc(\''+pre+'\',\''+amtId+'\')">'+
     '<label for="'+pre+'Wa">סכום שנוכה (₪)</label><input id="'+pre+'Wa" type="number" inputmode="decimal" min="0" step="0.01">'+
     '<small class="m" id="'+pre+'Wn" style="display:block">מחושב מהסכום לפני מע״מ. החוב נסגר בסכום המלא, והניכוי נספר כמקדמה למס הכנסה.</small></div>'}
 function whTog(pre,amtId){var on=$(pre+'Wo').checked;$(pre+'Wb').hidden=!on;if(on){var a=$(amtId);if(a&&!a.dataset.wh){a.dataset.wh='1';a.addEventListener('input',function(){whCalc(pre,amtId)})}whCalc(pre,amtId)}}
@@ -2876,6 +2877,28 @@ function whRead(pre,amount){var o=$(pre+'Wo');if(!o||!o.checked)return {wh:0};va
   if(w>r2(whBase(amount))+0.004)return {err:'הניכוי גבוה מהסכום לפני מע״מ ('+nis(r2(whBase(amount)))+')'};
   return {wh:w,rate:r>0&&r<=100?r:0}}
 function whKeep(cid,rate){var c=cl(cid);if(c&&c.id&&rate>0&&+c.whR!==rate)c.whR=rate}
+/* beta.58: withholding certificate expiry. c.whTo = the last day the client's certificate is valid (YYYY-MM-DD, from the
+   certificate). A banner on the main screen from 30 days before it ends (and after it ended), for active clients that are not
+   professionals. "כבר טיפלתי" hides that client+date on this device only (er-wh-done); a new date shows again. */
+var WH_DAYS=30;
+function whLeft(d,now){var t=now||new Date(),a=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()),p=String(d||'').split('-');
+  if(p.length!==3)return null;var b=Date.UTC(+p[0],+p[1]-1,+p[2]);return isNaN(b)?null:Math.round((b-a)/864e5)}
+function whDone(){try{return JSON.parse(localStorage.getItem('er-wh-done')||'[]')||[]}catch(e){return []}}
+function whDue(now){var dn=whDone();return (S.clients||[]).filter(function(c){return c&&c.whTo&&!c.arch&&c.kind!=='pro'&&dn.indexOf(c.id+':'+c.whTo)<0})
+  .map(function(c){return {c:c,n:whLeft(c.whTo,now)}}).filter(function(x){return x.n!==null&&x.n<=WH_DAYS}).sort(function(a,b){return a.n-b.n})}
+function whWhen(n){return n<0?'פג לפני '+(-n===1?'יום':-n+' ימים'):n===0?'פג היום':n===1?'פג מחר':'פג בעוד '+n+' ימים'}
+function whCheck(){var b=$('whb');if(!b)return;var l=typeof RO!=='undefined'&&RO?[]:whDue();if(!l.length){b.hidden=true;return}var x=l[0];
+  b.hidden=false;b.innerHTML='אישור ניכוי במקור: '+(l.length===1?esc(x.c.name)+' – '+whWhen(x.n)+' ('+fmt(x.c.whTo)+')':l.length+' לקוחות, הקרוב: '+esc(x.c.name)+' – '+whWhen(x.n))+
+    '. כדאי לבקש מהלקוח אישור חדש · <u onclick="event.stopPropagation();whGo()">ללקוח</u> · <u onclick="event.stopPropagation();whOk()">כבר טיפלתי</u>';b.onclick=function(){whGo()}}
+function whGo(){var l=whDue();if(!l.length)return;tab='cli';openC(l[0].c.id)}
+function whOk(){var l=whDue(),dn=whDone();l.forEach(function(x){dn.push(x.c.id+':'+x.c.whTo)});try{localStorage.setItem('er-wh-done',JSON.stringify(dn.slice(-200)))}catch(e){}var b=$('whb');if(b)b.hidden=true}
+/* fields in the client card */
+function whCliFields(c){if(c.kind==='pro')return '';return '<label for="dwr">שיעור ניכוי במקור (%) – ריק = אין</label><input id="dwr" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="'+(+c.whR>0?c.whR:'')+'">'+
+  '<label for="dwt">האישור בתוקף עד</label><input id="dwt" type="date" value="'+qa(c.whTo||'')+'"><small class="m" style="display:block">תזכורת במסך הראשי 30 יום לפני שהאישור פג.</small>'}
+function whCliSave(c){var r=$('dwr'),t=$('dwt');if(!r||!t)return;var v=parseFloat(r.value);if(v>0&&v<=100)c.whR=v;else delete c.whR;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(t.value))c.whTo=t.value;else delete c.whTo}
+/* note inside the payment sheet when the certificate has ended */
+function whExpNote(cid){var c=cl(cid)||{},n=c.whTo?whLeft(c.whTo):null;return n!==null&&n<0?'<small class="m" id="whExp" style="display:block;color:var(--owe)">⚠️ אישור הניכוי של הלקוח פג ב-'+fmt(c.whTo)+'. כדאי לוודא שיש אישור חדש ושהשיעור נכון.</small>':''}
 
 /* ===== module: 68-i18n.js ===== */
 /* i18n: Hebrew is the source language. TX maps exact Hebrew UI text -> translations. Coverage is PARTIAL (navigation, titles and common buttons); untranslated text stays Hebrew. */
@@ -3002,6 +3025,15 @@ function monthMap(lang,locale){if(MONTHS[lang])return MONTHS[lang];var m={};for(
 "פג תוקף":{en:"expired",ar:"منتهي الصلاحية",ru:"срок истёк",fr:"expiré",es:"vencido"},
 "פתיחה":{en:"Open",ar:"فتح",ru:"Открыть",fr:"Ouvrir",es:"Abrir"},
 "ועוד":{en:"More:",ar:"المزيد:",ru:"Ещё:",fr:"Plus :",es:"Más:"}
+};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
+
+/* ===== module: 69z-i18n-v58.js ===== */
+/* beta.58 translations: withholding certificate fields in the client card (whCliFields in src/js/67zzd-wh.js).
+   The main-screen reminder and the payment-sheet note stay in Hebrew, like the rest of the withholding texts (beta.57). */
+(function(){var X={
+"שיעור ניכוי במקור (%) – ריק = אין":{en:"Withholding tax rate (%) – empty = none",ar:"نسبة الخصم من المصدر (%) – فارغ = لا يوجد",ru:"Ставка удержания у источника (%) – пусто = нет",fr:"Taux de retenue à la source (%) – vide = aucune",es:"Tasa de retención en origen (%) – vacío = ninguna"},
+"האישור בתוקף עד":{en:"Certificate valid until",ar:"الشهادة سارية حتى",ru:"Справка действительна до",fr:"Certificat valable jusqu’au",es:"Certificado válido hasta"},
+"תזכורת במסך הראשי 30 יום לפני שהאישור פג.":{en:"A reminder appears on the main screen 30 days before the certificate expires.",ar:"يظهر تذكير في الشاشة الرئيسية قبل 30 يومًا من انتهاء الشهادة.",ru:"Напоминание появится на главном экране за 30 дней до окончания справки.",fr:"Un rappel apparaît sur l’écran principal 30 jours avant l’expiration du certificat.",es:"Aparece un recordatorio en la pantalla principal 30 días antes de que venza el certificado."}
 };Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
 
 /* ===== module: 70-ui.js ===== */
@@ -3135,14 +3167,14 @@ function closeS(){var s=$('sheet');if(s.dataset.lock)return;s.hidden=true}
 var CID=null;
 function openC(id){CID=id;render();window.scrollTo(0,0)}
 function closeC(){CID=null;render()}
-function saveC(){var c=cl(CID),n=$('dn').value.trim();if(!n)return $('dn').focus();var dup=findClient(n,c.id);if(dup)return info('כבר קיים לקוח בשם '+dup.name);var pn=normPhone($('dp').value,S.dcc);if(!pn.ok)return info(pn.err);c.name=n.replace(/\s+/g,' ');c.phone=pn.e164||$('dp').value.trim();c.email=$('de').value.trim();if($('dk')){if($('dk').value==='pro'){c.kind='pro';c.role=$('drole').value.trim()}else{delete c.kind;if($('drole').value.trim())c.role=$('drole').value.trim();else delete c.role}}c.address=$('da').value.trim();if($('dnotes')){var nt=$('dnotes').value.trim();if(nt)c.notes=nt;else delete c.notes}c.rate=+$('dr').value||0;c.hrate=+$('dh').value||0;save();render()}
+function saveC(){var c=cl(CID),n=$('dn').value.trim();if(!n)return $('dn').focus();var dup=findClient(n,c.id);if(dup)return info('כבר קיים לקוח בשם '+dup.name);var pn=normPhone($('dp').value,S.dcc);if(!pn.ok)return info(pn.err);c.name=n.replace(/\s+/g,' ');c.phone=pn.e164||$('dp').value.trim();c.email=$('de').value.trim();if($('dk')){if($('dk').value==='pro'){c.kind='pro';c.role=$('drole').value.trim()}else{delete c.kind;if($('drole').value.trim())c.role=$('drole').value.trim();else delete c.role}}c.address=$('da').value.trim();if($('dnotes')){var nt=$('dnotes').value.trim();if(nt)c.notes=nt;else delete c.notes}c.rate=+$('dr').value||0;c.hrate=+$('dh').value||0;if(typeof whCliSave==='function')whCliSave(c);save();render()}
 function rDet(c){var es=S.entries.filter(function(e){return e.cid===c.id}).sort(function(a,b){return b.date.localeCompare(a.date)}),ow=0,pd=0,dy=0;
   es.forEach(function(e){dy+=e.days;pd+=e.pa;ow+=e.bl});
   var lk=(c.phone?'<button class="ghost" onclick="ask(\'p\','+c.id+')">טלפון וואטסאפ</button>':'')+(c.email?'<button class="ghost" onclick="ask(\'e\','+c.id+')">אימייל</button>':'')+(c.address?'<a class="btn ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.address)+'">ניווט</a>':'');
   $('cliList').innerHTML='<button class="ghost" onclick="closeC()">→ חזרה ללקוחות</button>'+
   '<div class="card" style="margin-top:10px"><h2 style="margin:0">'+esc(c.name)+'</h2><small class="m">'+dy+' ימים · חייב '+nis(ow)+' · שולם '+nis(pd)+(function(){var pr=cliProfit(c);return pr.exp?'<br>הכנסות '+nis(pr.inc)+' · הוצאות '+nis(pr.exp)+' · רווח '+nis(pr.profit):''})()+'</small>'+(lk?'<div class="acts">'+lk+'</div>':'')+
   '<label for="dk">סוג</label><select id="dk" style="width:100%"><option value="client"'+((c.kind||'client')==='client'?' selected':'')+'>לקוח</option><option value="pro"'+(c.kind==='pro'?' selected':'')+'>איש מקצוע</option></select><label for="drole">תחום (לאיש מקצוע)</label><input id="drole" value="'+qa(c.role||'')+'" placeholder="רואה חשבון, עורך דין..."><label for="dn">שם</label><input id="dn" value="'+qa(c.name)+'"><label for="dp">טלפון</label><input id="dp" type="tel" inputmode="tel" value="'+qa(c.phone)+'">'+
-  '<label for="de">אימייל</label><input id="de" type="email" inputmode="email" dir="ltr" value="'+qa(c.email)+'"><label for="da">כתובת</label><input id="da" value="'+qa(c.address)+'"><label for="dnotes">הערות</label><textarea id="dnotes" rows="2">'+esc(c.notes||'')+'</textarea><label for="dr">שכר יומי ללקוח הזה (ריק = ברירת המחדל)</label><input id="dr" type="number" min="0" value="'+(c.rate||'')+'"><label for="dh">שכר שעתי ללקוח הזה (ריק = ברירת המחדל)</label><input id="dh" type="number" min="0" value="'+(c.hrate||'')+'">'+
+  '<label for="de">אימייל</label><input id="de" type="email" inputmode="email" dir="ltr" value="'+qa(c.email)+'"><label for="da">כתובת</label><input id="da" value="'+qa(c.address)+'"><label for="dnotes">הערות</label><textarea id="dnotes" rows="2">'+esc(c.notes||'')+'</textarea><label for="dr">שכר יומי ללקוח הזה (ריק = ברירת המחדל)</label><input id="dr" type="number" min="0" value="'+(c.rate||'')+'"><label for="dh">שכר שעתי ללקוח הזה (ריק = ברירת המחדל)</label><input id="dh" type="number" min="0" value="'+(c.hrate||'')+'">'+(typeof whCliFields==='function'?whCliFields(c):'')+
   '<button class="full" onclick="saveC()">שמירת פרטים</button><div class="acts">'+(ow?'<button onclick="payClient('+c.id+')">רישום תשלום</button><button class="ghost" onclick="remind('+c.id+')">תזכורת תשלום</button>':'')+'<button onclick="goAdd('+c.id+')">רישום יום</button>'+(es.length?'<button class="ghost" onclick="stmtSheet('+c.id+')">פירוט חודשי</button>':'')+'<button class="ghost" onclick="arcC('+c.id+')">'+(c.arch?'שחזור מארכיון':'העברה לארכיון')+'</button><button class="ghost" onclick="delC('+c.id+')">מחיקת לקוח</button></div></div>'+
   projBlock(c)+(typeof qtBlock==='function'?qtBlock(c):'')+rcBlock(c)+payBlock(c)+'<h2>היסטוריה</h2>'+(es.length?es.map(function(e){return row(e,'c')}).join(''):'<div class="empty">אין רישומים ללקוח הזה.</div>')}
 var CKIND='client';
@@ -3202,7 +3234,7 @@ function wipe(){cf('למחוק את כל הנתונים? נוצר גיבוי א�
 $('ktabs').onclick=function(e){var b=e.target.closest('button');if(b&&b.dataset.k){CKIND=b.dataset.k;render()}};
 $('nav').onclick=function(e){var b=e.target.closest('button');if(b&&b.id==='pwrB'){pwrToggle();return}if(b){tab=b.dataset.t;if(tab==='cli')CID=null;render();window.scrollTo(0,0)}};
 $('ftabs').onclick=function(e){if(e.target.dataset.f){filt=e.target.dataset.f;render()}};
-function render(){try{if(!NOSAVE&&expRecur())setTimeout(save,0)}catch(e){}try{derive()}catch(e){}try{if(tab==='cal')setTimeout(rDayView,0)}catch(e){}try{remCheck()}catch(e){}try{if(typeof ddCheck==='function')ddCheck()}catch(e){}try{if(typeof arCheck==='function')arCheck()}catch(e){}try{if(typeof yeCheck==='function')yeCheck()}catch(e){}try{if(typeof bkCheck==='function')bkCheck()}catch(e){}try{rDebts()}catch(e){}$('roBan').hidden=!RO;renderCfb();renderStatus();['pay','dash','cal','clock','cli','set'].forEach(function(v){$('v-'+v).hidden=v!==tab});
+function render(){try{if(!NOSAVE&&expRecur())setTimeout(save,0)}catch(e){}try{derive()}catch(e){}try{if(tab==='cal')setTimeout(rDayView,0)}catch(e){}try{remCheck()}catch(e){}try{if(typeof ddCheck==='function')ddCheck()}catch(e){}try{if(typeof arCheck==='function')arCheck()}catch(e){}try{if(typeof yeCheck==='function')yeCheck()}catch(e){}try{if(typeof bkCheck==='function')bkCheck()}catch(e){}try{if(typeof whCheck==='function')whCheck()}catch(e){}try{rDebts()}catch(e){}$('roBan').hidden=!RO;renderCfb();renderStatus();['pay','dash','cal','clock','cli','set'].forEach(function(v){$('v-'+v).hidden=v!==tab});
   [].forEach.call($('nav').children,function(b){if(b.id==='pwrB')return;b.className=b.dataset.t===tab?'on':''});try{pwrSync()}catch(e){}
   if(tab==='pay'){rPay();rMon();rOd();rCapB();try{rQtPipe()}catch(e){}}if(tab==='cal')rCal();if(tab==='cli')rCli();if(tab==='set')rSet();if(tab==='dash')rDash();if(tab==='clock')rClock();clkTick()}
 /* Keep what the user is typing. Background re-renders (cloud sync, polling, timers) rebuild screens from saved data; without this, a half-edited field
