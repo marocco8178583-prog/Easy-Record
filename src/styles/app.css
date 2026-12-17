@@ -250,10 +250,13 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 #qtPipe .qtFu+.qtPRow,#qtPipe .qtPRow+.qtPRow{border-top:1px solid var(--line);padding-top:6px}
 
 /* beta.61 (#27/#38): the header on narrow phones. The title could run under the mic button (fallback fonts, 360px) and the row
-   was crowded at 320px. Smaller logo, gap and texts below 381px. The logo, the title and the mic never shrink (the title used to
-   shrink to nothing and draw under the mic); only the sync status narrows and wraps. With large text, fsFit() in 70-ui.js also
-   scales the header back on narrow screens. */
-.brand .logoI,.brand>span{flex:none}
+   was crowded at 320px. Smaller logo, gap and texts below 381px. The logo and mic never shrink, the sync status gives way first,
+   and if the title still has to give way it is cut with "…" inside its own box instead of drawing under the mic.
+   With large text, fsFit() in 70-ui.js also scales the header back on narrow screens. */
+.brand .logoI{flex:none}
+.brand>span{overflow:hidden}
+.brand b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.brand #syn{flex-shrink:20}
 @media (max-width:380px){
 .brand{gap:8px}
 .brand .logoI{width:44px;height:44px}

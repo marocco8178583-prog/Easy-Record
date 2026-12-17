@@ -12,8 +12,9 @@ const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__
    const nav=document.querySelector('nav'),bs=[...nav.querySelectorAll('button')].filter(x=>x.offsetParent);const NR=bs.map(r);let navOv=false;
    for(let i=0;i<NR.length;i++)for(let j=i+1;j<NR.length;j++)if(ov(NR[i],NR[j]))navOv=true;
    const clip=bs.filter(x=>!x.classList.contains('pwr')&&x.scrollWidth>x.clientWidth+1).map(x=>x.textContent.trim());
+   const cs=getComputedStyle(sy);H.syn={mw:cs.minWidth,fs:cs.flexShrink,fb:cs.flexBasis,mx:cs.maxWidth,txt:sy.textContent,sw:sy.scrollWidth};H.cut=t.scrollWidth>t.clientWidth+1;H.main=r(document.querySelector('main'));
    return {hdr:{titleMic:ov(H.t,H.mic),logoTitle:ov(H.logo,H.sp),titleSyn:sy.textContent?ov(H.sp,H.sy):false,synMic:sy.textContent?ov(H.sy,H.mic):false,
-     over:br.scrollWidth>br.clientWidth+1,tall:H.br.h>H.logo.h*1.6,H},
+     over:br.scrollWidth>br.clientWidth+1||document.documentElement.scrollWidth>innerWidth+1,tall:H.br.h>H.logo.h*1.6,H},
      nav:{ov:navOv,clip,over:nav.scrollWidth>nav.clientWidth+1,z:nav.style.zoom,bz:br.style.zoom,NR:NR.map(x=>[x.l,x.r])}}});
  for(const w of [320,360,390,500]){
   const ctx=await b.newContext({viewport:{width:w,height:760}});await ctx.route(/supabase\.co|googleapis|gstatic|cloudflare/,r=>r.abort());
