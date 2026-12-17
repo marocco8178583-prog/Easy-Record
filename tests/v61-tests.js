@@ -27,6 +27,7 @@ const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__
    ok(`(${w}px, טקסט ×${fs}) #24 הכפתורים בסרגל התחתון לא חופפים ושום תווית לא נחתכת`,!m.nav.ov&&!m.nav.clip.length&&!m.nav.over,JSON.stringify(m.nav));
    ok(`(${w}px, טקסט ×${fs}) #27/#38 בכותרת: הלוגו, הכותרת, המיקרופון והסטטוס לא חופפים`,!m.hdr.titleMic&&!m.hdr.logoTitle&&!m.hdr.titleSyn&&!m.hdr.synMic,JSON.stringify(m.hdr));
    ok(`(${w}px, טקסט ×${fs}) #27 הכותרת בשורה אחת ולא חורגת מהרוחב`,!m.hdr.over&&!m.hdr.tall,JSON.stringify(m.hdr));
+   ok(`(${w}px, טקסט ×${fs}) #27 השם Easy Record מוצג במלואו, בלי חיתוך`,!m.hdr.H.cut,JSON.stringify(m.hdr.H.t));
   }
   if(w===360){
    const z=await p.evaluate(()=>{S.fs=1.3;applyFs();return {n:document.querySelector('nav').style.zoom,h:document.querySelector('main .brand').style.zoom}});
