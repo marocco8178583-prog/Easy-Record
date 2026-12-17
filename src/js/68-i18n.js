@@ -22,7 +22,9 @@ function langInfo(c){return LANGS.find(function(l){return l[0]===c})||LANGS[0]}
 var HEB=/[\u0590-\u05ff]/;
 function trT(t,lang){var k=t.trim();if(!k)return null;var m=TX[k];if(m&&m[lang])return t.replace(k,m[lang]);
   var mm=typeof MONTHS!=='undefined'&&MONTHS[lang];if(mm&&mm[k])return t.replace(k,mm[k]);
-  var P=typeof PHR!=='undefined'&&PHR[lang];if(!P||!HEB.test(t))return null;var out=t;for(var i=0;i<PHK.length;i++){var he=PHK[i];if(P[he]&&out.indexOf(he)>=0)out=out.replace(PHRE[he],P[he])}if(out===t)return null;var left=out.match(/[\u0590-\u05ff]{2,}/g);return left&&left.length>=3?null:out}
+  var P=typeof PHR!=='undefined'&&PHR[lang];if(!P||!HEB.test(t))return null;var out=t;for(var i=0;i<PHK.length;i++){var he=PHK[i];if(P[he]&&out.indexOf(he)>=0)out=out.replace(PHRE[he],P[he])}if(out===t)return null;if(lang==='ar')out=arDays(out);var left=out.match(/[\u0590-\u05ff]{2,}/g);return left&&left.length>=3?null:out}
+/* beta.61 (#37): Arabic counts 11-99 take the singular accusative ("12 يومًا"), 3-10 keep "أيام", 100+ ending in 00-02 take "يوم" */
+function arDays(s){return s.replace(/(\d+)(\s*)أيام/g,function(m,n,sp){var r=(+n)%100;return r>=11?n+sp+'يومًا':(+n)>=100&&r<3?n+sp+'يوم':m})}
 var I18N_BUSY=false,I18N_MO=null,CURS='₪';
 function trNode(n,lang){if(n.nodeType===3){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE)$/.test(p.nodeName))return;
     if(n.__he===undefined){if(!HEB.test(n.nodeValue))return;n.__he=n.nodeValue}

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Easy Record · יומן שכר</title>
-<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.60">
+<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.61">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Easy Record">
 <meta name="theme-color" content="#12302d">
 <script src="config.js" onerror="void 0"></script>
-<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.60">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.60">
+<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.61">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.61">
 <script>
 /*!
 
@@ -281,6 +281,19 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 
 /* beta.59 (QA): a line between quotes in the open-quotes card, so the reminder row clearly belongs to the quote above it */
 #qtPipe .qtFu+.qtPRow,#qtPipe .qtPRow+.qtPRow{border-top:1px solid var(--line);padding-top:6px}
+
+/* beta.61 (#27/#38): the header on narrow phones. The title could run under the mic button (fallback fonts, 360px) and the row
+   was crowded at 320px. Smaller logo, gap and texts below 381px. The logo, the title and the mic never shrink (the title used to
+   shrink to nothing and draw under the mic); only the sync status narrows and wraps. With large text, fsFit() in 70-ui.js also
+   scales the header back on narrow screens. */
+.brand .logoI,.brand>span{flex:none}
+@media (max-width:380px){
+.brand{gap:8px}
+.brand .logoI{width:44px;height:44px}
+.brand b{font-size:clamp(18px,5.6vw,22px)}
+.brand small{font-size:13px!important}
+.brand #syn{font-size:11px!important;margin-inline-start:6px!important}
+}
 </style>
 </head>
 <body>
@@ -562,7 +575,7 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
     <b>מה חשוב לנו</b>
     <ul><li>פשוט וברור, בלי מונחים של רואי חשבון.</li><li>הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.</li><li>עברית מלאה, מימין לשמאל, ומותאם לטלפון.</li><li>ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.</li></ul>
     <small class="m" style="display:block">חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.</small>
-    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.60</bdi></small></div>
+    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.61</bdi></small></div>
   <div class="card"><b>פרטיות ותנאים</b><small class="m" style="display:block;margin:4px 0 8px">טיוטות לבדיקה משפטית. הן עדיין לא נבדקו על ידי עורך דין.</small><div class="acts"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות (טיוטה)</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">תנאי שימוש (טיוטה)</a></div></div>
   <div class="card"><a class="btn ghost" id="payLnk2" href="https://app.sumit.co.il" target="_blank" rel="noopener">פתיחת סאמיט</a>
     <div class="acts"><button class="ghost" onclick="wipe()">מחיקת כל הנתונים</button></div></div>
@@ -584,7 +597,7 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 </nav>
 <script>
 /* ===== module: 00-core.js ===== */
-var APP_VER='5.0.0-beta.60',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
+var APP_VER='5.0.0-beta.61',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entries){try{S=JSON.parse(localStorage.getItem(LEGACY_KEY))}catch(e){S=null}}
 if(!S||!S.entries)S={rate:600,entries:[],clients:[]};
@@ -2705,7 +2718,7 @@ function qtText(q){var c=cl(q.cid),m=qtSum(q),me=[S.fname,S.lname].filter(Boolea
     (S.vatOn?'סה״כ לפני מע״מ: '+nis(m.sub)+'\nמע״מ '+Math.round(vatR()*100)+'%: '+nis(m.vat)+'\nסה״כ כולל מע״מ: '+nis(m.tot):'סה״כ: '+nis(m.sub))+
     (q.v?'\nההצעה בתוקף עד '+fmt(q.v)+'.':'')+(q.note?'\n\n'+q.note:'')+(me?'\n\n'+me:'')+'\nתודה!'}
 function qtBlock(c){var l=qtL().filter(function(q){return q.cid===c.id}).sort(function(a,b){return b.n-a.n}),st={open:'ממתינה',ok:'אושרה',no:'לא אושרה'};
-  return '<h2>הצעות מחיר</h2><div class="card" id="qtBox">'+(l.length?l.map(function(q){var m=qtSum(q);return '<div class="top qtRow" style="margin:6px 0;gap:8px"><div style="min-width:0"><b>מס׳ '+q.n+(q.t?' · '+esc(q.t):'')+'</b><br><small class="m">'+fmt(q.d)+' · '+nis(S.vatOn?m.tot:m.sub)+' · <span class="'+(q.st==='ok'?'':q.st==='no'?'owe':'m')+'"'+(q.st==='ok'?' style="color:var(--ok)"':'')+'>'+st[q.st||'open']+'</span>'+(q.eid?' · נרשמה כעבודה':'')+'</small></div><button class="ghost" style="width:auto;flex:none;padding:4px 12px" onclick="qtSheet('+c.id+','+q.id+')">פתיחה</button></div>'}).join(''):'<small class="m">עוד אין הצעות מחיר ללקוח הזה.</small>')+
+  return '<h2>הצעות מחיר</h2><div class="card" id="qtBox">'+(l.length?l.map(function(q){var m=qtSum(q);return '<div class="top qtRow" style="margin:6px 0;gap:8px"><div style="min-width:0"><b><span>מס׳</span> '+q.n+(q.t?' · '+esc(q.t):'')+'</b><br><small class="m">'+fmt(q.d)+' · '+nis(S.vatOn?m.tot:m.sub)+' · <span class="'+(q.st==='ok'?'':q.st==='no'?'owe':'m')+'"'+(q.st==='ok'?' style="color:var(--ok)"':'')+'>'+st[q.st||'open']+'</span>'+(q.eid?' · נרשמה כעבודה':'')+'</small></div><button class="ghost" style="width:auto;flex:none;padding:4px 12px" onclick="qtSheet('+c.id+','+q.id+')">פתיחה</button></div>'}).join(''):'<small class="m">עוד אין הצעות מחיר ללקוח הזה.</small>')+
     '<button class="ghost full" id="qtNew" style="margin-top:8px" onclick="qtSheet('+c.id+')">📝 הצעת מחיר חדשה</button></div>'}
 var QT=null;
 function qtSheet(cid,qid){var q=qid&&qtL().find(function(x){return x.id===qid});
@@ -2758,7 +2771,7 @@ function qtPipe(){var ok=[],open=[],okSum=0,openSum=0,ids={};(S.clients||[]).for
   return {ok:ok,open:open,okSum:okSum/100,openSum:openSum/100}}
 var QTPX={};
 function rQtPipe(){var b=$('qtPipe');if(!b)return;var p=qtPipe(),t=today();if(!p.ok.length&&!p.open.length){b.hidden=true;b.innerHTML='';return}
-  var row=function(q,w){var c=cl(q.cid),x=w&&q.v&&q.v<t;return '<div class="top qtPRow" style="margin:6px 0;gap:8px"><small style="min-width:0;overflow-wrap:anywhere">'+esc(c.name)+' · מס׳ '+(+q.n||0)+(q.t?' · '+esc(q.t):'')+' · <b style="white-space:nowrap">'+nis(qtAmt(q))+'</b>'+(x?' · <span class="owe" style="white-space:nowrap">פג תוקף</span>':'')+'</small>'+
+  var row=function(q,w){var c=cl(q.cid),x=w&&q.v&&q.v<t;return '<div class="top qtPRow" style="margin:6px 0;gap:8px"><small style="min-width:0;overflow-wrap:anywhere">'+esc(c.name)+' · <span>מס׳</span> '+(+q.n||0)+(q.t?' · '+esc(q.t):'')+' · <b style="white-space:nowrap">'+nis(qtAmt(q))+'</b>'+(x?' · <span class="owe" style="white-space:nowrap">פג תוקף</span>':'')+'</small>'+
     '<button class="ghost" style="width:auto;flex:none;padding:4px 12px;min-height:44px" onclick="qtSheet('+(+q.cid)+','+(+q.id)+')">פתיחה</button></div>'+(w?qtFuRow(q):'')};
   var grp=function(k,l,label,sum,hint){if(!l.length)return '';var all=QTPX[k]||l.length<=5,sh=all?l:l.slice(0,5);
     return '<div id="qtP_'+k+'" style="margin:4px 0 10px"><b><span>'+label+'</span>: '+l.length+' · <span style="white-space:nowrap"><span>סה״כ</span> '+nis(sum)+'</span></b>'+(hint?'<small class="m" style="display:block">'+hint+'</small>':'')+
@@ -2977,7 +2990,9 @@ function langInfo(c){return LANGS.find(function(l){return l[0]===c})||LANGS[0]}
 var HEB=/[\u0590-\u05ff]/;
 function trT(t,lang){var k=t.trim();if(!k)return null;var m=TX[k];if(m&&m[lang])return t.replace(k,m[lang]);
   var mm=typeof MONTHS!=='undefined'&&MONTHS[lang];if(mm&&mm[k])return t.replace(k,mm[k]);
-  var P=typeof PHR!=='undefined'&&PHR[lang];if(!P||!HEB.test(t))return null;var out=t;for(var i=0;i<PHK.length;i++){var he=PHK[i];if(P[he]&&out.indexOf(he)>=0)out=out.replace(PHRE[he],P[he])}if(out===t)return null;var left=out.match(/[\u0590-\u05ff]{2,}/g);return left&&left.length>=3?null:out}
+  var P=typeof PHR!=='undefined'&&PHR[lang];if(!P||!HEB.test(t))return null;var out=t;for(var i=0;i<PHK.length;i++){var he=PHK[i];if(P[he]&&out.indexOf(he)>=0)out=out.replace(PHRE[he],P[he])}if(out===t)return null;if(lang==='ar')out=arDays(out);var left=out.match(/[\u0590-\u05ff]{2,}/g);return left&&left.length>=3?null:out}
+/* beta.61 (#37): Arabic counts 11-99 take the singular accusative ("12 يومًا"), 3-10 keep "أيام", 100+ ending in 00-02 take "يوم" */
+function arDays(s){return s.replace(/(\d+)(\s*)أيام/g,function(m,n,sp){var r=(+n)%100;return r>=11?n+sp+'يومًا':(+n)>=100&&r<3?n+sp+'يوم':m})}
 var I18N_BUSY=false,I18N_MO=null,CURS='₪';
 function trNode(n,lang){if(n.nodeType===3){var p=n.parentNode;if(!p||/^(SCRIPT|STYLE)$/.test(p.nodeName))return;
     if(n.__he===undefined){if(!HEB.test(n.nodeValue))return;n.__he=n.nodeValue}
@@ -3103,6 +3118,13 @@ function monthMap(lang,locale){if(MONTHS[lang])return MONTHS[lang];var m={};for(
 "אין טלפון ללקוח. אפשר להעתיק את ההודעה.":{en:"The client has no phone number. You can copy the message.",ar:"لا يوجد رقم هاتف للعميل. يمكنك نسخ الرسالة.",ru:"У клиента нет телефона. Можно скопировать сообщение.",fr:"Le client n'a pas de téléphone. Vous pouvez copier le message.",es:"El cliente no tiene teléfono. Puedes copiar el mensaje."},
 "✓ התזכורת נרשמה":{en:"✓ Reminder recorded",ar:"✓ تم تسجيل التذكير",ru:"✓ Напоминание записано",fr:"✓ Relance enregistrée",es:"✓ Recordatorio registrado"},
 "במצב צפייה בלבד אי אפשר לשלוח תזכורת.":{en:"In view-only mode you can't send a reminder.",ar:"في وضع العرض فقط لا يمكن إرسال تذكير.",ru:"В режиме только просмотра нельзя отправить напоминание.",fr:"En mode lecture seule, impossible d'envoyer une relance.",es:"En modo solo lectura no se puede enviar un recordatorio."}
+};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
+
+/* ===== module: 69z-i18n-v61.js ===== */
+/* beta.61 translations (#25): the quote number label ("מס׳ 3") in the client card's quote list and in the open-quotes card
+   is now its own <span>, so it is translated instead of staying Hebrew inside an English/Arabic line. */
+(function(){var X={
+"מס׳":{en:"No.",ar:"رقم",ru:"№",fr:"N°",es:"N.º"}
 };Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
 
 /* ===== module: 70-ui.js ===== */
@@ -3279,11 +3301,17 @@ $('sfn').onchange=function(){S.fname=nmClean(this.value);this.value=S.fname;save
 $('sdob').onchange=function(){var v=this.value,e=v?dobErr(v):'';if(e){toast(e);this.value=S.dob||'';return}S.dob=v;save();toast('נשמר')};
 $('snick').onchange=function(){S.nick=this.value.replace(/\s+/g,' ').trim().slice(0,30);this.value=S.nick;save();render();toast(S.nick?'נשמר. נעים להכיר, '+S.nick:'השם הוסר מהברכה')};
 $('shc').onchange=function(){S.hc=+this.value||0;save();applyHc()};
-function applyNav(){var v=S.navPos==='right'||S.navPos==='left'?S.navPos:'';if(v)document.documentElement.setAttribute('data-nav',v);else document.documentElement.removeAttribute('data-nav');var e=$('snav');if(e)e.value=v||'bottom'}
+function applyNav(){var v=S.navPos==='right'||S.navPos==='left'?S.navPos:'';if(v)document.documentElement.setAttribute('data-nav',v);else document.documentElement.removeAttribute('data-nav');var e=$('snav');if(e)e.value=v||'bottom';try{fsFit()}catch(x){}}
 $('snav').onchange=function(){S.navPos=this.value==='right'||this.value==='left'?this.value:'bottom';save();applyNav();render()};
 function applyHc(){if(+S.hc)document.documentElement.setAttribute('data-hc','1');else document.documentElement.removeAttribute('data-hc')}
 $('sfs').onchange=function(){S.fs=+this.value||1;save();applyFs()};
-function applyFs(){document.body.style.zoom=(+S.fs||1)===1?'':String(+S.fs)}
+function applyFs(){document.body.style.zoom=(+S.fs||1)===1?'':String(+S.fs);fsFit()}
+/* beta.61 (#24, #27/#38): with large text (S.fs 1.15/1.3) on a narrow screen the bottom bar and the header did not fit (labels
+   overlapped, the title ran under the mic). There they shrink back toward normal size: zoom z so that fs*z lays them out as on a
+   400px-wide screen, never smaller than normal (1/fs) and never larger than the rest of the page (1). Side bar (data-nav) unchanged. */
+function fsFit(){var f=+S.fs||1,z=f>1?Math.max(1/f,Math.min(1,innerWidth/(400*f))):1,v=z>0.999?'':String(Math.round(z*1000)/1000);
+  var b=document.querySelector('main .brand');if(b)b.style.zoom=v;var n=document.querySelector('nav');if(n)n.style.zoom=document.documentElement.hasAttribute('data-nav')?'':v}
+addEventListener('resize',function(){try{fsFit()}catch(e){}});
 $('srm').onchange=function(){S.rmOn=this.value==='on';save();if(S.rmOn&&window.Notification&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}remCheck()};
 $('srmt').onchange=function(){S.rmT=this.value||'18:00';save();remCheck()};
 function remDay(){try{return localStorage.getItem('er-rm-dismiss')}catch(e){return null}}

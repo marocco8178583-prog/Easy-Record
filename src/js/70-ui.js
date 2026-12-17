@@ -171,11 +171,17 @@ $('sfn').onchange=function(){S.fname=nmClean(this.value);this.value=S.fname;save
 $('sdob').onchange=function(){var v=this.value,e=v?dobErr(v):'';if(e){toast(e);this.value=S.dob||'';return}S.dob=v;save();toast('נשמר')};
 $('snick').onchange=function(){S.nick=this.value.replace(/\s+/g,' ').trim().slice(0,30);this.value=S.nick;save();render();toast(S.nick?'נשמר. נעים להכיר, '+S.nick:'השם הוסר מהברכה')};
 $('shc').onchange=function(){S.hc=+this.value||0;save();applyHc()};
-function applyNav(){var v=S.navPos==='right'||S.navPos==='left'?S.navPos:'';if(v)document.documentElement.setAttribute('data-nav',v);else document.documentElement.removeAttribute('data-nav');var e=$('snav');if(e)e.value=v||'bottom'}
+function applyNav(){var v=S.navPos==='right'||S.navPos==='left'?S.navPos:'';if(v)document.documentElement.setAttribute('data-nav',v);else document.documentElement.removeAttribute('data-nav');var e=$('snav');if(e)e.value=v||'bottom';try{fsFit()}catch(x){}}
 $('snav').onchange=function(){S.navPos=this.value==='right'||this.value==='left'?this.value:'bottom';save();applyNav();render()};
 function applyHc(){if(+S.hc)document.documentElement.setAttribute('data-hc','1');else document.documentElement.removeAttribute('data-hc')}
 $('sfs').onchange=function(){S.fs=+this.value||1;save();applyFs()};
-function applyFs(){document.body.style.zoom=(+S.fs||1)===1?'':String(+S.fs)}
+function applyFs(){document.body.style.zoom=(+S.fs||1)===1?'':String(+S.fs);fsFit()}
+/* beta.61 (#24, #27/#38): with large text (S.fs 1.15/1.3) on a narrow screen the bottom bar and the header did not fit (labels
+   overlapped, the title ran under the mic). There they shrink back toward normal size: zoom z so that fs*z lays them out as on a
+   400px-wide screen, never smaller than normal (1/fs) and never larger than the rest of the page (1). Side bar (data-nav) unchanged. */
+function fsFit(){var f=+S.fs||1,z=f>1?Math.max(1/f,Math.min(1,innerWidth/(400*f))):1,v=z>0.999?'':String(Math.round(z*1000)/1000);
+  var b=document.querySelector('main .brand');if(b)b.style.zoom=v;var n=document.querySelector('nav');if(n)n.style.zoom=document.documentElement.hasAttribute('data-nav')?'':v}
+addEventListener('resize',function(){try{fsFit()}catch(e){}});
 $('srm').onchange=function(){S.rmOn=this.value==='on';save();if(S.rmOn&&window.Notification&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}remCheck()};
 $('srmt').onchange=function(){S.rmT=this.value||'18:00';save();remCheck()};
 function remDay(){try{return localStorage.getItem('er-rm-dismiss')}catch(e){return null}}
