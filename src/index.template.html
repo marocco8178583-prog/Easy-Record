@@ -195,7 +195,7 @@
     <div class="two"><div><label for="t1">משעה</label><input id="t1" type="time"></div><div><label for="t2">עד שעה</label><input id="t2" type="time"></div></div><div class="m" id="hrs"></div>
     <label for="travel">נסיעות (₪, לא חובה)</label><input id="travel" type="number" min="0" step="1" inputmode="decimal" oninput="calc()">
     <label for="note">הערה (לא חובה)</label><input id="note" placeholder="מה עשית באותו יום?" autocomplete="off">
-    <label>סכום</label><input id="amount" readonly>
+    <label for="amount">סכום</label><input id="amount" readonly>
     <button class="full" id="add">שמירת יום עבודה</button>
   </div>
   <h2>רישומים ביום שנבחר</h2>
@@ -215,7 +215,7 @@
     <label for="xp">תקופה</label><select id="xp" onchange="xupd()"><option value="m">חודש</option><option value="y">שנה</option><option value="a">הכל</option></select>
     <div class="two" style="margin-top:8px"><div><select id="xm" onchange="xupd()" aria-label="חודש"></select></div><div><select id="xy" onchange="xupd()" aria-label="שנה"></select></div></div>
     <p class="m" id="xn"></p><button class="full" onclick="zipX()">⬇️ הורדת הקבלות (ZIP)</button></div>
-  <input id="cs" placeholder="🔍 חיפוש לקוח לפי שם או טלפון" oninput="render()" style="margin-bottom:10px" autocomplete="off">
+  <input id="cs" aria-label="חיפוש לקוח לפי שם או טלפון" placeholder="🔍 חיפוש לקוח לפי שם או טלפון" oninput="render()" style="margin-bottom:10px" autocomplete="off">
   <div class="acts"><button class="ghost" id="arcT" onclick="toggleArc()">הצגת לקוחות בארכיון</button></div><div id="cliList"></div>
 </section>
 

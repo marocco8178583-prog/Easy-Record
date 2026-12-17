@@ -9,16 +9,25 @@ function addPay(cid,alloc,date,method,note,wh){var al=alloc.map(function(a){retu
   var p={id:uid(),cid:cid,date:date||today(),amount:cents/100,method:method||'כללי',note:note||'',alloc:al};if(+wh>0)p.wh=r2(Math.min(+wh,p.amount));S.pays.push(p);return p}
 function delEntry(id){var e=ent(id);if(!e)return;S.entries.splice(S.entries.indexOf(e),1);tombAdd('e',e);
   S.pays.slice().forEach(function(p){var n=(p.alloc||[]).filter(function(a){return a.eid!==id});if(n.length===p.alloc.length)return;
-    if(!n.length){S.pays.splice(S.pays.indexOf(p),1);tombAdd('p',p)}else{p.alloc=n;p.amount=r2(n.reduce(function(s,a){return s+a.amt},0));p.note=((p.note||'')+' (הוקטן עקב מחיקת יום עבודה)').trim()}})}
+    if(!n.length){S.pays.splice(S.pays.indexOf(p),1);tombAdd('p',p)}else{var was=+p.amount||0;p.alloc=n;p.amount=r2(n.reduce(function(s,a){return s+a.amt},0));
+    /* beta.60 (#32): withholding shrinks with the payment, in the same proportion, so 'received' (amount - wh) and the tax-card advance stay right */
+    if(+p.wh>0)p.wh=was>0?r2(Math.min(p.amount,p.wh*p.amount/was)):0;if(!(p.wh>0))delete p.wh;
+    p.note=((p.note||'')+' (הוקטן עקב מחיקת יום עבודה)').trim()}})}
 function delPay(pid){var p=S.pays.find(function(x){return x.id===pid});if(!p)return;cf('למחוק את התשלום ('+nis(p.amount)+' מתאריך '+fmt(p.date)+')? היתרות יחושבו מחדש.',function(){S.pays.splice(S.pays.indexOf(p),1);tombAdd('p',p);save();render()})}
 function act(id,w,p){var e=ent(id);if(!e)return;
-  if(w==='paid'){var s=$('pm'+p+id);if(e.bl>0.004)addPay(e.cid,[{eid:id,amt:e.bl}],today(),s?s.value:'כללי','');save();render();return}
+  if(w==='paid'){var s=$('pm'+p+id);
+    /* beta.60 (#34): a client with a saved withholding rate usually withholds again. Open the payment form with the full balance and
+       the withholding ticked, so the one-tap 'paid' does not record the full amount as received */
+    var wc=cl(e.cid);if(e.bl>0.004&&wc&&+wc.whR>0&&typeof whTog==='function'){payPart(id,s?s.value:'');return}
+    if(e.bl>0.004)addPay(e.cid,[{eid:id,amt:e.bl}],today(),s?s.value:'כללי','');save();render();return}
   if(w==='receipt')e.receipt=!e.receipt;
   if(w==='del'){cf('למחוק את הרישום? תשלומים ששויכו אליו יתעדכנו.',function(){delEntry(id);save();render()});return}
   save();render()}
 var METH='<option>כללי</option><option>ביט</option><option>העברה בנקאית</option><option>מזומן</option>';
-function payPart(id){var e=ent(id);if(!e)return;
-  $('sheetBody').innerHTML='<b>תשלום חלקי</b><small class="m">יתרה פתוחה: '+nis(e.bl)+' מתוך '+nis(e.amount)+'</small><label for="pa">סכום ששולם (₪)</label><input id="pa" type="number" inputmode="decimal" placeholder="כמה שולם?"><label for="pdt">תאריך התשלום</label><input id="pdt" type="date" value="'+today()+'"><label for="pmx">אופן תשלום</label><select id="pmx" style="width:100%">'+METH+'</select><label for="pnt">הערה / אסמכתה</label><input id="pnt">'+whField('pp',e.cid,'pa')+'<div id="pce" class="owe"></div><button onclick="doPart('+id+')">שמירה</button><button class="ghost" onclick="closeS()">ביטול</button>';$('sheet').hidden=false}
+/* payPart(id): partial payment. payPart(id,method): beta.60 – the one-tap 'paid' for a client with a withholding rate: same form, full balance, withholding ticked */
+function payPart(id,full){var e=ent(id);if(!e)return;var F=full!==undefined;
+  $('sheetBody').innerHTML='<b>'+(F?'תשלום מלא':'תשלום חלקי')+'</b><small class="m">יתרה פתוחה: '+nis(e.bl)+' מתוך '+nis(e.amount)+'</small><label for="pa">סכום ששולם (₪)</label><input id="pa" type="number" inputmode="decimal" placeholder="כמה שולם?"><label for="pdt">תאריך התשלום</label><input id="pdt" type="date" value="'+today()+'"><label for="pmx">אופן תשלום</label><select id="pmx" style="width:100%">'+METH+'</select><label for="pnt">הערה / אסמכתה</label><input id="pnt">'+whField('pp',e.cid,'pa')+'<div id="pce" class="owe"></div><button onclick="doPart('+id+')">שמירה</button><button class="ghost" onclick="closeS()">ביטול</button>';$('sheet').hidden=false;
+  if(F){$('pa').value=r2(e.bl);if(full){var o=[].find.call($('pmx').options,function(x){return x.value===full});if(o)$('pmx').value=full}var w=$('ppWo');if(w){w.checked=true;whTog('pp','pa')}}}
 function doPart(id){var e=ent(id),a=r2($('pa').value);if(!e)return;if(!(a>0)){$('pce').textContent='הזן סכום גדול מאפס';return}
   if(a>e.bl+0.004){$('pce').textContent='הסכום גבוה מהיתרה הפתוחה ('+nis(e.bl)+')';return}
   var W=whRead('pp',Math.min(a,e.bl));if(W.err){$('pce').textContent=W.err;return}addPay(e.cid,[{eid:id,amt:Math.min(a,e.bl)}],$('pdt').value||today(),$('pmx').value,$('pnt').value.trim(),W.wh);whKeep(e.cid,W.rate);closeS();save();render()}

@@ -87,7 +87,9 @@
 - **ניכוי במקור בקובץ לרואה החשבון (beta.59):** שורה "ניכוי מס במקור מלקוחות" בגיליון "סיכום" (רק כשיש), לפי שנת תאריך התשלום (כמו `whY`); שורת הערה בגיליון המקדמות, לא נכללת בסה״כ שם. `tests/v59-bugs-tests.js`.
 - **גופנים (beta.59):** הגופנים של Google נטענים בלי לחסום את המסך הראשון (`media="print"` + `onload`, ו-`noscript`). מותר כי ב-CSP יש `'unsafe-inline'` ב-script-src; אם יוסר – צריך פתרון אחר. `tests/v59-perf-tests.js`.
 - **תזכורת להצעת מחיר (beta.59):** `q.rm` = תאריך התזכורת האחרונה. הצעה "ממתינה" מחכה 7 ימים מ-`rm||d` (`QT_FU`, לא הגדרה) → כפתור "תזכורת" בכרטיס ההצעות הפתוחות ובתוך ההצעה. ההודעה בעברית בלבד; הסכום = מה שהלקוח ראה (`S.vatOn ? m.tot : m.sub`), לא `qtAmt`. הצעה שפג תוקפה: "תוקף ההצעה הסתיים ב-…". העתקה רושמת תזכורת רק אם הצליחה. `qtDM` מציג רק תאריך תקין (הגנה מקוד זדוני מסנכרון/גיבוי). `tests/v59-feature-tests.js`, `tests/v59-qa-tests.js`.
-- **CSP connect-src (נבדק 13.12):** בקוד יש רק 3 קריאות `fetch`, כולן ל-Supabase; Turnstile לא צריך connect-src. אפשר לצמצם ל-`'self' https://bpxghjerbyqxtbszbpqj.supabase.co https://challenges.cloudflare.com` (#10).
+- **CSP connect-src (beta.60, #10):** `'self' https://bpxghjerbyqxtbszbpqj.supabase.co https://challenges.cloudflare.com` בשלושת הקבצים (`src/pwa/_headers`, `src/pwa/netlify.toml`, `netlify.toml`). מעבר לפרויקט Supabase אחר = לעדכן גם כאן. נבדק ב-`tests/v60-tests.js` (גם שהכתובת ב-`config.js` מותרת).
+- **מחיקת יום מתשלום עם ניכוי (beta.60, #32):** `delEntry` ב-`src/js/50-payments.js` מקטין את `p.wh` באותו יחס כמו `p.amount` (עיגול לאגורות, לא יותר מהתשלום). `tests/v60-tests.js`.
+- **"שולם" ללקוח עם שיעור ניכוי (beta.60, #34):** אם ללקוח יש `c.whR`, "שולם" פותח את טופס התשלום (`payPart(id,method)`, כותרת "תשלום מלא") עם היתרה המלאה והניכוי מסומן; נשמר רק בלחיצה על "שמירה". לקוח בלי `whR`: לחיצה אחת כמו קודם.
 - **צוות השיפור:** משימה מתוזמנת שפותחת PR אחד (ענף `agent/team-YYYY-MM-DD`) ולא ממזגת. רשימת המשימות: `ops/TEAM_BACKLOG.md`.
 
 ## מחכה לתאריך
