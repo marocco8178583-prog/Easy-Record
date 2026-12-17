@@ -254,7 +254,7 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
    and if the title still has to give way it is cut with "…" inside its own box instead of drawing under the mic.
    With large text, fsFit() in 70-ui.js also scales the header back on narrow screens. */
 .brand .logoI{flex:none}
-.brand>span{overflow:hidden}
+.brand>span{overflow:hidden;flex-shrink:0}
 .brand b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .brand #syn{flex-shrink:20}
 @media (max-width:380px){

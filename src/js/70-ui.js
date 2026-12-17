@@ -182,7 +182,10 @@ function applyFs(){document.body.style.zoom=(+S.fs||1)===1?'':String(+S.fs);fsFi
 function fsFit(){var f=+S.fs||1,z=f>1?Math.max(1/f,Math.min(1,innerWidth/(400*f))):1,v=z>0.999?'':String(Math.round(z*1000)/1000);
   var b=document.querySelector('main .brand');if(b)b.style.zoom=v;var n=document.querySelector('nav');if(n)n.style.zoom=document.documentElement.hasAttribute('data-nav')?'':v;titleFit()}
 /* beta.61: shrink the "Easy Record" title until it fits, instead of cutting it with … (fonts differ by device) */
-function titleFit(){var b=document.querySelector('main .brand b');if(!b)return;b.style.fontSize='';for(var i=0;i<12&&b.scrollWidth>b.clientWidth+1;i++){var f=parseFloat(getComputedStyle(b).fontSize);if(!(f>10))break;b.style.fontSize=(Math.round(f*94)/100)+'px'}}
+function titleFit(){var br=document.querySelector('main .brand');if(!br)return;var b=br.querySelector('b'),sp=br.querySelector(':scope>span'),lg=br.querySelector('.logoI'),sy=document.getElementById('syn');if(!b||!sp)return;b.style.fontSize='';sp.style.flexShrink='';
+  var bad=function(){var o=Math.max(0,br.scrollWidth-br.clientWidth-1)+Math.max(0,b.scrollWidth-b.clientWidth-1);if(sy&&sy.textContent&&lg){var w=sy.getBoundingClientRect().width,m=lg.getBoundingClientRect().width*0.9;if(w<m)o+=m-w}return o};
+  var cur=bad();for(var i=0;i<14&&cur>0;i++){var f=parseFloat(getComputedStyle(b).fontSize),prev=b.style.fontSize;if(!(f>10))break;b.style.fontSize=Math.round(f*94)/100+'px';var nx=bad();if(nx>=cur){b.style.fontSize=prev;break}cur=nx}
+  if(br.scrollWidth>br.clientWidth+1)sp.style.flexShrink='1'}
 try{document.fonts&&document.fonts.ready.then(function(){try{fsFit()}catch(e){}})}catch(e){}
 addEventListener('resize',function(){try{fsFit()}catch(e){}});
 $('srm').onchange=function(){S.rmOn=this.value==='on';save();if(S.rmOn&&window.Notification&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}remCheck()};
