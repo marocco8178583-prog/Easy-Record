@@ -28,7 +28,7 @@ async function rcSync(){if(!rcOn()||RCS.busy)return;if(navigator.onLine===false)
       await SBDB.req('DELETE','/storage/v1/object/receipts/'+uid+'/'+id).catch(function(e){if(!/ 404|שרת 404|שרת 400/.test(e.message))throw e});
       rcDelSet(rcDelQ().filter(function(x){return x!==id}))}
     /* 3. pull the list from other devices */
-    var res=await SBDB.req('GET','/rest/v1/records?select=id,data,deleted,updated_at&type=eq.receipt'+(RCS.since?'&updated_at=gte.'+encodeURIComponent(RCS.since):'')+'&order=updated_at.asc&limit=1000'),rows=await res.json(),pend=rcDelQ();
+    var res=await SBDB.req('GET','/rest/v1/records?select=id,data,deleted,updated_at&type=eq.receipt'+(RCS.since?'&updated_at=gte.'+encodeURIComponent(sbBack(RCS.since)):'')+'&order=updated_at.asc&limit=1000'),rows=await res.json(),pend=rcDelQ();
     for(var j=0;j<rows.length;j++){var row=rows[j],d=row.data||{},rid=+String(row.id).slice(1),loc=R.find(function(x){return x.id===rid});
       if(row.deleted){if(loc){await tx('readwrite',function(s){return s.delete(rid)});R=R.filter(function(x){return x.id!==rid});changed=true}}
       else if(!loc&&pend.indexOf(rid)<0&&d.id){var nr={id:rid,cid:d.cid,eid:d.eid||0,name:d.name||'receipt',type:d.type||'',date:d.date||today(),size:d.size||0,blob:null,up:1};if(d.kind)nr.kind=d.kind;if(d.xid)nr.xid=d.xid;if(d.dur)nr.dur=d.dur;await rcPut(nr);R.push(nr);changed=true}

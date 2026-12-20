@@ -1,6 +1,8 @@
 /* Supabase (PostgREST) adapter that implements the tiny document-db interface used by the sync engine (collection().get/onSnapshot, doc().get/set/onSnapshot).
    Records live in public.records (see cloud/supabase/schema.sql); the whole sync document is stored in `data`, with ver/deleted mirrored in columns. Polling (default 15s) instead of realtime. */
 var SBDB=null;
+/* a server time 5 seconds earlier (#22: overlap between polls); unparsable times are returned as they are */
+function sbBack(t){var n=Date.parse(t);return isNaN(n)?t:new Date(n-5000).toISOString()}
 function makeSbDb(){
   var TY={ws_e:'entry',ws_p:'payment',ws_c:'client',ws_t:'session',ws_d:'debt',ws_x:'expense',ws_j:'project',ws_k:'task'},timers=[],base=CFG.supabaseUrl.replace(/\/$/,''),pollMs=+CFG.pollMs||15000;
   async function refresh(oldTok){return aRefresh(oldTok)}  /* shared single-flight renewal (32-auth.js) */
@@ -17,8 +19,11 @@ function makeSbDb(){
   return {
     collection:function(name){return {
       get:async function(){var a=await rows('type=eq.'+typeOf(name));return {empty:!a.length,docs:a.map(function(x){return {id:x.id,data:function(){return x.data}}})}},
-      onSnapshot:function(cb,eb){var since=null,first=true;loop(async function(){try{var a=await rows('type=eq.'+typeOf(name)+(since?'&updated_at=gte.'+encodeURIComponent(since):''));
-          if(a.length)since=a[a.length-1].updated_at;if(a.length||first){first=false;cb(snapOf(a))}}catch(e){if(eb)eb(e)}})}}},
+      onSnapshot:function(cb,eb){var since=null,first=true,seen={};loop(async function(){try{var a=await rows('type=eq.'+typeOf(name)+(since?'&updated_at=gte.'+encodeURIComponent(sbBack(since)):''));
+          /* #22: ask a few seconds back so a row saved by another device at the same moment is not missed; rows already delivered (same id + updated_at) are dropped */
+          a=a.filter(function(x){return seen[x.id]!==x.updated_at});a.forEach(function(x){seen[x.id]=x.updated_at});
+          if(a.length){since=a[a.length-1].updated_at;var lim=Date.parse(sbBack(since));Object.keys(seen).forEach(function(k){if(Date.parse(seen[k])<lim)delete seen[k]})}
+          if(a.length||first){first=false;cb(snapOf(a))}}catch(e){if(eb)eb(e)}})}}},
     doc:function(path){var p=split(path),c=p[0],id=p[1];return {
       get:async function(){var a=await rows('id=eq.'+encodeURIComponent(id)+'&type=eq.'+typeOf(c));return {exists:a.length>0,data:function(){return a[0]&&a[0].data}}},
       set:async function(doc){var s=aGet();await req('POST','/rest/v1/records?on_conflict=user_id,id',{user_id:s.user.id,id:id,type:typeOf(c),ver:doc.v,deleted:!!doc.d,data:doc,device_id:devId()},{Prefer:'resolution=merge-duplicates,return=minimal'})},
