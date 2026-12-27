@@ -299,7 +299,8 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 }
 /* design 27.12: an amount ("850 ₪") never breaks into number + ₪ on two lines, and never pushes the page sideways.
    Dashboard tiles: the size follows the tile width and the text length (--n, set in kp()); 24px is the maximum. */
-.amt,.owe{white-space:nowrap}
+/* only amounts: .owe is also the style of warning/error messages, which must keep wrapping (QA 27.12) */
+.amt,b.owe,span.owe,.l>div.owe{white-space:nowrap}
 #v-dash .kp{min-width:0;container-type:inline-size}
 #v-dash .kp>.amt{font-size:clamp(16px,5.6vw,24px)!important}
 @supports (width:1cqi){#v-dash .kp>.amt{font-size:max(12px,min(24px,calc(160cqi / var(--n,10))))!important}}
@@ -2160,7 +2161,7 @@ function taxCard(){if(S.txOn===false)return '';var t=taxInfo(),y=t.r.s.getFullYe
   var row=function(l,v,cls){return '<div class="top" style="margin:4px 0"><small class="m">'+l+'</small><b'+(cls?' class="'+cls+'"':'')+'>'+nis(v)+'</b></div>'};
   return '<h2>כמה לשים בצד למס</h2><div class="card" id="taxCard"><div class="top"><div><small class="m">שנת מס '+y+' · עד היום</small><div class="amt" style="font-size:26px">'+nis(Math.round(t.sofar))+'</div></div><div class="l"><b style="font-size:22px">'+nis(Math.round(t.month))+'</b><br><small class="m">בערך לחודש</small></div></div>'+
     (t.tr.stale?'<p id="taxStale" class="owe" style="margin:6px 0"><small>'+taxStaleMsg(y,t.tr.y)+'</small></p>':'')+
-    (taxPtsOld(y)?'<div id="taxPtsOld" style="margin:6px 0"><small class="owe">'+taxPtsMsg(taxPtsOld(y))+'</small><button class="ghost full" id="taxPtsBtn" type="button" style="min-height:44px;margin-top:4px" onclick="ptsSheet()">עדכון נקודות הזיכוי</button></div>':'')+
+    (taxPtsOld(y)?'<div id="taxPtsOld" style="margin:6px 0"><p class="owe" style="margin:0"><small>'+taxPtsMsg(taxPtsOld(y))+'</small></p><button class="ghost full" id="taxPtsBtn" type="button" style="min-height:44px;margin-top:4px" onclick="ptsSheet()">עדכון נקודות הזיכוי</button></div>':'')+
     (t.paid?'<div id="taxPaidBox">'+row('מקדמות ששולמו השנה',Math.round(t.paid))+(t.wh?'<small class="m" id="taxWh" style="display:block;margin:-2px 0 4px">מתוכן ניכוי מס במקור מלקוחות: '+nis(Math.round(t.wh))+'</small>':'')+row('נשאר לשים בצד עד היום',Math.round(t.left),'owe')+'</div>':'')+
     (t.prof?row('רווח עד היום (הכנסות פחות הוצאות)',Math.round(t.prof))+row('צפי רווח לשנה בקצב הנוכחי',Math.round(t.P))+
       '<div style="border-top:1px solid var(--bg);margin:8px 0"></div><small class="m">פירוט לשנה שלמה:</small>'+

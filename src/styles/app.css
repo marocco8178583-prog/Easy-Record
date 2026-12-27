@@ -266,7 +266,8 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 }
 /* design 27.12: an amount ("850 ₪") never breaks into number + ₪ on two lines, and never pushes the page sideways.
    Dashboard tiles: the size follows the tile width and the text length (--n, set in kp()); 24px is the maximum. */
-.amt,.owe{white-space:nowrap}
+/* only amounts: .owe is also the style of warning/error messages, which must keep wrapping (QA 27.12) */
+.amt,b.owe,span.owe,.l>div.owe{white-space:nowrap}
 #v-dash .kp{min-width:0;container-type:inline-size}
 #v-dash .kp>.amt{font-size:clamp(16px,5.6vw,24px)!important}
 @supports (width:1cqi){#v-dash .kp>.amt{font-size:max(12px,min(24px,calc(160cqi / var(--n,10))))!important}}

@@ -56,6 +56,16 @@ const {chromium}=require('./pw'),path=require('path'),URL='file://'+path.join(__
  ok('שינוי ידני בהגדרות אחרי המחשבון: ptsY נמחק ואין הערה',!r.note&&!r.ptsY&&r.txPts===6,JSON.stringify(r));
  await p.close();
 
+ /* 6. QA 27.12: in 2027 the tax notes (rates not updated yet, points from 2026) wrap on a narrow phone, no sideways scroll */
+ for(const W of [320,360]){p=await pg('2027-01-15');await p.setViewportSize({width:W,height:740});
+  await p.evaluate(q=>{S.ptsY=2026;S.ptsQ=JSON.parse(JSON.stringify(q));S.txPts=Math.min(20,ptsCalc(ptsQ(),2026).t);S.txOn=true},Q);
+  r=await dash(p);const sw=await p.evaluate(()=>{const ids=['taxStale','taxPtsOld'],o={sw:document.documentElement.scrollWidth,iw:innerWidth};
+   ids.forEach(i=>{const e=document.getElementById(i);if(e){const c=e.closest('.card')||e.parentElement;o[i]=Math.round(e.getBoundingClientRect().width)<=Math.round(c.getBoundingClientRect().width)}});return o});
+  ok('2027, רוחב '+W+': הערות המס עוברות שורה ואין גלילה הצידה',/2026/.test(r.note)&&sw.sw<=sw.iw&&sw.taxPtsOld!==false&&sw.taxStale!==false,JSON.stringify(sw));
+  r=await p.evaluate(()=>{ptsSheet();const e=$('ptOld'),s=$('sheet');const o={old:!!e,ew:e?e.scrollWidth:0,cw:e?e.clientWidth:0};closeS();return o});
+  ok('2027, רוחב '+W+': הודעת האיפוס במחשבון לא נחתכת',r.old&&r.ew<=r.cw+1,JSON.stringify(r));
+  await p.close()}
+
  ok('אין שגיאות בדף',!errs.length,errs.join(' | '));
  await b.close();
  let f=0;R0.forEach(([n,c,d])=>{if(!c)f++;console.log((c?'PASS':'FAIL')+' '+n+(c?'':' :: '+String(d).slice(0,700)))});
