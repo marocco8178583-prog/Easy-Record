@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Easy Record · יומן שכר</title>
-<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.62">
+<link rel="icon" type="image/png" href="icons/favicon-48.png?v=5.0.0-beta.63">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Easy Record">
 <meta name="theme-color" content="#12302d">
 <script src="config.js" onerror="void 0"></script>
-<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.62">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.62">
+<link rel="manifest" href="manifest.webmanifest?v=5.0.0-beta.63">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=5.0.0-beta.63">
 <script>
 /*!
 
@@ -297,6 +297,33 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 .brand small{font-size:13px!important}
 .brand #syn{font-size:11px!important;margin-inline-start:6px!important}
 }
+/* design 27.12: an amount ("850 ₪") never breaks into number + ₪ on two lines, and never pushes the page sideways.
+   Dashboard tiles: the size follows the tile width and the text length (--n, set in kp()); 24px is the maximum. */
+.amt,.owe{white-space:nowrap}
+#v-dash .kp{min-width:0;container-type:inline-size}
+#v-dash .kp>.amt{font-size:clamp(16px,5.6vw,24px)!important}
+@supports (width:1cqi){#v-dash .kp>.amt{font-size:max(12px,min(24px,calc(160cqi / var(--n,10))))!important}}
+/* plain <b> amounts at the end of a row: tax/pension rows, dashboard "by client" */
+.top>small:first-child+b:last-child,.top>span.m:first-child+:is(span,b):last-child,#v-dash .top>b:first-child+b:last-child,#v-dash .card>p>small>b{white-space:nowrap}
+/* "היום" screen tiles (.kpis, k() in 55-timeclock.js sets --n) */
+.kpis>div{min-width:0;container-type:inline-size}
+.kpis b{white-space:nowrap}
+@supports (width:1cqi){.kpis b{font-size:max(12px,min(20px,calc(160cqi / var(--n,10))))}}
+/* a long client name next to an amount wraps (or breaks inside one very long word) instead of the amount */
+.debt>:first-child,#cliList .top[role=button]>:first-child,#v-dash .top>b:first-child:not(:last-child),.top.erow>:first-child small{min-width:0;overflow-wrap:anywhere}
+/* rows "text | amount" where both cannot fit (a 7-digit amount on a 320px phone): the second column moves under the first,
+   kept on the end side, instead of being pushed out of the card. Work-day cards (row(), .erow) and cards that start with a big amount. */
+.top.erow,.top:has(>:first-child>.amt){flex-wrap:wrap}
+.top.erow>:first-child,.top:has(>:first-child>.amt)>:first-child{flex:1 1 0}
+.top.erow>.l,.top:has(>:first-child>.amt)>.l{margin-inline-start:auto}
+#cliList .card>h2{overflow-wrap:anywhere}
+/* the green box at the top of "שכר" (owed / I owe / expenses): same idea, --n is set by heroFit() */
+.hero{container-type:inline-size}
+.hero .big,.hero .row b{white-space:nowrap}
+.hero .row>div{min-width:0}
+@supports (width:1cqi){.hero .big{font-size:max(20px,min(44px,calc(180cqi / var(--n,8))))}.hero .row b{font-size:max(12px,min(19px,calc(72cqi / var(--n,8))))}}
+/* a client chip with one very long word ends in "…" instead of pushing the page sideways */
+#ckChips>button,#chips>button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -578,7 +605,7 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
     <b>מה חשוב לנו</b>
     <ul><li>פשוט וברור, בלי מונחים של רואי חשבון.</li><li>הנתונים שלך שייכים לך: הם נשמרים במכשיר ומסתנכרנים לחשבון שלך, ואפשר לגבות ולייצא אותם בכל רגע.</li><li>עברית מלאה, מימין לשמאל, ומותאם לטלפון.</li><li>ממשיכים לשפר: כל כמה ימים נוספים דברים חדשים.</li></ul>
     <small class="m" style="display:block">חישובי המס, המע״מ והפנסיה הם הערכה למעקב בלבד, ואינם ייעוץ מס או ייעוץ חשבונאי.</small>
-    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.62</bdi></small></div>
+    <small class="m" style="display:block;margin-top:6px" id="aboutVer">גרסה <bdi dir="ltr">5.0.0-beta.63</bdi></small></div>
   <div class="card"><b>פרטיות ותנאים</b><small class="m" style="display:block;margin:4px 0 8px">טיוטות לבדיקה משפטית. הן עדיין לא נבדקו על ידי עורך דין.</small><div class="acts"><a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">מדיניות פרטיות (טיוטה)</a><a class="btn ghost" href="terms.html" target="_blank" rel="noopener">תנאי שימוש (טיוטה)</a></div></div>
   <div class="card"><a class="btn ghost" id="payLnk2" href="https://app.sumit.co.il" target="_blank" rel="noopener">פתיחת סאמיט</a>
     <div class="acts"><button class="ghost" onclick="wipe()">מחיקת כל הנתונים</button></div></div>
@@ -600,7 +627,7 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 </nav>
 <script>
 /* ===== module: 00-core.js ===== */
-var APP_VER='5.0.0-beta.62',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
+var APP_VER='5.0.0-beta.63',KEY='er4-v3',LEGACY_KEY='workdays-v1',SCHEMA=3,NOSAVE=false,MIGERR='',S=null,tab='clock',filt='unpaid',OP={},selD,cal;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.entries){try{S=JSON.parse(localStorage.getItem(LEGACY_KEY))}catch(e){S=null}}
 if(!S||!S.entries)S={rate:600,entries:[],clients:[]};
@@ -615,6 +642,8 @@ function migrate(){ensureCids(S)}
 migrate();
 function curSym(){return (S&&S.cur)||'₪'}
 function nis(n){n=+n||0;var c=(n<0?-1:1)*Math.round(Math.abs(n)*100+1e-7),L=typeof LOCALE==='string'?LOCALE:'he-IL',t=c%100===0?(c/100).toLocaleString(L):(c/100).toLocaleString(L,{minimumFractionDigits:2,maximumFractionDigits:2});return t+' '+curSym()}
+/* design 27.12: the hero amounts get --n = text length, so CSS can fit a long amount on one line (app.css end) */
+function heroFit(){try{[].forEach.call(document.querySelectorAll('.hero .big,.hero .row b'),function(e){e.style.setProperty('--n',e.textContent.length)})}catch(x){}}
 function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function today(){return ds(new Date())}
 function fmt(s){var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
@@ -625,7 +654,7 @@ function eh(e){return e.nh!=null?e.nh:hrs(e.t1,e.t2)}
 function hf(h){var H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0}return H+':'+String(M).padStart(2,'0')}
 function safe(t){return String(t).replace(/[\\\/:*?"<>|]+/g,'_').trim()||'file'}
 /* ===== data model v3: work days + payments + record metadata ===== */
-var META={cr:1,up:1,ver:1,bv:1,_h:1},SETK=['rate','hrate','od','cap','capOn','fy','cb','accent','tgt','dcc','lang','fs','rmOn','rmT','bg','bgDim','bgSec','bgTone','bgBlur','bgGlass','bgFav','cur','otOn','otAfter','otM1','otAfter2','otM2','payUrl','payName','hc','tpls','snd','sndKind','tts','mute','qhOn','qh1','qh2','brkMax','runMax','brPaid','nick','tap','fname','lname','dob','shOn','shM','shF','shT','sndMode','sndVol','txOn','txPts','navPos','txPaid','vatOn','vatR','vatInc','vatPer','pnOn','pnDep','kmR','ddOn','ddAdv','ddDays','incGoal','offD','pBit','pBank','ptsQ','qts'],DEFSET={ptsQ:{},qts:[],pBit:'',pBank:'',rate:600,hrate:0,od:14,cap:122833,capOn:true,fy:0,cb:'work',accent:'',tgt:8,dcc:'IL',lang:'he',fs:1,rmOn:false,rmT:'18:00',bg:'none',bgDim:35,bgSec:45,bgTone:'',bgBlur:0,bgGlass:25,bgFav:[],cur:'₪',otOn:false,otAfter:8,otM1:1.25,otAfter2:10,otM2:1.5,payUrl:'https://app.sumit.co.il',hc:0,tpls:[],snd:1,sndKind:'soft',tts:0,mute:{},qhOn:0,qh1:'22:00',qh2:'07:00',brkMax:30,runMax:12,brPaid:0,nick:'',tap:1,fname:'',lname:'',dob:'',shOn:false,shM:2,shF:'18:00',shT:'19:00',sndMode:'sound',sndVol:70,payName:'סאמיט',txOn:true,txPts:2.25,navPos:'bottom',txPaid:[],vatOn:false,vatR:18,vatInc:'exc',vatPer:2,pnOn:true,pnDep:[],kmR:0,ddOn:false,ddAdv:0,ddDays:2,incGoal:0,offD:{}};
+var META={cr:1,up:1,ver:1,bv:1,_h:1},SETK=['rate','hrate','od','cap','capOn','fy','cb','accent','tgt','dcc','lang','fs','rmOn','rmT','bg','bgDim','bgSec','bgTone','bgBlur','bgGlass','bgFav','cur','otOn','otAfter','otM1','otAfter2','otM2','payUrl','payName','hc','tpls','snd','sndKind','tts','mute','qhOn','qh1','qh2','brkMax','runMax','brPaid','nick','tap','fname','lname','dob','shOn','shM','shF','shT','sndMode','sndVol','txOn','txPts','navPos','txPaid','vatOn','vatR','vatInc','vatPer','pnOn','pnDep','kmR','ddOn','ddAdv','ddDays','incGoal','offD','pBit','pBank','ptsQ','qts','ptsY'],DEFSET={ptsQ:{},ptsY:0,qts:[],pBit:'',pBank:'',rate:600,hrate:0,od:14,cap:122833,capOn:true,fy:0,cb:'work',accent:'',tgt:8,dcc:'IL',lang:'he',fs:1,rmOn:false,rmT:'18:00',bg:'none',bgDim:35,bgSec:45,bgTone:'',bgBlur:0,bgGlass:25,bgFav:[],cur:'₪',otOn:false,otAfter:8,otM1:1.25,otAfter2:10,otM2:1.5,payUrl:'https://app.sumit.co.il',hc:0,tpls:[],snd:1,sndKind:'soft',tts:0,mute:{},qhOn:0,qh1:'22:00',qh2:'07:00',brkMax:30,runMax:12,brPaid:0,nick:'',tap:1,fname:'',lname:'',dob:'',shOn:false,shM:2,shF:'18:00',shT:'19:00',sndMode:'sound',sndVol:70,payName:'סאמיט',txOn:true,txPts:2.25,navPos:'bottom',txPaid:[],vatOn:false,vatR:18,vatInc:'exc',vatPer:2,pnOn:true,pnDep:[],kmR:0,ddOn:false,ddAdv:0,ddDays:2,incGoal:0,offD:{}};
 function c100(n){return Math.round(((+n||0)+Number.EPSILON)*100)}
 function r2(n){return c100(n)/100}
 function stab(o){if(Array.isArray(o))return '['+o.map(stab).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).sort().map(function(k){return JSON.stringify(k)+':'+stab(o[k])}).join(',')+'}';return JSON.stringify(o===undefined?null:o)}
@@ -814,7 +843,8 @@ $('scap').onchange=function(){S.cap=+this.value||122833;save();render()};
 $('sfy').onchange=function(){S.fy=+this.value||0;save();render()};
 $('scb').onchange=function(){S.cb=this.value;save();render()};
 $('stx').onchange=function(){S.txOn=this.value!=='off';save();render()};
-$('stxp').onchange=function(){var p=parseFloat(this.value);S.txPts=isFinite(p)&&p>=0&&p<=20?p:2.25;this.value=S.txPts;try{delete DIRTY[fKey(this)]}catch(e){}save();render()};
+/* a manual edit is no longer the calculator's result: drop its year (S.ptsY), so the tax card shows no "computed for" note */
+$('stxp').onchange=function(){var p=parseFloat(this.value),v=isFinite(p)&&p>=0&&p<=20?p:2.25;if(v!==S.txPts)S.ptsY=0;S.txPts=v;this.value=S.txPts;try{delete DIRTY[fKey(this)]}catch(e){}save();render()};
 
 /* ===== module: 32-auth.js ===== */
 /* Accounts (Supabase GoTrue REST, no secret keys). Needs window.ER_CONFIG={supabaseUrl,supabaseAnonKey} from config.js (PUBLIC anon key only).
@@ -1397,7 +1427,7 @@ function doPayClient(cid){var a=r2($('pca').value),al=[],rem=a;if(!(a>0)){$('pce
   it.forEach(function(e){if(rem<=0.004)return;var t=Math.min(rem,e.bl);al.push({eid:e.id,amt:r2(t)});rem=r2(rem-t)});
   addPay(cid,al,$('pcd').value||today(),$('pcm').value,$('pcn').value.trim(),W.wh);whKeep(cid,W.rate);closeS();save();render()}
 function payBlock(c){var l=S.pays.filter(function(p){return p.cid===c.id}).sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
-  return '<h2>תשלומים</h2><div class="card">'+(l.length?l.map(function(p){return '<div class="top" style="margin-bottom:6px"><small class="m">'+fmt(p.date)+' · <b>'+nis(p.amount)+'</b> · '+esc(p.method||'')+(p.note?' · '+esc(p.note):'')+whTxt(p)+' · '+p.alloc.length+' ימים</small><span style="display:flex;gap:6px;flex:none"><button class="ghost" style="padding:2px 10px;font-size:13px;width:auto" onclick="rcpSheet('+p.id+')">🧾 לקבלה</button><button class="ghost" style="padding:2px 10px;font-size:13px;width:auto" aria-label="מחיקת תשלום" onclick="delPay('+p.id+')">✕</button></span></div>'}).join(''):'<span class="m">עדיין אין תשלומים רשומים.</span>')+'<div class="acts"><button onclick="payClient('+c.id+')">רישום תשלום</button></div></div>'}
+  return '<h2>תשלומים</h2><div class="card">'+(l.length?l.map(function(p){return '<div class="top" style="margin-bottom:6px;flex-wrap:wrap"><small class="m" style="flex:1 1 150px;min-width:0">'+fmt(p.date)+' · <b>'+nis(p.amount)+'</b> · '+esc(p.method||'')+(p.note?' · '+esc(p.note):'')+whTxt(p)+' · '+p.alloc.length+' ימים</small><span style="display:flex;gap:6px;flex:none;margin-inline-start:auto"><button class="ghost" style="padding:2px 10px;font-size:13px;width:auto" onclick="rcpSheet('+p.id+')">🧾 לקבלה</button><button class="ghost" style="padding:2px 10px;font-size:13px;width:auto" aria-label="שליחת אישור תשלום ללקוח" onclick="payCfSheet('+p.id+')">אישור</button><button class="ghost" style="padding:2px 10px;font-size:13px;width:auto" aria-label="מחיקת תשלום" onclick="delPay('+p.id+')">✕</button></span></div>'}).join(''):'<span class="m">עדיין אין תשלומים רשומים.</span>')+'<div class="acts"><button onclick="payClient('+c.id+')">רישום תשלום</button></div></div>'}
 
 /* ===== module: 52-debts.js ===== */
 /* "אני חייב": debts I owe to other people. One synced record per debt (type 'd'): {id,name,amount,date,due,note,pays:[{id,date,amt,note}]}. Money is summed in integer cents. */
@@ -1426,7 +1456,7 @@ function rDebts(){var pi=$('payIn'),po=$('payOut');if(!pi||!po)return;pi.hidden=
   var L=S.debts||[],tot=0,paid=0,od=0;L.forEach(function(d){tot+=c100(d.amount);paid+=Math.min(c100(d.amount),c100(debtPaid(d)));if(debtOver(d))od++});
   var ob=$('ptabs').children[1];if(ob)ob.textContent='אני חייב'+(tot-paid>0?' · '+nis((tot-paid)/100):'');
   if(PSUB!=='out')return;
-  $('dOwe').textContent=nis((tot-paid)/100);$('dPaid').textContent=nis(paid/100);$('dTot').textContent=nis(tot/100);var b=$('dOd');b.hidden=!od;b.textContent=od?'⏰ '+od+' חובות עברו את תאריך הפירעון':'';
+  $('dOwe').textContent=nis((tot-paid)/100);$('dPaid').textContent=nis(paid/100);$('dTot').textContent=nis(tot/100);heroFit();var b=$('dOd');b.hidden=!od;b.textContent=od?'⏰ '+od+' חובות עברו את תאריך הפירעון':'';
   if(!$('dbD').value)$('dbD').value=today();
   var names={};L.forEach(function(d){names[d.name]=1});S.clients.forEach(function(c){if(!c.arch)names[c.name]=1});$('dbNames').innerHTML=Object.keys(names).map(function(n){return '<option value="'+qa(n)+'">'}).join('');
   [].forEach.call($('dtabs').children,function(x){x.className=x.dataset.d===DFILT?'on':''});
@@ -1455,7 +1485,7 @@ function rExp(){if(PSUB!=='exp')return;var now=new Date(),fm=$('xFm'),fy=$('xFy'
   if(!$('xD').value)$('xD').value=today();try{$('tripSum').innerHTML=tripSumH()}catch(e){}try{$('xVatW').hidden=!S.vatOn}catch(e){}
   var cats={};XCATS.forEach(function(c){cats[c]=1});(S.expenses||[]).forEach(function(x){cats[x.cat]=1});$('xCats').innerHTML=Object.keys(cats).map(function(c){return '<option value="'+qa(c)+'">'}).join('');
   var sel=$('xCl'),sv=sel.value;sel.innerHTML='<option value="0">ללא</option>'+S.clients.filter(function(c){return !c.arch}).map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('');sel.value=sv||'0';
-  var cm=today().slice(0,7),xm=expSum(expIn(cm)),im=incIn(cm);$('xMonth').textContent=nis(xm);$('xInc').textContent=nis(im);$('xProfit').textContent=nis(im-xm);
+  var cm=today().slice(0,7),xm=expSum(expIn(cm)),im=incIn(cm);$('xMonth').textContent=nis(xm);$('xInc').textContent=nis(im);$('xProfit').textContent=nis(im-xm);heroFit();
   var pre=fy.value+(fm.value?'-'+fm.value:''),l=expIn(pre).sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id}),tot=expSum(l),inc=incIn(pre),by={};l.forEach(function(x){by[x.cat]=(by[x.cat]||0)+c100(x.amount)});
   var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]});
   $('expSum').innerHTML='<div class="top"><b>סה״כ הוצאות בתקופה</b><b class="owe">'+nis(tot)+'</b></div><div class="top"><span class="m">הכנסות בתקופה (לפי תאריך עבודה)</span><span>'+nis(inc)+'</span></div><div class="top"><b>רווח בתקופה</b><b style="color:var('+(inc-tot>=0?'--ok':'--owe')+')">'+nis(inc-tot)+'</b></div>'+(ks.length?(typeof xcBreak==='function'?xcBreak(ks,by,tot):''):'')+'<small class="m" style="display:block;margin-top:8px">חישוב פנימי למעקב בלבד, לא דוח חשבונאי ולא ייעוץ מס.</small>';
@@ -1678,7 +1708,7 @@ function sumE(fn){var o={a:0,d:0,h:0,n:0};S.entries.forEach(function(e){if(!fn(e
 function rToday(){var td=today(),w0=wk0(td),m=td.slice(0,7),now=new Date(),s=activeSes();
   var T=sumE(function(e){return e.date===td}),W=sumE(function(e){return e.date>=w0&&e.date<=td}),M=sumE(function(e){return e.date.slice(0,7)===m}),owe=0;S.entries.forEach(function(e){owe+=c100(e.bl)});
   $('tdDate').textContent=now.toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString(LOCALE,{hour:'2-digit',minute:'2-digit'});$('tdHi').textContent=greet();try{var pa=$('profAsk');if(pa)pa.hidden=!(typeof aGet==='function'&&aGet()&&aGet().user)||!!(S.fname&&S.lname&&S.dob)}catch(e){}try{rTasks()}catch(e){}
-  function k(l,v,sub,c){return '<div><small>'+l+'</small><b'+(c?' style="color:var('+c+')"':'')+'>'+v+'</b><span>'+sub+'</span></div>'}
+  function k(l,v,sub,c){return '<div><small>'+l+'</small><b style="--n:'+String(v).length+(c?';color:var('+c+')':'')+'">'+v+'</b><span>'+sub+'</span></div>'}
   $('tdStats').innerHTML=k('היום',nis(T.a+(s?clkPay(s,Date.now()):0)),T.n?T.d+' ימים'+(T.h?' · '+hf(T.h)+' שעות':''):s?'שעון פעיל':'עוד לא נרשם')+k('השבוע',nis(W.a),W.d+' ימים'+(W.h?' · '+hf(W.h)+' שעות':''))+k('החודש',nis(M.a),M.d+' ימים')+k('חייבים לי',nis(owe/100),owe?'פתוח לגבייה':'אין חובות פתוחים',owe?'--owe':'--ok');
   var l=S.entries.filter(function(e){return e.date===td});$('tdList').innerHTML=l.length?l.map(function(e){return row(e,'d')}).join(''):'<div class="empty">עוד לא נרשמה עבודה היום. אפשר להפעיל את השעון או לרשום יום עבודה.</div>'}
 function qaCli(){tab='cli';CID=null;if(typeof CKIND!=='undefined')CKIND='client';render();window.scrollTo(0,0);setTimeout(function(){var i=$('cn');if(i)i.focus()},50)}
@@ -2002,7 +2032,7 @@ function capCard(){if(S.capOn===false)return '';var c=capInfo(),col=c.p>=70?'--o
 /* ---- dashboard ---- */
 function dIn(e){if(DP==='a')return true;var k=DP==='y'?String(DY):DY+'-'+String(DM+1).padStart(2,'0');return e.date.indexOf(k)===0}
 function dSet(k,v){if(k==='p')DP=v;else if(k==='m')DM=+v;else DY=+v;rDash()}
-function kp(l,v,c){return '<div class="card" style="margin:0"><small class="m">'+l+'</small><div class="amt" style="font-size:24px'+(c?';color:var('+c+')':'')+'">'+v+'</div></div>'}
+function kp(l,v,c){return '<div class="card kp" style="margin:0"><small class="m">'+l+'</small><div class="amt" style="font-size:24px;--n:'+String(v).length+(c?';color:var('+c+')':'')+'">'+v+'</div></div>'}
 function rDash(){var es=S.entries.filter(dIn),T=0,P=0,D=0,by={},ny=new Date().getFullYear();
   es.forEach(function(e){T+=e.amount;D+=e.days;var o=by[e.cid]||(by[e.cid]={t:0,p:0,d:0});o.t+=e.amount;o.d+=e.days;P+=e.pa;o.p+=e.pa});
   var ks=Object.keys(by).sort(function(a,b){return by[b].t-by[a].t}),mx=ks.length?by[ks[0]].t:1;
@@ -2099,6 +2129,12 @@ function taxRates(y){y=y||new Date().getFullYear();var ks=Object.keys(TAXR).map(
 /* the "rates not updated yet" note has years inside it, so its translations are registered for the exact text when it is shown */
 var TAXSTALE_TR={en:'Tax rates for {y} are not updated in the app yet. Until then the calculation uses the {k} rates.',ar:'لم يتم تحديث معدلات الضريبة لعام {y} في التطبيق بعد. حتى ذلك الحين يتم الحساب حسب معدلات {k}.',ru:'Налоговые ставки на {y} год ещё не обновлены в приложении. Пока расчёт идёт по ставкам {k} года.',fr:'Les taux d\'imposition de {y} ne sont pas encore mis à jour dans l\'application. En attendant, le calcul utilise les taux de {k}.',es:'Las tasas de impuestos de {y} aún no están actualizadas en la aplicación. Mientras tanto, el cálculo usa las tasas de {k}.'};
 function taxStaleMsg(y,k){var m='שיעורי המס של '+y+' עוד לא עודכנו באפליקציה. בינתיים החישוב לפי שיעורי '+k+'.';try{if(typeof TX!=='undefined'&&!TX[m]){TX[m]={};Object.keys(TAXSTALE_TR).forEach(function(l){TX[m][l]=TAXSTALE_TR[l].replace('{y}',y).replace('{k}',k)})}}catch(e){}return m}
+/* beta.63: credit points from the calculator are for the year they were computed (ptsYr in 67zzb-v49.js). In a later year the
+   card says so and opens the calculator again. Points typed by hand: no note. */
+var TAXPTS_TR={en:'Your credit points were calculated for {k}. It is worth updating them for this year.',ar:'تم حساب نقاط الإعفاء الخاصة بك لعام {k}. يُستحسن تحديثها لهذه السنة.',ru:'Налоговые баллы рассчитаны на {k} год. Стоит обновить их на этот год.',fr:'Vos points de crédit d\'impôt ont été calculés pour {k}. Il est conseillé de les mettre à jour pour cette année.',es:'Sus puntos de crédito fiscal se calcularon para {k}. Conviene actualizarlos para este año.'};
+var TAXPTS_BTN={en:'Update credit points',ar:'تحديث نقاط الإعفاء',ru:'Обновить налоговые баллы',fr:'Mettre à jour les points',es:'Actualizar puntos de crédito'};
+function taxPtsMsg(k){var m='נקודות הזיכוי חושבו ל-'+k+'. כדאי לעדכן אותן לשנה הזו.';try{if(typeof TX!=='undefined'){if(!TX[m]){TX[m]={};Object.keys(TAXPTS_TR).forEach(function(l){TX[m][l]=TAXPTS_TR[l].replace('{k}',k)})}if(!TX['עדכון נקודות הזיכוי'])TX['עדכון נקודות הזיכוי']=TAXPTS_BTN}}catch(e){}return m}
+function taxPtsOld(y){var k=typeof ptsYr==='function'?ptsYr():0;return k&&k<y?k:0}
 function taxBr(x,R){R=R||taxRates().R;var t=0,lo=0;R.br.forEach(function(b){if(x>lo)t+=(Math.min(x,b[0])-lo)*b[1];lo=b[0]});return t}
 /* yearly profit -> {ni, hi, it, total} (₪ a year). National Insurance on monthly profit; 52% of the NI part (not health)
    is deducted from taxable income, as the tax rules allow the self-employed. */
@@ -2124,6 +2160,7 @@ function taxCard(){if(S.txOn===false)return '';var t=taxInfo(),y=t.r.s.getFullYe
   var row=function(l,v,cls){return '<div class="top" style="margin:4px 0"><small class="m">'+l+'</small><b'+(cls?' class="'+cls+'"':'')+'>'+nis(v)+'</b></div>'};
   return '<h2>כמה לשים בצד למס</h2><div class="card" id="taxCard"><div class="top"><div><small class="m">שנת מס '+y+' · עד היום</small><div class="amt" style="font-size:26px">'+nis(Math.round(t.sofar))+'</div></div><div class="l"><b style="font-size:22px">'+nis(Math.round(t.month))+'</b><br><small class="m">בערך לחודש</small></div></div>'+
     (t.tr.stale?'<p id="taxStale" class="owe" style="margin:6px 0"><small>'+taxStaleMsg(y,t.tr.y)+'</small></p>':'')+
+    (taxPtsOld(y)?'<div id="taxPtsOld" style="margin:6px 0"><small class="owe">'+taxPtsMsg(taxPtsOld(y))+'</small><button class="ghost full" id="taxPtsBtn" type="button" style="min-height:44px;margin-top:4px" onclick="ptsSheet()">עדכון נקודות הזיכוי</button></div>':'')+
     (t.paid?'<div id="taxPaidBox">'+row('מקדמות ששולמו השנה',Math.round(t.paid))+(t.wh?'<small class="m" id="taxWh" style="display:block;margin:-2px 0 4px">מתוכן ניכוי מס במקור מלקוחות: '+nis(Math.round(t.wh))+'</small>':'')+row('נשאר לשים בצד עד היום',Math.round(t.left),'owe')+'</div>':'')+
     (t.prof?row('רווח עד היום (הכנסות פחות הוצאות)',Math.round(t.prof))+row('צפי רווח לשנה בקצב הנוכחי',Math.round(t.P))+
       '<div style="border-top:1px solid var(--bg);margin:8px 0"></div><small class="m">פירוט לשנה שלמה:</small>'+
@@ -2691,12 +2728,19 @@ function ptsCalc(q,y){y=y||new Date().getFullYear();var mom=q.sex==='f',l=[['ת�
   if(q.sol)l.push(['חייל/ת משוחרר/ת',+q.sol]);
   var r=ptsRes(q.res);if(r)l.push(['מילואים כלוחם ('+q.res+' ימים)',r]);
   return {l:l,t:Math.round(l.reduce(function(a,x){return a+x[1]},0)*100)/100}}
-var PTSQ=null;
-function ptsSheet(){PTSQ=ptsQ();ptsDraw()}
+var PTSQ=null,PTSOLD=0;
+/* S.ptsY = the year the calculator computed S.txPts for (set by ptsUse). Opened in a later year: reserve days, degree and
+   discharged-soldier answers belong to that year, so they are cleared in the form only (saved on "use") and the user marks them again. */
+/* the year the points were computed for. Saved before S.ptsY existed (beta.49-62, December 2026): the answers are there and
+   the points still match them for 2026 -> 2026. Points typed by hand (no answers, or a different number) -> 0. */
+function ptsYr(){var y=+S.ptsY||0;if(y)return y;var q=S.ptsQ;if(!q||typeof q!=='object'||!Object.keys(q).length)return 0;
+  return taxPts()===Math.min(20,ptsCalc(ptsQ(),2026).t)?2026:0}
+function ptsSheet(){PTSQ=ptsQ();var py=ptsYr();PTSOLD=py&&py<new Date().getFullYear()?py:0;if(PTSOLD){PTSQ.res=0;PTSQ.deg='';PTSQ.sol=''}ptsDraw()}
 function ptsRead(){var q=PTSQ;try{q.sex=$('ptSex').value==='f'?'f':'m';q.single=$('ptSingle').checked;q.deg=$('ptDeg').value;q.sol=$('ptSol').value;q.res=Math.max(0,Math.min(366,Math.round(+$('ptRes').value||0)));
   q.kids=[].map.call(document.querySelectorAll('#ptKids input'),function(i){return +i.value}).filter(function(x){return x>=1900&&x<=2100})}catch(e){}}
 function ptsDraw(){var q=PTSQ,y=new Date().getFullYear(),c=ptsCalc(q,y),o=function(v,t,s){return '<option value="'+v+'"'+(s===v?' selected':'')+'>'+t+'</option>'};
   $('sheetBody').innerHTML='<b>חישוב נקודות זיכוי ל-'+y+'</b><small class="m">כמה שאלות, והאפליקציה מחשבת. הערכה בלבד: כדאי לאשר עם רואה החשבון.</small>'+
+    (PTSOLD?'<p id="ptOld" class="owe" style="margin:6px 0"><small>הנתונים נשמרו ב-'+PTSOLD+'. ימי המילואים, התואר והשחרור מהצבא אופסו: כדאי לסמן אותם מחדש אם הם נכונים ל-'+y+'.</small></p>':'')+
     '<label for="ptSex">מין</label><select id="ptSex" style="width:100%" onchange="ptsUpd()">'+o('m','גבר',q.sex)+o('f','אישה',q.sex)+'</select>'+
     '<label>ילדים עד גיל 18: שנת לידה של כל ילד</label><div id="ptKids">'+q.kids.map(function(b,i){return '<div class="top" style="gap:8px;margin:4px 0"><input type="number" inputmode="numeric" min="1990" max="'+y+'" value="'+b+'" aria-label="שנת לידה" onchange="ptsUpd()"><button class="ghost" style="width:auto;flex:none;padding:4px 12px" onclick="PTSQ.kids.splice('+i+',1);ptsDraw()">הסרה</button></div>'}).join('')+'</div>'+
     '<button class="ghost" id="ptAdd" onclick="ptsRead();PTSQ.kids.push('+y+');ptsDraw()">+ הוספת ילד</button>'+
@@ -2709,7 +2753,7 @@ function ptsDraw(){var q=PTSQ,y=new Date().getFullYear(),c=ptsCalc(q,y),o=functi
     '<button class="full" id="ptUse" onclick="ptsUse()">שימוש ב-'+c.t+' נקודות</button><button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
 function ptsResH(c){return c.l.map(function(x){return '<div class="top" style="margin:3px 0"><small class="m">'+esc(x[0])+'</small><b>'+x[1]+'</b></div>'}).join('')+'<div class="top" style="margin-top:6px"><b>סה״כ</b><b id="ptTot" style="font-size:20px">'+c.t+'</b></div>'}
 function ptsUpd(){ptsRead();var c=ptsCalc(PTSQ),r=$('ptRes2'),b=$('ptUse');if(r)r.innerHTML=ptsResH(c);if(b)b.textContent='שימוש ב-'+c.t+' נקודות'}
-function ptsUse(){ptsRead();var c=ptsCalc(PTSQ);S.ptsQ=PTSQ;S.txPts=Math.min(20,c.t);save();closeS();try{var i=$('stxp');if(i)i.value=S.txPts}catch(e){}render();okSave('נקודות זיכוי: '+S.txPts)}
+function ptsUse(){ptsRead();var c=ptsCalc(PTSQ);S.ptsQ=PTSQ;S.txPts=Math.min(20,c.t);S.ptsY=new Date().getFullYear();PTSOLD=0;save();closeS();try{var i=$('stxp');if(i)i.value=S.txPts}catch(e){}render();okSave('נקודות זיכוי: '+S.txPts)}
 
 /* ---------- 2. quotes (הצעות מחיר) ----------
    S.qts = [{id, n, cid, d, t (title), it:[{d,q,u,p}], v (valid until), note, st: open|ok|no, eid (work day made from it),
@@ -2973,6 +3017,29 @@ function whCliSave(c){var r=$('dwr'),t=$('dwt');if(!r||!t)return;var v=parseFloa
 /* note inside the payment sheet when the certificate has ended */
 function whExpNote(cid){var c=cl(cid)||{},n=c.whTo?whLeft(c.whTo):null;return n!==null&&n<0?'<small class="m" id="whExp" style="display:block;color:var(--owe)">⚠️ אישור הניכוי של הלקוח פג ב-'+fmt(c.whTo)+'. כדאי לוודא שיש אישור חדש ושהשיעור נכון.</small>':''}
 
+/* ===== module: 67zze-paycf.js ===== */
+/* ---------- payment confirmation to the client ("קיבלתי, תודה") ----------
+   payCfTxt(p): the WhatsApp message for one payment: amount, date, method, the work days it paid for (from rcpFields), withholding
+   (when p.wh>0) and the client's open balance today (sum of e.bl, like remind). Hebrew only, like the quote reminder; numbers are
+   formatted he-IL even when the UI language is another one, so the Hebrew message never mixes in Arabic-Indic digits.
+   payCfSheet(pid): the sheet. Nothing is saved, so it works in view-only mode too. Button: payBlock in src/js/50-payments.js. */
+function payCfTxt(p){var L0=LOCALE;LOCALE='he-IL';try{var c=cl(p.cid),r=rcpFields(p),g=function(k){var x=r.f.find(function(y){return y[0]===k});return x?x[1]:''},
+    m=p.method&&p.method!=='כללי'?' ('+p.method+')':'',
+    ds=r.ds.length?' עבור עבודה '+(r.ds.length===1?'בתאריך ':'בתאריכים ')+r.ds.map(function(e){return fmt(e.date)}).join(', '):' עבור עבודה',
+    bl=S.entries.reduce(function(s,e){return e.cid===p.cid&&e.bl>0.004?s+c100(e.bl):s},0)/100;
+  return 'שלום '+(c.name||'')+', קיבלתי ממך '+nis(p.amount)+' ב-'+fmt(p.date)+m+ds+'.'+
+    (+p.wh>0?'\nנוכה מס במקור '+g('ניכוי מס במקור')+', התקבל בפועל '+g('התקבל בפועל')+'.':'')+
+    '\n'+(bl>0.004?'יתרה פתוחה נכון להיום: '+nis(bl)+'.':'אין יתרה פתוחה נכון להיום.')+'\nתודה רבה!'}finally{LOCALE=L0}}
+function payCfSheet(pid){var p=S.pays.find(function(x){return x.id===pid});if(!p)return info('התשלום לא נמצא. ייתכן שנמחק.');
+  var c=cl(p.cid),t=payCfTxt(p),w=waNum(c.phone);CV=t;
+  $('sheetBody').innerHTML='<b>אישור תשלום ללקוח</b><small class="m" id="pcfTxt" style="display:block;white-space:pre-wrap;line-height:1.5;margin:8px 0;user-select:text">'+esc(t)+'</small>'+
+    (w?'<a class="btn" id="pcfWa" target="_blank" rel="noopener" href="https://wa.me/'+w+'?text='+encodeURIComponent(t)+'">שליחה בוואטסאפ</a>':'<small class="owe" id="pcfNoPh">אין טלפון ללקוח. אפשר להעתיק את ההודעה.</small>')+
+    '<button class="ghost" id="pcfCp" onclick="payCfCp(this)">העתקת ההודעה</button><small class="owe" id="pcfErr" role="status" hidden>ההעתקה נכשלה. אפשר לסמן את ההודעה ולהעתיק ידנית.</small>'+
+    '<button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
+/* like cp(), but a rejected clipboard promise (no permission, insecure context) also shows the failure, with a manual fallback hint */
+function payCfCp(b){var e=$('pcfErr'),bad=function(){b.textContent='ההעתקה נכשלה';if(e)e.hidden=false};
+  try{navigator.clipboard.writeText(CV).then(function(){b.textContent='הועתק';if(e)e.hidden=true},bad)}catch(x){bad()}}
+
 /* ===== module: 68-i18n.js ===== */
 /* i18n: Hebrew is the source language. TX maps exact Hebrew UI text -> translations. Coverage is PARTIAL (navigation, titles and common buttons); untranslated text stays Hebrew. */
 var LANGS=[['he','עברית','rtl','he-IL','מלא'],['en','English','ltr','en-US','רחב'],['ar','العربية','rtl','ar','רחב'],['ru','Русский','ltr','ru-RU','רחב'],['fr','Français','ltr','fr-FR','רחב'],['es','Español','ltr','es-ES','רחב'],['de','Deutsch','ltr','de-DE','ניווט בלבד'],['it','Italiano','ltr','it-IT','ניווט בלבד'],['pt','Português','ltr','pt-BR','ניווט בלבד'],['am','አማርኛ','ltr','am-ET','ניווט בלבד'],['zh','中文','ltr','zh-CN','ניווט בלבד'],['ja','日本語','ltr','ja-JP','ניווט בלבד']];
@@ -3135,6 +3202,18 @@ function monthMap(lang,locale){if(MONTHS[lang])return MONTHS[lang];var m={};for(
 "מס׳":{en:"No.",ar:"رقم",ru:"№",fr:"N°",es:"N.º"}
 };Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
 
+/* ===== module: 69z-i18n-v63.js ===== */
+/* payment confirmation to the client (payCfSheet / payBlock, src/js/67zze-paycf.js). The message itself stays Hebrew (like the quote reminder).
+   "סגירה", "העתקת ההודעה", "שליחה בוואטסאפ" and the no-phone line already exist in TX.
+   The row button "אישור" is NOT translated on purpose: after the build strips its key is the bare "אישור", which is also the OK button
+   of every info() dialog, so a translation here would rename those too. Its aria-label below is translated, and the neighbour "🧾 לקבלה" is Hebrew-only as well. */
+(function(){var X={
+"אישור תשלום ללקוח":{en:"Payment confirmation to the client",ar:"تأكيد الدفع للعميل"},
+"שליחת אישור תשלום ללקוח":{en:"Send a payment confirmation to the client",ar:"إرسال تأكيد الدفع للعميل"},
+"ההעתקה נכשלה. אפשר לסמן את ההודעה ולהעתיק ידנית.":{en:"Copy failed. You can select the message and copy it by hand.",ar:"فشل النسخ. يمكنك تحديد الرسالة ونسخها يدويًا."},
+"התשלום לא נמצא. ייתכן שנמחק.":{en:"Payment not found. It may have been deleted.",ar:"لم يتم العثور على الدفعة. ربما تم حذفها."}
+};Object.keys(X).forEach(function(k){if(!TX[k])TX[k]={};Object.keys(X[k]).forEach(function(l){if(!TX[k][l])TX[k][l]=X[k][l]})})})();
+
 /* ===== module: 70-ui.js ===== */
 var ACCENTS=[['','ברירת מחדל','#12302d'],['#1d4ed8','כחול','#1d4ed8'],['#6d28d9','סגול','#6d28d9'],['#15803d','ירוק','#15803d'],['#c2410c','כתום','#c2410c'],['#be123c','אדום','#be123c']];
 function applyAccent(){var r=document.documentElement,a=S.accent||'';if(a){r.style.setProperty('--brand',a);r.style.setProperty('--onbrand','#fff')}else{r.style.removeProperty('--brand');r.style.removeProperty('--onbrand')}
@@ -3148,7 +3227,7 @@ selD=today();cal=new Date();cal.setDate(1);
 function tm(e){return e.t1&&e.t2?' · '+e.t1+'–'+e.t2+' ('+hf(eh(e))+' שעות)':''}
 function th(){var h=hrs($('t1').value,$('t2').value);$('hrs').textContent=h?'סה״כ '+hf(h)+' שעות':''}
 function row(e,p){var c=cl(e.cid),part=e.pa>0&&!e.paid;
-  return '<div class="card"><div class="top"><div>'+(p==='p'||p==='c'?'<b>'+fmt(e.date)+'</b>':'<b>'+esc(c.name)+'</b><br><small class="m">'+fmt(e.date)+'</small>')+'<br><small class="m">'+e.days+' ימים'+tm(e)+(e.pid&&proj(e.pid)?' · '+esc(proj(e.pid).name):'')+(e.travel?' · כולל נסיעות '+nis(e.travel):'')+(e.ot?' · '+hf(e.ot)+' שעות נוספות':'')+(e.sh?' · '+hf(e.sh)+' שעות שבת':'')+'</small>'+(e.note?'<br><small>📝 '+esc(e.note)+'</small>':'')+(e.loc?'<br><small><a class="ph" target="_blank" rel="noopener" href="'+locUrl(e.loc)+'">מיקום העבודה במפה</a></small>':'')+age(e)+'</div>'+
+  return '<div class="card"><div class="top erow"><div>'+(p==='p'||p==='c'?'<b>'+fmt(e.date)+'</b>':'<b>'+esc(c.name)+'</b><br><small class="m">'+fmt(e.date)+'</small>')+'<br><small class="m">'+e.days+' ימים'+tm(e)+(e.pid&&proj(e.pid)?' · '+esc(proj(e.pid).name):'')+(e.travel?' · כולל נסיעות '+nis(e.travel):'')+(e.ot?' · '+hf(e.ot)+' שעות נוספות':'')+(e.sh?' · '+hf(e.sh)+' שעות שבת':'')+'</small>'+(e.note?'<br><small>📝 '+esc(e.note)+'</small>':'')+(e.loc?'<br><small><a class="ph" target="_blank" rel="noopener" href="'+locUrl(e.loc)+'">מיקום העבודה במפה</a></small>':'')+age(e)+'</div>'+
   '<div class="l"><div class="amt">'+nis(e.amount)+'</div><span class="tag '+(e.paid?'p':'u')+'">'+(e.paid?'שולם':part?'שולם חלקית':'לא שולם')+'</span></div></div>'+
   (part?'<small class="m" style="font-size:13px">שולם '+nis(e.pa)+' · יתרה <b style="color:var(--owe)">'+nis(e.bl)+'</b></small>':'')+(e.ov>0?'<br><small class="owe" style="font-size:13px">שולם יותר מהסכום: '+nis(e.ov)+'</small>':'')+payLines(e)+
   '<div class="acts">'+(e.paid?'':'<select id="pm'+p+e.id+'" aria-label="איך שילם"><option>כללי</option><option>ביט</option><option>העברה בנקאית</option><option>מזומן</option></select><button onclick="act('+e.id+',\'paid\',\''+p+'\')">'+(part?'שולם את היתרה':'קיבלתי תשלום')+'</button><button class="ghost" onclick="payPart('+e.id+')">תשלום חלקי</button>')+
@@ -3156,7 +3235,7 @@ function row(e,p){var c=cl(e.cid),part=e.pa>0&&!e.paid;
   '<button class="ghost" onclick="rsh('+e.id+')">קבלות'+(rc(e.id)?' ('+rc(e.id)+')':'')+'</button>'+
   '<button class="ghost" onclick="edt('+e.id+')">עריכה</button><button class="ghost" onclick="act('+e.id+',\'del\')">מחיקה</button></div></div>'}
 function rPay(){var owed=0,got=0;S.entries.forEach(function(e){got+=e.pa;owed+=e.bl});
-  $('owed').textContent=nis(owed);$('got').textContent=nis(got);$('tot').textContent=nis(owed+got);
+  $('owed').textContent=nis(owed);$('got').textContent=nis(got);$('tot').textContent=nis(owed+got);heroFit();
   var b=$('banner'),has=S.entries.some(function(e){return e.date===today()});
   if(!has){b.hidden=false;b.textContent='עוד לא רשמת את היום. מי חייב לך? מי שילם? יש קבלה?'}
   else if(S.entries.some(function(e){return e.pa>0&&!e.receipt})){b.hidden=false;b.textContent='יש תשלומים ששולמו ועדיין בלי קבלה. אפשר להפיק בסאמיט.'}
