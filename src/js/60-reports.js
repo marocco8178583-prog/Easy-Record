@@ -68,7 +68,7 @@ function capCard(){if(S.capOn===false)return '';var c=capInfo(),col=c.p>=70?'--o
 /* ---- dashboard ---- */
 function dIn(e){if(DP==='a')return true;var k=DP==='y'?String(DY):DY+'-'+String(DM+1).padStart(2,'0');return e.date.indexOf(k)===0}
 function dSet(k,v){if(k==='p')DP=v;else if(k==='m')DM=+v;else DY=+v;rDash()}
-function kp(l,v,c){return '<div class="card" style="margin:0"><small class="m">'+l+'</small><div class="amt" style="font-size:24px'+(c?';color:var('+c+')':'')+'">'+v+'</div></div>'}
+function kp(l,v,c){return '<div class="card kp" style="margin:0"><small class="m">'+l+'</small><div class="amt" style="font-size:24px;--n:'+String(v).length+(c?';color:var('+c+')':'')+'">'+v+'</div></div>'}
 function rDash(){var es=S.entries.filter(dIn),T=0,P=0,D=0,by={},ny=new Date().getFullYear();
   es.forEach(function(e){T+=e.amount;D+=e.days;var o=by[e.cid]||(by[e.cid]={t:0,p:0,d:0});o.t+=e.amount;o.d+=e.days;P+=e.pa;o.p+=e.pa});
   var ks=Object.keys(by).sort(function(a,b){return by[b].t-by[a].t}),mx=ks.length?by[ks[0]].t:1;

@@ -10,7 +10,7 @@ selD=today();cal=new Date();cal.setDate(1);
 function tm(e){return e.t1&&e.t2?' · '+e.t1+'–'+e.t2+' ('+hf(eh(e))+' שעות)':''}
 function th(){var h=hrs($('t1').value,$('t2').value);$('hrs').textContent=h?'סה״כ '+hf(h)+' שעות':''}
 function row(e,p){var c=cl(e.cid),part=e.pa>0&&!e.paid;
-  return '<div class="card"><div class="top"><div>'+(p==='p'||p==='c'?'<b>'+fmt(e.date)+'</b>':'<b>'+esc(c.name)+'</b><br><small class="m">'+fmt(e.date)+'</small>')+'<br><small class="m">'+e.days+' ימים'+tm(e)+(e.pid&&proj(e.pid)?' · '+esc(proj(e.pid).name):'')+(e.travel?' · כולל נסיעות '+nis(e.travel):'')+(e.ot?' · '+hf(e.ot)+' שעות נוספות':'')+(e.sh?' · '+hf(e.sh)+' שעות שבת':'')+'</small>'+(e.note?'<br><small>📝 '+esc(e.note)+'</small>':'')+(e.loc?'<br><small><a class="ph" target="_blank" rel="noopener" href="'+locUrl(e.loc)+'">מיקום העבודה במפה</a></small>':'')+age(e)+'</div>'+
+  return '<div class="card"><div class="top erow"><div>'+(p==='p'||p==='c'?'<b>'+fmt(e.date)+'</b>':'<b>'+esc(c.name)+'</b><br><small class="m">'+fmt(e.date)+'</small>')+'<br><small class="m">'+e.days+' ימים'+tm(e)+(e.pid&&proj(e.pid)?' · '+esc(proj(e.pid).name):'')+(e.travel?' · כולל נסיעות '+nis(e.travel):'')+(e.ot?' · '+hf(e.ot)+' שעות נוספות':'')+(e.sh?' · '+hf(e.sh)+' שעות שבת':'')+'</small>'+(e.note?'<br><small>📝 '+esc(e.note)+'</small>':'')+(e.loc?'<br><small><a class="ph" target="_blank" rel="noopener" href="'+locUrl(e.loc)+'">מיקום העבודה במפה</a></small>':'')+age(e)+'</div>'+
   '<div class="l"><div class="amt">'+nis(e.amount)+'</div><span class="tag '+(e.paid?'p':'u')+'">'+(e.paid?'שולם':part?'שולם חלקית':'לא שולם')+'</span></div></div>'+
   (part?'<small class="m" style="font-size:13px">שולם '+nis(e.pa)+' · יתרה <b style="color:var(--owe)">'+nis(e.bl)+'</b></small>':'')+(e.ov>0?'<br><small class="owe" style="font-size:13px">שולם יותר מהסכום: '+nis(e.ov)+'</small>':'')+payLines(e)+
   '<div class="acts">'+(e.paid?'':'<select id="pm'+p+e.id+'" aria-label="איך שילם"><option>כללי</option><option>ביט</option><option>העברה בנקאית</option><option>מזומן</option></select><button onclick="act('+e.id+',\'paid\',\''+p+'\')">'+(part?'שולם את היתרה':'קיבלתי תשלום')+'</button><button class="ghost" onclick="payPart('+e.id+')">תשלום חלקי</button>')+
@@ -18,7 +18,7 @@ function row(e,p){var c=cl(e.cid),part=e.pa>0&&!e.paid;
   '<button class="ghost" onclick="rsh('+e.id+')">📎 קבלות'+(rc(e.id)?' ('+rc(e.id)+')':'')+'</button>'+
   '<button class="ghost" onclick="edt('+e.id+')">עריכה</button><button class="ghost" onclick="act('+e.id+',\'del\')">מחיקה</button></div></div>'}
 function rPay(){var owed=0,got=0;S.entries.forEach(function(e){got+=e.pa;owed+=e.bl});
-  $('owed').textContent=nis(owed);$('got').textContent=nis(got);$('tot').textContent=nis(owed+got);
+  $('owed').textContent=nis(owed);$('got').textContent=nis(got);$('tot').textContent=nis(owed+got);heroFit();
   var b=$('banner'),has=S.entries.some(function(e){return e.date===today()});
   if(!has){b.hidden=false;b.textContent='עוד לא רשמת את היום. מי חייב לך? מי שילם? יש קבלה?'}
   else if(S.entries.some(function(e){return e.pa>0&&!e.receipt})){b.hidden=false;b.textContent='יש תשלומים ששולמו ועדיין בלי קבלה. אפשר להפיק בסאמיט.'}

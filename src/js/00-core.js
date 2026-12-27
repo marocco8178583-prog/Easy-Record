@@ -13,6 +13,8 @@ function migrate(){ensureCids(S)}
 migrate();
 function curSym(){return (S&&S.cur)||'₪'}
 function nis(n){n=+n||0;var c=(n<0?-1:1)*Math.round(Math.abs(n)*100+1e-7),L=typeof LOCALE==='string'?LOCALE:'he-IL',t=c%100===0?(c/100).toLocaleString(L):(c/100).toLocaleString(L,{minimumFractionDigits:2,maximumFractionDigits:2});return t+' '+curSym()}
+/* design 27.12: the hero amounts get --n = text length, so CSS can fit a long amount on one line (app.css end) */
+function heroFit(){try{[].forEach.call(document.querySelectorAll('.hero .big,.hero .row b'),function(e){e.style.setProperty('--n',e.textContent.length)})}catch(x){}}
 function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function today(){return ds(new Date())}
 function fmt(s){var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
