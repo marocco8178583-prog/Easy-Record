@@ -57,7 +57,21 @@ async function appUser(req: Request) {        // Easy Record user signed in to t
   const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
   if (!jwt) return null;
   const { data } = await svc().auth.getUser(jwt);
-  return data.user ?? null;
+  if (!data.user) return null;
+  // Two-step verification: the service key above skips the records_mfa rule, so apply the same rule here.
+  // er_aal_ok() runs as this user (anon key + the user's own JWT): true without MFA, or with MFA only at aal2.
+  // Anything else (false, an error, a missing key) fails closed -> 401.
+  try {
+    const anon = Deno.env.get('SUPABASE_ANON_KEY');
+    if (!anon) { console.error('findmedic: SUPABASE_ANON_KEY missing, cannot check MFA level'); return null; }
+    const asUser = createClient(Deno.env.get('SUPABASE_URL')!, anon, { auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${jwt}` } } });
+    const { data: aalOk, error } = await asUser.rpc('er_aal_ok');
+    if (error) { console.error('findmedic: er_aal_ok failed', error.message); return null; }
+    return aalOk === true ? data.user : null;
+  } catch (e) {
+    console.error('findmedic: er_aal_ok threw', String((e as Error)?.message ?? e));
+    return null;
+  }
 }
 async function linkFor(req: Request) {        // Find Medic calling with a connected-app access token
   const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
