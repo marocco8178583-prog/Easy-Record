@@ -281,9 +281,10 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 .debt>:first-child,#cliList .top[role=button]>:first-child,#v-dash .top>b:first-child:not(:last-child),.top.erow>:first-child small{min-width:0;overflow-wrap:anywhere}
 /* rows "text | amount" where both cannot fit (a 7-digit amount on a 320px phone): the second column moves under the first,
    kept on the end side, instead of being pushed out of the card. Work-day cards (row(), .erow) and cards that start with a big amount. */
-.top.erow,.top:has(>:first-child>.amt){flex-wrap:wrap}
-.top.erow>:first-child,.top:has(>:first-child>.amt)>:first-child{flex:1 1 0}
-.top.erow>.l,.top:has(>:first-child>.amt)>.l{margin-inline-start:auto}
+/* also the month card in "שכר" (amount in the end column, .l>.amt): with a wider fallback font a 7-digit amount did not fit (CI 27.12) */
+.top.erow,.top:has(>:first-child>.amt),.top:has(>.l>.amt){flex-wrap:wrap}
+.top.erow>:first-child,.top:has(>:first-child>.amt)>:first-child,.top:has(>.l>.amt)>:first-child{flex:1 1 0}
+.top.erow>.l,.top:has(>:first-child>.amt)>.l,.top:has(>.l>.amt)>.l{margin-inline-start:auto;max-width:100%}
 #cliList .card>h2{overflow-wrap:anywhere}
 /* the green box at the top of "שכר" (owed / I owe / expenses): same idea, --n is set by heroFit() */
 .hero{container-type:inline-size}
