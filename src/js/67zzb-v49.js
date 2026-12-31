@@ -17,12 +17,19 @@ function ptsCalc(q,y){y=y||new Date().getFullYear();var mom=q.sex==='f',l=[['ת�
   if(q.sol)l.push(['חייל/ת משוחרר/ת',+q.sol]);
   var r=ptsRes(q.res);if(r)l.push(['מילואים כלוחם ('+q.res+' ימים)',r]);
   return {l:l,t:Math.round(l.reduce(function(a,x){return a+x[1]},0)*100)/100}}
-var PTSQ=null;
-function ptsSheet(){PTSQ=ptsQ();ptsDraw()}
+var PTSQ=null,PTSOLD=0;
+/* S.ptsY = the year the calculator computed S.txPts for (set by ptsUse). Opened in a later year: reserve days, degree and
+   discharged-soldier answers belong to that year, so they are cleared in the form only (saved on "use") and the user marks them again. */
+/* the year the points were computed for. Saved before S.ptsY existed (beta.49-62, December 2026): the answers are there and
+   the points still match them for 2026 -> 2026. Points typed by hand (no answers, or a different number) -> 0. */
+function ptsYr(){var y=+S.ptsY||0;if(y)return y;var q=S.ptsQ;if(!q||typeof q!=='object'||!Object.keys(q).length)return 0;
+  return taxPts()===Math.min(20,ptsCalc(ptsQ(),2026).t)?2026:0}
+function ptsSheet(){PTSQ=ptsQ();var py=ptsYr();PTSOLD=py&&py<new Date().getFullYear()?py:0;if(PTSOLD){PTSQ.res=0;PTSQ.deg='';PTSQ.sol=''}ptsDraw()}
 function ptsRead(){var q=PTSQ;try{q.sex=$('ptSex').value==='f'?'f':'m';q.single=$('ptSingle').checked;q.deg=$('ptDeg').value;q.sol=$('ptSol').value;q.res=Math.max(0,Math.min(366,Math.round(+$('ptRes').value||0)));
   q.kids=[].map.call(document.querySelectorAll('#ptKids input'),function(i){return +i.value}).filter(function(x){return x>=1900&&x<=2100})}catch(e){}}
 function ptsDraw(){var q=PTSQ,y=new Date().getFullYear(),c=ptsCalc(q,y),o=function(v,t,s){return '<option value="'+v+'"'+(s===v?' selected':'')+'>'+t+'</option>'};
   $('sheetBody').innerHTML='<b>חישוב נקודות זיכוי ל-'+y+'</b><small class="m">כמה שאלות, והאפליקציה מחשבת. הערכה בלבד: כדאי לאשר עם רואה החשבון.</small>'+
+    (PTSOLD?'<p id="ptOld" class="owe" style="margin:6px 0"><small>הנתונים נשמרו ב-'+PTSOLD+'. ימי המילואים, התואר והשחרור מהצבא אופסו: כדאי לסמן אותם מחדש אם הם נכונים ל-'+y+'.</small></p>':'')+
     '<label for="ptSex">מין</label><select id="ptSex" style="width:100%" onchange="ptsUpd()">'+o('m','גבר',q.sex)+o('f','אישה',q.sex)+'</select>'+
     '<label>ילדים עד גיל 18: שנת לידה של כל ילד</label><div id="ptKids">'+q.kids.map(function(b,i){return '<div class="top" style="gap:8px;margin:4px 0"><input type="number" inputmode="numeric" min="1990" max="'+y+'" value="'+b+'" aria-label="שנת לידה" onchange="ptsUpd()"><button class="ghost" style="width:auto;flex:none;padding:4px 12px" onclick="PTSQ.kids.splice('+i+',1);ptsDraw()">הסרה</button></div>'}).join('')+'</div>'+
     '<button class="ghost" id="ptAdd" onclick="ptsRead();PTSQ.kids.push('+y+');ptsDraw()">+ הוספת ילד</button>'+
@@ -35,7 +42,7 @@ function ptsDraw(){var q=PTSQ,y=new Date().getFullYear(),c=ptsCalc(q,y),o=functi
     '<button class="full" id="ptUse" onclick="ptsUse()">שימוש ב-'+c.t+' נקודות</button><button class="ghost" onclick="closeS()">סגירה</button>';$('sheet').hidden=false}
 function ptsResH(c){return c.l.map(function(x){return '<div class="top" style="margin:3px 0"><small class="m">'+esc(x[0])+'</small><b>'+x[1]+'</b></div>'}).join('')+'<div class="top" style="margin-top:6px"><b>סה״כ</b><b id="ptTot" style="font-size:20px">'+c.t+'</b></div>'}
 function ptsUpd(){ptsRead();var c=ptsCalc(PTSQ),r=$('ptRes2'),b=$('ptUse');if(r)r.innerHTML=ptsResH(c);if(b)b.textContent='שימוש ב-'+c.t+' נקודות'}
-function ptsUse(){ptsRead();var c=ptsCalc(PTSQ);S.ptsQ=PTSQ;S.txPts=Math.min(20,c.t);save();closeS();try{var i=$('stxp');if(i)i.value=S.txPts}catch(e){}render();okSave('נקודות זיכוי: '+S.txPts)}
+function ptsUse(){ptsRead();var c=ptsCalc(PTSQ);S.ptsQ=PTSQ;S.txPts=Math.min(20,c.t);S.ptsY=new Date().getFullYear();PTSOLD=0;save();closeS();try{var i=$('stxp');if(i)i.value=S.txPts}catch(e){}render();okSave('נקודות זיכוי: '+S.txPts)}
 
 /* ---------- 2. quotes (הצעות מחיר) ----------
    S.qts = [{id, n, cid, d, t (title), it:[{d,q,u,p}], v (valid until), note, st: open|ok|no, eid (work day made from it),

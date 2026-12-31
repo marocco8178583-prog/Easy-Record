@@ -264,3 +264,32 @@ html[lang=he]:not([data-nav]) nav button.pwr{flex:0 0 52px;width:52px;height:52p
 .brand small{font-size:13px!important}
 .brand #syn{font-size:11px!important;margin-inline-start:6px!important}
 }
+/* design 27.12: an amount ("850 ₪") never breaks into number + ₪ on two lines, and never pushes the page sideways.
+   Dashboard tiles: the size follows the tile width and the text length (--n, set in kp()); 24px is the maximum. */
+/* only amounts: .owe is also the style of warning/error messages, which must keep wrapping (QA 27.12) */
+.amt,b.owe,span.owe,.l>div.owe{white-space:nowrap}
+#v-dash .kp{min-width:0;container-type:inline-size}
+#v-dash .kp>.amt{font-size:clamp(16px,5.6vw,24px)!important}
+@supports (width:1cqi){#v-dash .kp>.amt{font-size:max(12px,min(24px,calc(160cqi / var(--n,10))))!important}}
+/* plain <b> amounts at the end of a row: tax/pension rows, dashboard "by client" */
+.top>small:first-child+b:last-child,.top>span.m:first-child+:is(span,b):last-child,#v-dash .top>b:first-child+b:last-child,#v-dash .card>p>small>b{white-space:nowrap}
+/* "היום" screen tiles (.kpis, k() in 55-timeclock.js sets --n) */
+.kpis>div{min-width:0;container-type:inline-size}
+.kpis b{white-space:nowrap}
+@supports (width:1cqi){.kpis b{font-size:max(12px,min(20px,calc(160cqi / var(--n,10))))}}
+/* a long client name next to an amount wraps (or breaks inside one very long word) instead of the amount */
+.debt>:first-child,#cliList .top[role=button]>:first-child,#v-dash .top>b:first-child:not(:last-child),.top.erow>:first-child small{min-width:0;overflow-wrap:anywhere}
+/* rows "text | amount" where both cannot fit (a 7-digit amount on a 320px phone): the second column moves under the first,
+   kept on the end side, instead of being pushed out of the card. Work-day cards (row(), .erow) and cards that start with a big amount. */
+/* also the month card in "שכר" (amount in the end column, .l>.amt): with a wider fallback font a 7-digit amount did not fit (CI 27.12) */
+.top.erow,.top:has(>:first-child>.amt),.top:has(>.l>.amt){flex-wrap:wrap}
+.top.erow>:first-child,.top:has(>:first-child>.amt)>:first-child,.top:has(>.l>.amt)>:first-child{flex:1 1 0}
+.top.erow>.l,.top:has(>:first-child>.amt)>.l,.top:has(>.l>.amt)>.l{margin-inline-start:auto;max-width:100%}
+#cliList .card>h2{overflow-wrap:anywhere}
+/* the green box at the top of "שכר" (owed / I owe / expenses): same idea, --n is set by heroFit() */
+.hero{container-type:inline-size}
+.hero .big,.hero .row b{white-space:nowrap}
+.hero .row>div{min-width:0}
+@supports (width:1cqi){.hero .big{font-size:max(20px,min(44px,calc(180cqi / var(--n,8))))}.hero .row b{font-size:max(12px,min(19px,calc(72cqi / var(--n,8))))}}
+/* a client chip with one very long word ends in "…" instead of pushing the page sideways */
+#ckChips>button,#chips>button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -36,8 +36,25 @@ function q(name) {
   };
   return b;
 }
-globalThis.__mockSupabase = { createClient: () => ({ from: q, auth: { getUser: async () => ({ data: { user: null } }) } }) };
-let handler; globalThis.Deno = { env: { get: () => 'x' }, serve: h => { handler = h; } };
+// App users (Easy Record sign-in JWTs). aal: what public.er_aal_ok() answers for that session
+// (true = no MFA or signed in with the code, false = MFA on but signed in with the password only, 'error' = the call fails).
+const JWTS = { 'jwt-nomfa': { id: 'u1', aal: true }, 'jwt-aal2': { id: 'u1', aal: true }, 'jwt-aal1': { id: 'u1', aal: false }, 'jwt-aalerr': { id: 'u1', aal: 'error' } };
+const rpcCalls = [];
+const ENV = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service-key', SUPABASE_ANON_KEY: 'anon-key' };
+globalThis.__mockSupabase = { createClient: (url, key, opts) => ({
+  from: q,
+  auth: { getUser: async jwt => ({ data: { user: JWTS[jwt] ? { id: JWTS[jwt].id } : null }, error: JWTS[jwt] ? null : { message: 'invalid JWT' } }) },
+  rpc: async fn => {
+    const jwt = String(opts?.global?.headers?.Authorization ?? '').replace(/^Bearer /, '');
+    rpcCalls.push({ fn, key, jwt });
+    // like PostgREST: only a user JWT (with the anon key) runs as that user; anything else has no auth.uid()
+    const u = key === 'anon-key' ? JWTS[jwt] : null;
+    if (fn !== 'er_aal_ok' || !u) return { data: null, error: { message: 'permission denied' } };
+    if (u.aal === 'error') return { data: null, error: { message: 'boom' } };
+    return { data: u.aal, error: null };
+  },
+}) };
+let handler; globalThis.Deno = { env: { get: k => ENV[k] }, serve: h => { handler = h; } };
 
 (async () => {
   let src = fs.readFileSync(path.join(__dirname, '..', 'cloud', 'supabase', 'functions', 'findmedic', 'index.ts'), 'utf8');
@@ -150,6 +167,41 @@ let handler; globalThis.Deno = { env: { get: () => 'x' }, serve: h => { handler 
   tables.records.push({ user_id: USER, id: 'e42', type: 'entry', ver: 1, deleted: false, data: { t: 'e', id: 42, v: 1, d: false, data: { id: 42, amount: 300 } } });
   r = await call('POST', '/v1/shifts/e42/cancel', {});
   ok('Find Medic לא יכולה לבטל יום עבודה שלא היא יצרה', r.status === 404 && entry('e42').deleted === false, JSON.stringify(r));
+
+  // 13. Easy Record user routes (approve, links, revoke) respect two-step verification (MFA), like public.records does
+  const appCall = async (method, p, jwt, body) => {
+    const r = await handler(new Request('https://x.supabase.co/functions/v1/findmedic' + p, { method, body: method === 'GET' ? undefined : JSON.stringify(body || {}),
+      headers: { authorization: 'Bearer ' + jwt, 'content-type': 'application/json', origin: 'https://easyrecordv5.netlify.app' } }));
+    return { status: r.status, body: await r.json() };
+  };
+  const consent = { client_id: 'find-medic', redirect_uri: 'https://wgiahldrrnrqnlprbdyd.supabase.co/functions/v1/easy-record-oauth', state: 's1', code_challenge: 'A'.repeat(43) };
+  const codesBefore = tables.fm_oauth_codes.length;
+  for (const [jwt, label] of [['jwt-nomfa', 'משתמש בלי אימות דו-שלבי'], ['jwt-aal2', 'משתמש עם אימות דו-שלבי שנכנס עם קוד']]) {
+    r = await appCall('POST', '/oauth/approve', jwt, consent);
+    ok(label + ': אישור חיבור עובד', r.status === 200 && /[?&]code=/.test(r.body.redirect || ''), JSON.stringify(r));
+    r = await appCall('GET', '/links', jwt);
+    ok(label + ': רשימת החיבורים עובדת', r.status === 200 && Array.isArray(r.body.links), JSON.stringify(r));
+  }
+  ok('בדיקת רמת האימות רצה בהרשאות המשתמש (מפתח ציבורי + הטוקן שלו)', rpcCalls.length > 0 && rpcCalls.every(c => c.fn === 'er_aal_ok' && c.key === 'anon-key' && JWTS[c.jwt]), JSON.stringify(rpcCalls));
+  const afterOk = tables.fm_oauth_codes.length;
+  tables.fm_links.push({ id: 'L9', user_id: USER, client_id: 'find-medic', token_hash: 'h9', revoked_at: null });
+  for (const [jwt, label] of [['jwt-aal1', 'אימות דו-שלבי פעיל, נכנס רק בסיסמה'], ['jwt-aalerr', 'שגיאה בבדיקת רמת האימות']]) {
+    r = await appCall('POST', '/oauth/approve', jwt, consent);
+    ok(label + ': אישור חיבור נחסם (401)', r.status === 401 && !r.body.redirect, JSON.stringify(r));
+    r = await appCall('GET', '/links', jwt);
+    ok(label + ': רשימת החיבורים נחסמת (401)', r.status === 401 && !r.body.links, JSON.stringify(r));
+    r = await appCall('POST', '/links/revoke', jwt, { id: 'L9' });
+    ok(label + ': ניתוק חיבור נחסם (401)', r.status === 401 && tables.fm_links.find(l => l.id === 'L9').revoked_at === null, JSON.stringify(r));
+  }
+  ok('לא נוצר קוד חיבור כשהאימות לא מספיק', tables.fm_oauth_codes.length === afterOk && afterOk === codesBefore + 2, tables.fm_oauth_codes.length);
+  r = await appCall('GET', '/links', 'not-a-real-jwt');
+  ok('טוקן לא תקין: 401 כמו קודם', r.status === 401, JSON.stringify(r));
+  delete ENV.SUPABASE_ANON_KEY;                        // the key is missing on the server: fail closed, not open
+  r = await appCall('POST', '/oauth/approve', 'jwt-nomfa', consent);
+  ok('בלי מפתח ציבורי בשרת: אישור חיבור נחסם (401), לא נפתח', r.status === 401, JSON.stringify(r));
+  ENV.SUPABASE_ANON_KEY = 'anon-key';
+  r = await appCall('POST', '/links/revoke', 'jwt-aal2', { id: 'L9' });
+  ok('משתמש עם קוד: ניתוק חיבור עובד', r.status === 200 && tables.fm_links.find(l => l.id === 'L9').revoked_at !== null, JSON.stringify(r));
 
   const n = res.filter(Boolean).length; console.log(n + '/' + res.length + ' passed'); process.exit(n === res.length ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });

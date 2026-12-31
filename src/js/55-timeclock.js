@@ -60,7 +60,7 @@ function sumE(fn){var o={a:0,d:0,h:0,n:0};S.entries.forEach(function(e){if(!fn(e
 function rToday(){var td=today(),w0=wk0(td),m=td.slice(0,7),now=new Date(),s=activeSes();
   var T=sumE(function(e){return e.date===td}),W=sumE(function(e){return e.date>=w0&&e.date<=td}),M=sumE(function(e){return e.date.slice(0,7)===m}),owe=0;S.entries.forEach(function(e){owe+=c100(e.bl)});
   $('tdDate').textContent=now.toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString(LOCALE,{hour:'2-digit',minute:'2-digit'});$('tdHi').textContent=greet();try{var pa=$('profAsk');if(pa)pa.hidden=!(typeof aGet==='function'&&aGet()&&aGet().user)||!!(S.fname&&S.lname&&S.dob)}catch(e){}try{rTasks()}catch(e){}
-  function k(l,v,sub,c){return '<div><small>'+l+'</small><b'+(c?' style="color:var('+c+')"':'')+'>'+v+'</b><span>'+sub+'</span></div>'}
+  function k(l,v,sub,c){return '<div><small>'+l+'</small><b style="--n:'+String(v).length+(c?';color:var('+c+')':'')+'">'+v+'</b><span>'+sub+'</span></div>'}
   $('tdStats').innerHTML=k('היום',nis(T.a+(s?clkPay(s,Date.now()):0)),T.n?T.d+' ימים'+(T.h?' · '+hf(T.h)+' שעות':''):s?'שעון פעיל':'עוד לא נרשם')+k('השבוע',nis(W.a),W.d+' ימים'+(W.h?' · '+hf(W.h)+' שעות':''))+k('החודש',nis(M.a),M.d+' ימים')+k('חייבים לי',nis(owe/100),owe?'פתוח לגבייה':'אין חובות פתוחים',owe?'--owe':'--ok');
   var l=S.entries.filter(function(e){return e.date===td});$('tdList').innerHTML=l.length?l.map(function(e){return row(e,'d')}).join(''):'<div class="empty">עוד לא נרשמה עבודה היום. אפשר להפעיל את השעון או לרשום יום עבודה.</div>'}
 function qaCli(){tab='cli';CID=null;if(typeof CKIND!=='undefined')CKIND='client';render();window.scrollTo(0,0);setTimeout(function(){var i=$('cn');if(i)i.focus()},50)}

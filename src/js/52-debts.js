@@ -24,7 +24,7 @@ function rDebts(){var pi=$('payIn'),po=$('payOut');if(!pi||!po)return;pi.hidden=
   var L=S.debts||[],tot=0,paid=0,od=0;L.forEach(function(d){tot+=c100(d.amount);paid+=Math.min(c100(d.amount),c100(debtPaid(d)));if(debtOver(d))od++});
   var ob=$('ptabs').children[1];if(ob)ob.textContent='אני חייב'+(tot-paid>0?' · '+nis((tot-paid)/100):'');
   if(PSUB!=='out')return;
-  $('dOwe').textContent=nis((tot-paid)/100);$('dPaid').textContent=nis(paid/100);$('dTot').textContent=nis(tot/100);var b=$('dOd');b.hidden=!od;b.textContent=od?'⏰ '+od+' חובות עברו את תאריך הפירעון':'';
+  $('dOwe').textContent=nis((tot-paid)/100);$('dPaid').textContent=nis(paid/100);$('dTot').textContent=nis(tot/100);heroFit();var b=$('dOd');b.hidden=!od;b.textContent=od?'⏰ '+od+' חובות עברו את תאריך הפירעון':'';
   if(!$('dbD').value)$('dbD').value=today();
   var names={};L.forEach(function(d){names[d.name]=1});S.clients.forEach(function(c){if(!c.arch)names[c.name]=1});$('dbNames').innerHTML=Object.keys(names).map(function(n){return '<option value="'+qa(n)+'">'}).join('');
   [].forEach.call($('dtabs').children,function(x){x.className=x.dataset.d===DFILT?'on':''});
